@@ -1,0 +1,51 @@
+# Dependencias de Node
+/node_modules/
+
+# Archivos de compilación
+/android/app/build/
+/ios/build/
+/ios/Pods/
+
+# Archivos generados por herramientas de build
+*.jsbundle
+*.xcworkspace
+*.xcuserdata
+*.lock
+
+# Archivos de logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Configuraciones de entorno
+.env
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Directorios de caché
+**/cache/
+**/tmp/
+
+# Archivos de IDEs y editores
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Archivos temporales
+*.swp
+*.lock
+*.tmp
+
+# Archivos de prueba
+/coverage/
+/jest/
+/*.spec.js
+
+# Otros
+.expo/
+.expo-shared/
