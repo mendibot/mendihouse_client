@@ -1,0 +1,65 @@
+# React Native
+node_modules/
+npm-debug.* 
+yarn-debug.log*
+yarn-error.log*
+
+# Android
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/build/
+android/*.iml
+
+# iOS
+ios/Pods/
+ios/build/
+ios/DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/
+ios/*.xcodeproj/xcshareddata/xcschemes/*
+ios/*.xcworkspace/xcshareddata/xcschemes/*
+
+# Fastlane
+ios/fastlane/report.xml
+android/fastlane/report.xml
+ios/fastlane/screenshots/**/*.png
+android/fastlane/metadata/android/**/*.txt
+
+# Bundle
+*.jsbundle
+
+# Buck
+\.buckconfig
+buck-out/
+\.buckd/
+*.keystore
+
+# CocoaPods
+.cocoapods/
+
+# Expo
+.expo/
+.expo-shared/
+
+# Windows
+*.sln
+*.suo
+*.vcxproj
+*.vcxproj.filters
+
+# macOS
+.DS_Store
+
+# IntelliJ
+.idea/
+*.iml
+*.hprof
+
+# VSCode
+.vscode/
+# Excluir archivos .apk generados por Android
+android/app/build/outputs/apk/*.apk
+android/app/build/outputs/bundle/*.aab
+
