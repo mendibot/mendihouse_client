@@ -75,24 +75,14 @@ function App(): React.JSX.Element {
 
   }, []);
 
-  const [idToken, setIdToken] = useState("");
   const [user, setUser] = useState({});
 
-
-  useEffect(()=> {
-    console.log(`idToken: ${idToken}`);
-  }, [idToken]);
-
-
-  useEffect(()=> {
-    console.log('user');
-
+  useEffect(() => {
+    console.log(" ======== RECEIVED USER LOGIN DATA ======== ");
     Object.entries(user).forEach(([key, value]) => {
       console.log(`${key}: ${value}`);
     });
-
-  }, [user]);
-
+  });
 
   async function onGoogleButtonPress() {
 
@@ -101,31 +91,66 @@ function App(): React.JSX.Element {
       // Check if your device supports Google Play
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
-      // console.log(await GoogleSignin.signIn());
-
-      // Get the users ID token
+      // Get the user's ID token
       const { data } = await GoogleSignin.signIn();
 
-      if (data?.idToken && data?.user)
+      if (data?.idToken)
         {
-          const {idToken, user} = data;
+          const { idToken } = data;
 
           // Create a Google credential with the token
           const googleCredential = auth.GoogleAuthProvider.credential(idToken);
 
-          setUser(user);
-          setIdToken(idToken);
+          // Log in to Firebase with the credential
+          const userCredential = await auth().signInWithCredential(googleCredential);
 
-          // Sign-in the user with the credential
-          return auth().signInWithCredential(googleCredential);
+          // Obtain Firebase ID Token
+          const firebaseIdToken = await userCredential.user.getIdToken();
+
+          // console.log('Firebase ID Token:', firebaseIdToken);
+
+          try {
+
+            console.log("Before response")
+
+            const response = await fetch('http://192.168.68.54/api/auth/login', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ tokenId: firebaseIdToken }),
+            });
+
+            console.log("After response");
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(result.message || 'Error in authentication');
+            }
+
+
+            // If the API returns a user object, update user state.
+            if (result?.user)
+            {
+              setUser(result.user);
+            }
+
+            console.log('Successful login:', result);
+
+            return auth().signInWithCredential(googleCredential);
+
+
+          } catch (error) {
+            console.error('Error in POST request for login:', error.message);
+          }
 
         } else {
-          throw new Error('No se ha podido obtener el idToken o user');
+          throw new Error('Could not obtain idToken or user');
         }
     } catch (error)
     {
       if (error instanceof Error) {
-        Alert.alert('Ha habido un error al iniciar sesión', error.message);
+        Alert.alert('There was an error logging in', error.message);
       }
     }
   }
@@ -149,7 +174,7 @@ function App(): React.JSX.Element {
 
         <Button
               title="Google Sign-In"
-              onPress={() => onGoogleButtonPress().then(() => console.log('Signed in with Google!'))}
+              onPress={() => onGoogleButtonPress().then(() => {})}
             />
 
 
