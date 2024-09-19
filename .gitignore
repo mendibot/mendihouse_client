@@ -6,6 +6,10 @@
 /ios/build/
 /ios/Pods/
 
+# Ignorar el directorios de Android
+/android/.gradle/
+/android/build/
+
 # Archivos generados por herramientas de build
 *.jsbundle
 *.xcworkspace
