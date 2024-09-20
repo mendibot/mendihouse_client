@@ -8,9 +8,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth, { firebase } from '@react-native-firebase/auth';
 
 function HomeScreen() {
-
-
-
+  
   useEffect(() => {
 
     GoogleSignin.configure({
@@ -82,8 +80,7 @@ function HomeScreen() {
 
             console.log('Successful login:', result);
 
-            return auth().signInWithCredential(googleCredential);
-
+            auth().signInWithCredential(googleCredential);
 
           } catch (error) {
             console.error('Error in POST request for login:', error.message);
@@ -106,22 +103,20 @@ function HomeScreen() {
     // Muestra el spinner
     setLoading(true);
 
+    // Google login
+    onGoogleButtonPress().then(() => {})
+
     // Simula una solicitud con un retraso de 2 segundos (2000 ms)
     setTimeout(() => {
       // Oculta el spinner después de que se complete la solicitud
       setLoading(false);
-      console.log('Sign In button pressed');
     }, 5000);
   };
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <Text>Home!</Text>
-      <Button title="Sign In" onPress={handleSignIn} />
-      <Button
-              title="Google Sign-In"
-              onPress={() => onGoogleButtonPress().then(() => {})}
-            />
+      <Button title="Sign In With Google" onPress={handleSignIn} />
       <Spinner
         visible={loading}
         textContent={'Loading...'}
