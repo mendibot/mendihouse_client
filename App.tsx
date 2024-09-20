@@ -6,7 +6,7 @@
  */
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import auth from '@react-native-firebase/auth';
+import auth, { firebase } from '@react-native-firebase/auth';
 
 import React, {useEffect, useState} from 'react';
 import type {PropsWithChildren} from 'react';
@@ -113,7 +113,9 @@ function App(): React.JSX.Element {
 
             console.log("Before response")
 
-            const response = await fetch('http://192.168.68.54/api/auth/login', {
+            console.log(firebaseIdToken)
+
+            const response = await fetch('http://10.0.2.2:3000/api/auth/login', {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
@@ -127,7 +129,6 @@ function App(): React.JSX.Element {
             if (!response.ok) {
               throw new Error(result.message || 'Error in authentication');
             }
-
 
             // If the API returns a user object, update user state.
             if (result?.user)
