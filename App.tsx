@@ -28,8 +28,7 @@ function AppContent() {
 
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();
-    console.log(isLoggedIn);
-  }, [isLoggedIn]);
+  }, []);
 
   return (
     <NavigationContainer>
