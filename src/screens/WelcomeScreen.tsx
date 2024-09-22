@@ -6,6 +6,7 @@ import { signInWithGoogle } from '../services/AuthService';
 import { useAuth } from '../context/AuthContext';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import CustomSpinner from '../components/CustomSpinner';
+import { WEB_CLIENT_ID } from '@env'
 
 
 function WelcomeScreen() {
@@ -26,7 +27,7 @@ function WelcomeScreen() {
 
     useEffect(() => {
         GoogleSignin.configure({
-            webClientId: '616100535918-1tf34dnt0t810d901rh2pen9kerjolu1.apps.googleusercontent.com',
+            webClientId:  WEB_CLIENT_ID,
         });
     }, []);
 
