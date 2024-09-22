@@ -1,8 +1,8 @@
-// src/services/authService.ts
+
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 
   try {
 
@@ -29,11 +29,9 @@ export async function signInWithGoogle() {
 
         try {
 
-          console.log("Before response")
+          // console.log("Before response")
 
-          console.log(firebaseIdToken)
-
-          const response = await fetch('http://10.0.2.2:3000/api/auth/login', {
+          const response = await fetch('http://10.0.2.2:3000/api/token', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -41,22 +39,22 @@ export async function signInWithGoogle() {
             body: JSON.stringify({ tokenId: firebaseIdToken }),
           });
 
-          console.log("After response");
+          // console.log("After response");
+
           const result = await response.json();
 
           if (!response.ok) {
             throw new Error(result.message || 'Error in authentication');
           }
 
-          // If the API returns a user object, update user state.
+          // If the API returns a user object, update authUser state.
           if (result?.user)
           {
-            setUser(result.user);
+            console.log('======== SUCCESFUL LOGIN ========');
+            console.log(result.user);
+            setAuthUser(result.user);
+            auth().signInWithCredential(googleCredential);
           }
-
-          console.log('Successful login:', result);
-
-          auth().signInWithCredential(googleCredential);
 
         } catch (error) {
           console.error('Error in POST request for login:', error.message);
@@ -73,12 +71,12 @@ export async function signInWithGoogle() {
   }
 }
 
-export async function signOut() {
-  try {
-    await GoogleSignin.signOut();
-    await auth().signOut();
-  } catch (error) {
-    console.error('Error signing out:', error.message);
-    throw error;
-  }
-}
+// export async function signOut() {
+//   try {
+//     await GoogleSignin.signOut();
+//     await auth().signOut();
+//   } catch (error) {
+//     console.error('Error signing out:', error.message);
+//     throw error;
+//   }
+// }

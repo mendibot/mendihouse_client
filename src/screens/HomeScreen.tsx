@@ -4,10 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Button } from 'react-native';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import Spinner from 'react-native-loading-spinner-overlay';
-import { signInWithGoogle } from '../services/authService';
+import { signInWithGoogle } from '../services/AuthService';
+import { useAuth } from '../context/AuthContext';
 
 function HomeScreen() {
-  const [user, setUser] = useState({});
+
+  const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
+
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -16,18 +19,11 @@ function HomeScreen() {
     });
   }, []);
 
-  useEffect(() => {
-    console.log(" ======== RECEIVED USER LOGIN DATA ======== ");
-    Object.entries(user).forEach(([key, value]) => {
-      console.log(`${key}: ${value}`);
-    });
-  });
-
   const handleSignIn = async () => {
-    setLoading(true);
+    // setLoading(true);
 
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(setAuthUser);
     } catch (error) {
       console.error('Error en el inicio de sesión:', error);
     } finally {
@@ -39,7 +35,7 @@ function HomeScreen() {
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <Text>Home!</Text>
       <Button title="Sign In With Google" onPress={handleSignIn} />
-      {loading && <Spinner visible={loading} textContent={'Loading...'} textStyle={{ color: '#FFF' }} />}
+      <Spinner visible={loading} textContent={'Loading...'} textStyle={{ color: '#FFF' }} />
     </View>
   );
 }
