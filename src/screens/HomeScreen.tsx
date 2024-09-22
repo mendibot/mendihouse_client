@@ -1,42 +1,84 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, Button } from 'react-native';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import Spinner from 'react-native-loading-spinner-overlay';
-import { signInWithGoogle } from '../services/AuthService';
+import { View, Text, SafeAreaView } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import PlayerData from '../components/PlayerData';
+import CustomSpinner from '../components/CustomSpinner';
 
 function HomeScreen() {
 
-  const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
+  const { authUser } = useAuth();
 
-  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
+  // Call getPlayerData on component mount
   useEffect(() => {
-    GoogleSignin.configure({
-        webClientId: '616100535918-1tf34dnt0t810d901rh2pen9kerjolu1.apps.googleusercontent.com',
-    });
+    getPlayerData();
   }, []);
 
-  const handleSignIn = async () => {
-    // setLoading(true);
+  useEffect(() => {
+
+    console.log('=========== API DATA ===========');
+    console.log('Data: ', data);
+
+  }, [data]);
+
+  // Fetch player data from API
+  async function getPlayerData() {
+
+    console.log('Fetching player data from KAOTIKA players API...');
 
     try {
-      await signInWithGoogle(setAuthUser);
+
+      const response = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
+
+      console.log(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
+      console.log('Response status: ', response.status);
+
+      if (!response.ok) {
+        console.log('Network response was not ok');
+        throw new Error('Network response was not ok');
+      }
+
+      const responseData = await response.json();
+
+      // Indicate if the logged in email is not found on the KAOTIKA's API.
+      if (responseData.status === 'NOT FOUND') {
+        console.log('Email ${authUser.email} has not been found on KAOTIKA\'s players API.');
+        throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+      }
+
+      // Update 'data' status
+      setData(responseData);
+
     } catch (error) {
-      console.error('Error en el inicio de sesión:', error);
-    } finally {
+      setError(error.message);
+    } finally
+    {
+      // Remove spinner
       setLoading(false);
     }
-  };
+  }
+
+  // Error handling
+  if (error) {
+    return <Text>Error: {error}</Text>;
+  }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Home!</Text>
-      <Button title="Sign In With Google" onPress={handleSignIn} />
-      <Spinner visible={loading} textContent={'Loading...'} textStyle={{ color: '#FFF' }} />
-    </View>
+    <>
+      <SafeAreaView>
+        <PlayerData data={data} />
+      </SafeAreaView>
+
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text>Home!</Text>
+        <CustomSpinner loading={loading} />
+      </View>
+    </>
   );
 }
 
