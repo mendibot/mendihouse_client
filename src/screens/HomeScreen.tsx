@@ -38,17 +38,17 @@ function HomeScreen() {
       console.log(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
       console.log('Response status: ', response.status);
 
-      if (!response.ok) {
-        console.log('Network response was not ok');
-        throw new Error('Network response was not ok');
-      }
-
       const responseData = await response.json();
 
       // Indicate if the logged in email is not found on the KAOTIKA's API.
       if (responseData.status === 'NOT FOUND') {
         console.log('Email ${authUser.email} has not been found on KAOTIKA\'s players API.');
         throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+      }
+
+      if (!response.ok) {
+        console.log('Network response was not ok');
+        throw new Error('Network response was not ok');
       }
 
       // Update 'data' status
