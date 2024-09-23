@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "616100535918",
+    "project_id": "mendihouse-6a3c5",
+    "storage_bucket": "mendihouse-6a3c5.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:616100535918:android:eb3b8cbf38781a3c44507f",
+        "android_client_info": {
+          "package_name": "com.mendihouse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "616100535918-59hlv6qmsnl3fcstidee1l4da0b301im.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mendihouse",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "616100535918-1tf34dnt0t810d901rh2pen9kerjolu1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDS2qMPLJk7_0TOqX31JNFJZOdZB8oCIFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "616100535918-1tf34dnt0t810d901rh2pen9kerjolu1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
