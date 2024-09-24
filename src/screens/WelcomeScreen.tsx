@@ -3,15 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Button } from 'react-native';
 import { signInWithGoogle } from '../services/AuthService';
-import { useAuth } from '../context/AuthContext';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import CustomSpinner from '../components/CustomSpinner';
 import { WEB_CLIENT_ID } from '@env'
 
 
-function WelcomeScreen() {
+function WelcomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
 
-    const { setAuthUser } = useAuth();
     const [loading, setLoading] = useState(false);
 
     const handleSignIn = async () => {

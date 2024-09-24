@@ -1,6 +1,7 @@
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
+import { SectionListComponent } from 'react-native';
 
 export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 

@@ -2,13 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
-import { useAuth } from '../context/AuthContext';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
 
-function HomeScreen() {
-
-  const { authUser } = useAuth();
+function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -20,10 +17,8 @@ function HomeScreen() {
   }, []);
 
   useEffect(() => {
-
     console.log('=========== API DATA ===========');
     console.log('Data: ', data);
-
   }, [data]);
 
   // Fetch player data from API
