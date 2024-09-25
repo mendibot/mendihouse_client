@@ -15,27 +15,23 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
     if (data?.idToken)
       {
         const { idToken } = data;
-        console.log("ID TOKEN");
-        console.log(idToken);
+        console.log("Received ID TOKEN");
         
         
 
         // Create a Google credential with the token
         const googleCredential = auth.GoogleAuthProvider.credential(idToken);
-        console.log("GOOGLECREDENTIAL");
-        console.log(googleCredential);
+        console.log("Received GOOGLECREDENTIAL");
         
         
 
         // Log in to Firebase with the credential
         const userCredential = await auth().signInWithCredential(googleCredential);
-        console.log("USERCREDENTIAL");
-        console.log(userCredential);
+        console.log("Received USERCREDENTIAL");
 
         // Obtain Firebase ID Token
         const firebaseIdToken = await userCredential.user.getIdToken();
-        console.log("FIREBASE ID TOKEN ");
-        console.log(firebaseIdToken);
+        console.log("Received FIREBASE ID TOKEN");
 
         // console.log('Firebase ID Token:', firebaseIdToken);
 
