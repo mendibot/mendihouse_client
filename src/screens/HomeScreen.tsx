@@ -99,20 +99,6 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
   } else if (role === 'Villano') {
     return <VillanoScreen />;
   }
-
-  // return (
-  //   <>
-  //     <SafeAreaView>
-  //       <PlayerData data={data} />
-  //     </SafeAreaView>
-
-  //    {/* HOME */}
-  //     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-  //       <Text>Home!</Text>
-  //       <CustomSpinner loading={loading} />
-  //     </View>
-  //   </>
-  // );
 }
 
 export default HomeScreen;
