@@ -117,7 +117,13 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
   if (role === 'Istvan') {
     return <IstvanScreen />;
   } else if (role === 'Acolito') {
-    return <AcolitoScreen />;
+    return (
+    <>
+    <PlayerData data={data} />
+      <AcolitoScreen />
+      
+    </>
+  );
   } else if (role === 'Mortimer') {
     return <MortimerScreen />;
   } else if (role === 'Villano') {
