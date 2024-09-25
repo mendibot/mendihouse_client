@@ -1,45 +1,69 @@
 
-import React, { useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import SplashScreen from 'react-native-splash-screen';
-import { Platform } from 'react-native';
-import HomeScreen from './src/screens/HomeScreen';
-import SettingsScreen from './src/screens/SettingsScreen';
-import WelcomeScreen from './src/screens/WelcomeScreen';
-import AuthProvider from './src/context/AuthContext';
-import { useAuth } from './src/context/AuthContext';
+  import React, { useState, useEffect } from 'react';
+  import { NavigationContainer } from '@react-navigation/native';
+  import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+  import SplashScreen from 'react-native-splash-screen';
+  import { Platform } from 'react-native';
+  import HomeScreen from './src/screens/HomeScreen';
+  import SettingsScreen from './src/screens/SettingsScreen';
+  import WelcomeScreen from './src/screens/WelcomeScreen';
 
-const Tab = createBottomTabNavigator();
+  const Tab = createBottomTabNavigator();
 
-export default function App() {
-  // Split into App and AppContent to ensure AuthProvider wraps the app 
-  // and useAuth() can access the context properly.
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
-  );
-}
+  export default function App() {
 
-function AppContent() {
+    const [authUser, setAuthUser] = useState(null);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  const { isLoggedIn } = useAuth();
+    // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
+    useEffect(() => {
+      // '!!' is to make sure that the evaluation returns a boolean value.
+      setIsLoggedIn(!!(authUser && Object.keys(authUser).length > 0));
+    }, [authUser]);
 
-  useEffect(() => {
-    if (Platform.OS === 'android') SplashScreen.hide();
-  }, []);
+    useEffect(() => {
+      if (Platform.OS === 'android') SplashScreen.hide();
+    }, []);
 
-  return (
-    <NavigationContainer>
-      {isLoggedIn ? (
-        <Tab.Navigator>
-          <Tab.Screen name="Home" component={HomeScreen} />
-          <Tab.Screen name="Settings" component={SettingsScreen} />
-        </Tab.Navigator>
-      ) : (
-        <WelcomeScreen />
-      )}
-    </NavigationContainer>
-  );
-}
+    return (
+        <NavigationContainer>
+          {isLoggedIn ? (
+            <Tab.Navigator>
+
+              <Tab.Screen name="Home">
+              {props => (
+                <HomeScreen
+                  {...props}
+                  authUser={authUser}
+                  setAuthUser={setAuthUser}
+                  isLoggedIn={isLoggedIn}
+                  setIsLoggedIn={setIsLoggedIn}
+                />
+              )}
+            </Tab.Screen>
+
+            <Tab.Screen name="Settings">
+              {props => (
+                <SettingsScreen
+                  {...props}
+                  authUser={authUser}
+                  setAuthUser={setAuthUser}
+                  isLoggedIn={isLoggedIn}
+                  setIsLoggedIn={setIsLoggedIn}
+                />
+              )}
+            </Tab.Screen>
+
+            </Tab.Navigator>
+          ) : (
+            <WelcomeScreen
+              authUser={authUser}
+              setAuthUser={setAuthUser}
+              isLoggedIn={isLoggedIn}
+              setIsLoggedIn={setIsLoggedIn}
+            />
+          )}
+        </NavigationContainer>
+      );
+  }
+
