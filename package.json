@@ -25,7 +25,8 @@
     "react-native-screens": "^3.34.0",
     "react-native-splash-screen": "^3.3.0",
     "react-native-svg": "^15.7.1",
-    "react-native-vision-camera": "^4.5.3"
+    "react-native-vision-camera": "^4.5.3",
+    "socket.io-client": "^4.8.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
