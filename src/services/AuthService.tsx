@@ -15,15 +15,23 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
     if (data?.idToken)
       {
         const { idToken } = data;
+        console.log("Received ID TOKEN");
+        
+        
 
         // Create a Google credential with the token
         const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+        console.log("Received GOOGLECREDENTIAL");
+        
+        
 
         // Log in to Firebase with the credential
         const userCredential = await auth().signInWithCredential(googleCredential);
+        console.log("Received USERCREDENTIAL");
 
         // Obtain Firebase ID Token
         const firebaseIdToken = await userCredential.user.getIdToken();
+        console.log("Received FIREBASE ID TOKEN");
 
         // console.log('Firebase ID Token:', firebaseIdToken);
 
@@ -31,7 +39,7 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 
           // console.log("Before response")
 
-          const response = await fetch('http://10.0.2.2:3000/api/token', {
+          const response = await fetch('http://127.0.0.1:3000/api/token', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
