@@ -11,7 +11,7 @@ function QRScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, s
             {socketId ? 
                 <QRCode value={socketId} />
             :
-                <Text>There has been an error reading 'socketId' value. Please try restarting the app.</Text>
+                <Text style={{color:"black"}}>There has been an error reading 'socketId' value. Please try restarting the app.</Text>
             }
         </View>
     );
