@@ -16,6 +16,7 @@
 
     const [authUser, setAuthUser] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [socketId, setSocketId] = useState(null);
 
     // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
     useEffect(() => {
@@ -40,6 +41,8 @@
                     setAuthUser={setAuthUser}
                     isLoggedIn={isLoggedIn}
                     setIsLoggedIn={setIsLoggedIn}
+                    socketId={socketId}
+                    setSocketId={setSocketId}
                   />
                 )}
               </Tab.Screen>
@@ -76,6 +79,8 @@
                     setAuthUser={setAuthUser}
                     isLoggedIn={isLoggedIn}
                     setIsLoggedIn={setIsLoggedIn}
+                    socketId={socketId}
+                    setSocketId={setSocketId}
                   />
                 )}
               </Tab.Screen>

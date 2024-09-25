@@ -6,7 +6,7 @@ import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
 import { io } from "socket.io-client";
 
-function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
+function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
 
   // -- States -- //
   const [data, setData] = useState(null);
@@ -20,23 +20,26 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
   useEffect(() => {
 
     // Call getPlayerData on component mount
+
     getPlayerData();
 
     // Generate socketId and emit to sever with the email
 
-    socket.on("connection", (socket) => {
+    socket.on('connection', (socket) => {
+
+      setSocketId(socket.id);
+      console.log(" ======== socketId ======== ");
+      console.log(socketId);
 
       let emailSocketId = {
         socketId: socket.id,
         email: authUser.email,
       };
 
-      socket.emit("updateSocketId", emailSocketId);
+      socket.emit('updateSocketId', emailSocketId);
     });
 
   }, []);
-
-
 
   useEffect(() => {
     console.log('=========== API DATA ===========');
