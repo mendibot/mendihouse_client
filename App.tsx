@@ -9,8 +9,33 @@
   import WelcomeScreen from './src/screens/WelcomeScreen';
   import LaboratoryScreen from './src/screens/CameraScreen';
   import QRScreen from './src/screens/QRScreen';
+  import AcolitoScreen from './src/screens/AcolitoScreen';
+  import { createNativeStackNavigator } from '@react-navigation/native-stack';
+  import IstvanScreen from './src/screens/IstvanScreen';
+  import CameraScreen from './src/screens/CameraScreen';
 
-  const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function AcolitoStack() {
+  return (
+    <Stack.Navigator initialRouteName="AcolitoScreen">
+    <Stack.Screen name="AcolitoScreen" component={AcolitoScreen}/>
+    <Stack.Screen name="QRScreen" component={QRScreen} />
+  </Stack.Navigator>
+  );
+}
+
+function IstVanStack() {
+  return (
+    <Stack.Navigator initialRouteName="AcolitoScreen">
+    <Stack.Screen name="IstvanScreen" component={IstvanScreen} />
+    <Stack.Screen name="CameraScreen" component={CameraScreen} />
+  </Stack.Navigator>
+  );
+}
+
+ 
 
   export default function App() {
 
@@ -59,31 +84,11 @@
                 )}
               </Tab.Screen>
 
-              <Tab.Screen name="Laboratory (Camera)">
-                {props => (
-                  <LaboratoryScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                  />
-                )}
-              </Tab.Screen>
+              {/* Roll acolito */}
+              <Tab.Screen name="Acolito" component={AcolitoStack} />
 
-              <Tab.Screen name="Laboratory (QR)">
-                {props => (
-                  <QRScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                    socketId={socketId}
-                    setSocketId={setSocketId}
-                  />
-                )}
-              </Tab.Screen>
+              {/* Rol Istvan */}
+              <Tab.Screen name="Istvan" component={IstVanStack} />
 
             </Tab.Navigator>
           ) : (

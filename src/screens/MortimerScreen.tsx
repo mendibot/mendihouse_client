@@ -10,9 +10,6 @@ function MortimerScreen({ data, loading }) {
 
   return (
     <>
-      <SafeAreaView>
-        <PlayerData data={data} />
-      </SafeAreaView>
 
       {/* Mortimer Home Screen */}
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
