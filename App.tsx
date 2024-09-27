@@ -16,6 +16,7 @@ import CameraScreen from './src/screens/CameraScreen';
 import MortimerScreen from './src/screens/MortimerScreen';
 import ListLaboratory from './src/screens/ListLaboratory';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import PlayerData from './src/components/PlayerData';
 
 
 const Stack = createNativeStackNavigator();
@@ -52,10 +53,12 @@ function MortimerStack() {
 
 export default function App() {
 
+  const [playerData, setPlayerData] = useState(null);
   const [authUser, setAuthUser] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [socketId, setSocketId] = useState(null);
   const [role, setRole] = useState(null);
+  
 
   // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
   useEffect(() => {
@@ -66,6 +69,14 @@ export default function App() {
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();
   }, []);
+
+    // -------------------------------------- //
+  // -  Save player role in AsyncStorage  - //
+  // -------------------------------------- //
+
+  // After receiving the data from the player with the role updated, we save it on asyncstorage
+  // Depending the role the user will be redirected to different screen.
+  // There are 4 different roles for now: Istvan, Acolito, Mortimer, Villano
 
 
   async function savePlayerRole(playerRole) {

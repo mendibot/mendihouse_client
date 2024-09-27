@@ -6,12 +6,12 @@ const PlayerData = ({ data }) => {
     // Verifica si 'data' está presente y tiene la estructura correcta
     return (
         <View style={styles.container}>
-            {data && data.data ? (
+            {data ? (
                 <View>
-                    <Text style={styles.text}>Player Name: {data.data.name}</Text>
-                    <Text style={styles.text}>Nickname: {data.data.nickname}</Text>
-                    <Text style={styles.text}>Email: {data.data.email}</Text>
-                    <Text style={styles.text}>Level: {data.data.level}</Text>
+                    <Text style={styles.text}>Player Name: {data.name}</Text>
+                    <Text style={styles.text}>Nickname: {data.nickname}</Text>
+                    <Text style={styles.text}>Email: {data.email}</Text>
+                    <Text style={styles.text}>Level: {data.level}</Text>
                 </View>
             ) : (
                 <Text style={styles.text}>No player data found.</Text>

@@ -1,37 +1,48 @@
-
-
 import React, { useState, useEffect } from 'react';
-import { View, Text, SafeAreaView } from 'react-native';
+import { Text, SafeAreaView } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
-import { io } from "socket.io-client";
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import IstvanScreen from '../screens/IstvanScreen.tsx';
+import AcolitoScreen from '../screens/AcolitoScreen.tsx';
+import MortimerScreen from '../screens/MortimerScreen.tsx';
+import VillanoScreen from '../screens/VillanoScreen.tsx';
+import { io } from 'socket.io-client';
 
 
-function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
+
+function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerData, setPlayerData, socketId, setSocketId}) {
 
 
-  // -- States -- //
-  const [data, setData] = useState(null);
+  // ------------ //
+  // -  STATES  - //
+  // ------------ //
+  
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [role, setRole] = useState(null);
 
-  // -- Socket.io -- //
+  // ---------------- //
+  // -  Socket.io  - //
+  // ---------------- //
   const socket = io();
 
-  // -- useEffects -- //
+  // ---------------- //
+  // -  useEffects  - //
+  // ---------------- //
+
   useEffect(() => {
 
     // Call getPlayerData on component mount
-
     getPlayerData();
 
     // Generate socketId and emit to sever with the email
-
     socket.on('connection', (socket) => {
 
       setSocketId(socket.id);
-      console.log(" ======== socketId ======== ");
+      console.log(' ======== socketId ======== ');
       console.log(socketId);
 
       let emailSocketId = {
@@ -39,60 +50,180 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId,
         email: authUser.email,
       };
 
+      console.log(emailSocketId)
+
       socket.emit('updateSocketId', emailSocketId);
     });
 
   }, []);
 
   useEffect(() => {
-    console.log('=========== API DATA ===========');
-    console.log('Data: ', data);
-  }, [data]);
+    // console.log('=========== PLAYER DATA ===========');
+    // console.log('Data: ', playerData);
 
-  // Fetch player data from API
-  async function getPlayerData() {
+    // Update the role each time 'playerData' state is changed
+    if (playerData?.role) {
+      savePlayerRole(playerData?.role); // Call the function to save the role
+    }
 
-    console.log('Fetching player data from KAOTIKA players API...');
+  }, [playerData]);
+
+
+  // Spinner remove logic
+  useEffect(() => {
+    // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
+    setLoading(!(playerData && role) || error);
+  }, [playerData, role, error]);
+
+  // -------------------------------- //
+  // -  Fetch player data from API  - //
+  // -------------------------------- //
+
+   async function getPlayerData() {
+
+    console.log(`Fetching player data from KAOTIKA players API... Email: ${authUser.email}`);
 
     try {
 
-      const response = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
+      const kaotikaResponse = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
 
-      console.log(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
-      console.log('Response status: ', response.status);
+      // console.log('====== KAOTIKA RESPONSE =======');
+      // console.log( kaotikaResponse);
+      // console.log('Response status: ', kaotikaResponse.status);
+      // console.log('===============================');
 
-      const responseData = await response.json();
-
-      // Indicate if the logged in email is not found on the KAOTIKA's API.
-      if (responseData.status === 'NOT FOUND') {
-        console.log('Email ${authUser.email} has not been found on KAOTIKA\'s players API.');
-        throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+      // Check if the KAOTIKA API responded with NOT FOUND status
+      if (!kaotikaResponse.ok) {
+        const kaotikaResponseData = await kaotikaResponse.json();
+        if (kaotikaResponseData.status === 'NOT FOUND') {
+          console.log(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+          throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+        } else {
+          throw new Error('Network response was not ok');
+        }
       }
 
-      if (!response.ok) {
-        console.log('Network response was not ok');
-        throw new Error('Network response was not ok');
-      }
+      // If the response is correct set player data.
+      const kaotikaData = await kaotikaResponse.json();
+      if (kaotikaData.data)
+      {
+        setPlayerData(kaotikaData.data.data);
 
+        // We pass playerData as an argument instead of using the 'playerData' state because
+        // the state change is not instantaneous and there would be data consistency issues.
+        createOrUpdatePlayer(kaotikaData.data);
+      }
       // Update 'data' status
       setData(responseData);
 
 
 
+
     } catch (error) {
+      console.error('Request failed:', error);
       setError(error.message);
-    } finally
-    {
-      // Remove spinner
-      setLoading(false);
     }
   }
 
+  // ------------------------------------------------ //
+  // -  Create or update DB document of the Player  - //
+  // ------------------------------------------------ //
 
-  // Error handling
+  const createOrUpdatePlayer = async (player) => {
+
+    console.log('[createOrUpdatePlayer()] starting player creating / update');
+
+    // console.log('======== OBJECT SENT TO SERVER (createOrUpdatePlayer()) ========');
+    // console.log(player);
+
+    try {
+      const newPlayerResponse = await fetch('http://127.0.0.1:3000/api/players', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(player), // Convert new player data to JSON
+      });
+
+      // Parse response
+      const newPlayerData = await newPlayerResponse.json();
+
+      if (newPlayerResponse.ok) {
+        console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
+        setPlayerData(newPlayerData.data);
+      } else {
+        const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
+        throw new Error(errorMessage);
+      }
+
+    } catch (error) {
+      console.log('[createOrUpdatePlayer()] Error creating or updating player in MongoDB: ', error);
+      setError(error.message);
+    }
+  };
+
+
+
+  const savePlayerRole = async (playerRole) => {
+
+    console.log(`Saving the player role (${playerData.role}) in asyncstorage.`);
+
+    try {
+      await AsyncStorage.setItem('playerRole', playerRole);
+      console.log(playerRole)
+      setRole(playerRole);
+    }
+    catch(error) {
+      setError(error.message);
+    } 
+  };
+
+  // ----------------------- //
+  // -  Render components  - //
+  // ----------------------- //
+
+  // Map role components
+  const roleComponents = {
+    'ISTVAN': IstvanScreen,
+    'ACOLYTE': () => (
+      <>
+        <PlayerData data={playerData} />
+        <AcolitoScreen />
+      </>
+    ),
+    'MORTIMER': MortimerScreen,
+    'VILLAIN': VillanoScreen,
+  };
+
+
   if (error) {
-    return <Text>Error: {error}</Text>;
+    return (
+      <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text style={{color:'black'}}>Error: {error}</Text>
+      </SafeAreaView>
+    );
   }
+
+
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
+  }
+
+  const SelectedComponent = roleComponents[role];
+
+  return SelectedComponent ? (
+    <>
+      <SafeAreaView style={{ flex: 1 }}>
+        <SelectedComponent />
+      </SafeAreaView>
+    </>
+  ) : (
+    <SafeAreaView>
+      <Text>Unknown role</Text>
+    </SafeAreaView>
+  );
+
+
 }
 
 export default HomeScreen;
