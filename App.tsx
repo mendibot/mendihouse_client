@@ -13,11 +13,14 @@
   import { createNativeStackNavigator } from '@react-navigation/native-stack';
   import IstvanScreen from './src/screens/IstvanScreen';
   import CameraScreen from './src/screens/CameraScreen';
+import MortimerScreen from './src/screens/MortimerScreen';
+import ListLaboratory from './src/screens/ListLaboratory';
+
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function AcolitoStack() {
+function AcoliteStack() {
   return (
     <Stack.Navigator initialRouteName="AcolitoScreen">
     <Stack.Screen name="AcolitoScreen" component={AcolitoScreen}/>
@@ -31,6 +34,15 @@ function IstVanStack() {
     <Stack.Navigator initialRouteName="AcolitoScreen">
     <Stack.Screen name="IstvanScreen" component={IstvanScreen} />
     <Stack.Screen name="CameraScreen" component={CameraScreen} />
+  </Stack.Navigator>
+  );
+}
+
+function MortimerStack() {
+  return (
+    <Stack.Navigator initialRouteName="MortimerScreen">
+    <Stack.Screen name="MortimerScreen" component={MortimerScreen} />
+    <Stack.Screen name="CameraScreen" component={ListLaboratory} />
   </Stack.Navigator>
   );
 }
@@ -58,6 +70,15 @@ function IstVanStack() {
           {isLoggedIn ? (
             <Tab.Navigator>
 
+              {/* Roll acolito */}
+               <Tab.Screen name="Acolite's Home" component={AcoliteStack} />
+
+              {/* Rol Istvan */}
+              <Tab.Screen name="Istvan" component={IstVanStack} />
+
+              {/* Rol Istvan */}
+              <Tab.Screen name="Mortimer" component={MortimerStack} />
+
               <Tab.Screen name="Home">
                 {props => (
                   <HomeScreen
@@ -84,11 +105,7 @@ function IstVanStack() {
                 )}
               </Tab.Screen>
 
-              {/* Roll acolito */}
-              <Tab.Screen name="Acolito" component={AcolitoStack} />
-
-              {/* Rol Istvan */}
-              <Tab.Screen name="Istvan" component={IstVanStack} />
+             
 
             </Tab.Navigator>
           ) : (
