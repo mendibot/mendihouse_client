@@ -6,7 +6,7 @@ const PlayerData = ({ data }) => {
     // Verifica si 'data' está presente y tiene la estructura correcta
     return (
         <View style={styles.container}>
-            {data && data ? (
+            {data ? (
                 <View>
                     <Text style={styles.text}>Player Name: {data.name}</Text>
                     <Text style={styles.text}>Nickname: {data.nickname}</Text>
