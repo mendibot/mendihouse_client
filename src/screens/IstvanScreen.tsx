@@ -3,16 +3,13 @@ import { View, Text, Button, SafeAreaView, Alert } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
 
-function IstvanScreen({ data, loading }) {
+function IstvanScreen({ navigation, loading }) {
   const handleLaboratoryPress = () => {
-    Alert.alert("Navigating to the Laboratory...");
+    navigation.navigate('CameraScreen');
   };
 
   return (
     <>
-      <SafeAreaView>
-        <PlayerData data={data} />
-      </SafeAreaView>
 
       {/* Istvan Home Screen */}
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
