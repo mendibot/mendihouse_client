@@ -1,30 +1,31 @@
 import React from 'react';
 import CustomSpinner from '../components/CustomSpinner';
 import PlayerData from '../components/PlayerData';
-import { View, Text, Button, SafeAreaView, Alert } from 'react-native';
+import { View, Text, Button, SafeAreaView, Alert,Icon } from 'react-native';
+import homeStyles from '../Styles/homeStyles.js';
 
 function AcolitoScreen({navigation, loading }) {
   const handleLaboratoryPress = () => {
     navigation.navigate('QRScreen');
   };
 
-  
-
   return (
-    <>
- 
-      {/* Reusing PlayerData component to display player data
-      <PlayerData data={data} /> */}
-    
-    {/* Acolito Home Screen */}
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text>Acolito Home!</Text>
-      {/* Display custom spinner while loading */}
+    <SafeAreaView style={homeStyles.container}>
+
+      {/* Acolito Home Screen */}
+      <View style={homeStyles.content}>
+        <Text style={homeStyles.title}>Acolito Home!</Text>
+
+         {/* Display custom spinner while loading */}
       {loading && <CustomSpinner loading={loading} />}
-      {/* Laboratory Button */}
-      <Button title="Laboratory" onPress={handleLaboratoryPress} />
-    </View>
-  </>
+
+        {/* Laboratory Button */}
+        <Button
+          title="Go to Laboratory"
+          onPress={handleLaboratoryPress}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 

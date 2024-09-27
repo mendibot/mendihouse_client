@@ -4,13 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import IstvanScreen from '../screens/IstvanScreen.tsx';
-import AcolitoScreen from '../screens/AcolitoScreen.tsx';
-import MortimerScreen from '../screens/MortimerScreen.tsx';
-import VillanoScreen from '../screens/VillanoScreen.tsx'
 import { io } from "socket.io-client";
 
 
@@ -84,14 +77,6 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId,
       // Update 'data' status
       setData(responseData);
 
-      //Cuando reciba el data del player actualizado con su roll Guardar el rol en asyncstorage
-      const playerRole = 'Acolito'; 
-      await AsyncStorage.setItem('playerRole', playerRole);
-      setRole(playerRole); 
-
-
-      //Segun el rol una pantalla de home diferente
-      //Hay cuatro roles diferentes Istvan, Acolito, Mortimer, Villano
 
 
     } catch (error) {
@@ -103,35 +88,10 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId,
     }
   }
 
-  useEffect(() => {
-    async function fetchRoleFromStorage() {
-      const storedRole = await AsyncStorage.getItem('playerRole');
-      if (storedRole) {
-        setRole(storedRole); 
-      }
-    }
-    fetchRoleFromStorage();
-  }, []);
 
   // Error handling
   if (error) {
     return <Text>Error: {error}</Text>;
-  }
-
-  if (role === 'Istvan') {
-    return <IstvanScreen />;
-  } else if (role === 'Acolito') {
-    return (
-    <>
-    <PlayerData data={data} />
-      <AcolitoScreen />
-      
-    </>
-  );
-  } else if (role === 'Mortimer') {
-    return <MortimerScreen />;
-  } else if (role === 'Villano') {
-    return <VillanoScreen />;
   }
 }
 
