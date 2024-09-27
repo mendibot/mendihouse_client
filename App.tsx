@@ -102,7 +102,7 @@ export default function App() {
     }
 
     //Roll fake
-    const playerRole = 'Acolito';
+    const playerRole = 'Istvan';
 
     savePlayerRole(playerRole);
     fetchRoleFromStorage();
