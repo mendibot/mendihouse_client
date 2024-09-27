@@ -3,12 +3,11 @@ import CustomSpinner from '../components/CustomSpinner';
 import PlayerData from '../components/PlayerData';
 import { View, Text, Button, SafeAreaView, Alert } from 'react-native';
 
-function AcolitoScreen({ data,navigation, loading }) {
+function AcolitoScreen({navigation, loading }) {
   const handleLaboratoryPress = () => {
     navigation.navigate('QRScreen');
   };
 
-  console.log(data);
   
 
   return (

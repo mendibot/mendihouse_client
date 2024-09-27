@@ -15,6 +15,7 @@
   import CameraScreen from './src/screens/CameraScreen';
 import MortimerScreen from './src/screens/MortimerScreen';
 import ListLaboratory from './src/screens/ListLaboratory';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 
 const Stack = createNativeStackNavigator();
@@ -47,6 +48,9 @@ function MortimerStack() {
   );
 }
 
+
+
+
  
 
   export default function App() {
@@ -54,6 +58,7 @@ function MortimerStack() {
     const [authUser, setAuthUser] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [socketId, setSocketId] = useState(null);
+    const [role, setRole] = useState(null);
 
     // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
     useEffect(() => {
@@ -65,21 +70,55 @@ function MortimerStack() {
       if (Platform.OS === 'android') SplashScreen.hide();
     }, []);
 
+
+   async function savePlayerRole(playerRole) {
+    try {
+      await AsyncStorage.setItem('playerRole', playerRole); 
+      setRole(playerRole); 
+    } catch (error) {
+      console.error('Failed to save role:', error);
+    }
+  }
+
+  
+  useEffect(() => {
+    async function fetchRoleFromStorage() {
+      try {
+        const storedRole = await AsyncStorage.getItem('playerRole');  
+        if (storedRole) {
+          setRole(storedRole);  
+        }
+      } catch (error) {
+        console.error('Failed to fetch role from storage:', error); 
+      }
+    }
+
+   //Roll fake
+    const playerRole = 'Acolito';
+
+    savePlayerRole(playerRole); 
+    fetchRoleFromStorage();  
+  }, []);
+
     return (
         <NavigationContainer>
           {isLoggedIn ? (
             <Tab.Navigator>
 
-              {/* Roll acolito */}
-               <Tab.Screen name="Acolite's Home" component={AcoliteStack} />
+          {role === 'Acolito' && (
+            <Tab.Screen name="Acolite's Home" component={AcoliteStack} />
+          )}
 
-              {/* Rol Istvan */}
-              <Tab.Screen name="Istvan" component={IstVanStack} />
+          {role === 'Istvan' && (
+            <Tab.Screen name="Istvan" component={IstVanStack} />
+          )}
 
-              {/* Rol Istvan */}
-              <Tab.Screen name="Mortimer" component={MortimerStack} />
+          {role === 'Mortimer' && (
+            <Tab.Screen name="Mortimer" component={MortimerStack} />
+          )}
 
-              <Tab.Screen name="Home">
+
+              {/* <Tab.Screen name="Home">
                 {props => (
                   <HomeScreen
                     {...props}
@@ -91,7 +130,7 @@ function MortimerStack() {
                     setSocketId={setSocketId}
                   />
                 )}
-              </Tab.Screen>
+              </Tab.Screen> */}
 
               <Tab.Screen name="Settings">
                 {props => (
