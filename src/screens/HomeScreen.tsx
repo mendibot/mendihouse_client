@@ -4,16 +4,41 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, SafeAreaView } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
+import { io } from "socket.io-client";
 
-function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
+function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
 
+  // -- States -- //
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Call getPlayerData on component mount
+  // -- Socket.io -- //
+  const socket = io();
+
+  // -- useEffects -- //
   useEffect(() => {
+
+    // Call getPlayerData on component mount
+
     getPlayerData();
+
+    // Generate socketId and emit to sever with the email
+
+    socket.on('connection', (socket) => {
+
+      setSocketId(socket.id);
+      console.log(" ======== socketId ======== ");
+      console.log(socketId);
+
+      let emailSocketId = {
+        socketId: socket.id,
+        email: authUser.email,
+      };
+
+      socket.emit('updateSocketId', emailSocketId);
+    });
+
   }, []);
 
   useEffect(() => {

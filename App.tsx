@@ -7,6 +7,8 @@
   import HomeScreen from './src/screens/HomeScreen';
   import SettingsScreen from './src/screens/SettingsScreen';
   import WelcomeScreen from './src/screens/WelcomeScreen';
+  import LaboratoryScreen from './src/screens/CameraScreen';
+  import QRScreen from './src/screens/QRScreen';
 
   const Tab = createBottomTabNavigator();
 
@@ -14,6 +16,7 @@
 
     const [authUser, setAuthUser] = useState(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [socketId, setSocketId] = useState(null);
 
     // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
     useEffect(() => {
@@ -31,28 +34,56 @@
             <Tab.Navigator>
 
               <Tab.Screen name="Home">
-              {props => (
-                <HomeScreen
-                  {...props}
-                  authUser={authUser}
-                  setAuthUser={setAuthUser}
-                  isLoggedIn={isLoggedIn}
-                  setIsLoggedIn={setIsLoggedIn}
-                />
-              )}
-            </Tab.Screen>
+                {props => (
+                  <HomeScreen
+                    {...props}
+                    authUser={authUser}
+                    setAuthUser={setAuthUser}
+                    isLoggedIn={isLoggedIn}
+                    setIsLoggedIn={setIsLoggedIn}
+                    socketId={socketId}
+                    setSocketId={setSocketId}
+                  />
+                )}
+              </Tab.Screen>
 
-            <Tab.Screen name="Settings">
-              {props => (
-                <SettingsScreen
-                  {...props}
-                  authUser={authUser}
-                  setAuthUser={setAuthUser}
-                  isLoggedIn={isLoggedIn}
-                  setIsLoggedIn={setIsLoggedIn}
-                />
-              )}
-            </Tab.Screen>
+              <Tab.Screen name="Settings">
+                {props => (
+                  <SettingsScreen
+                    {...props}
+                    authUser={authUser}
+                    setAuthUser={setAuthUser}
+                    isLoggedIn={isLoggedIn}
+                    setIsLoggedIn={setIsLoggedIn}
+                  />
+                )}
+              </Tab.Screen>
+
+              <Tab.Screen name="Laboratory (Camera)">
+                {props => (
+                  <LaboratoryScreen
+                    {...props}
+                    authUser={authUser}
+                    setAuthUser={setAuthUser}
+                    isLoggedIn={isLoggedIn}
+                    setIsLoggedIn={setIsLoggedIn}
+                  />
+                )}
+              </Tab.Screen>
+
+              <Tab.Screen name="Laboratory (QR)">
+                {props => (
+                  <QRScreen
+                    {...props}
+                    authUser={authUser}
+                    setAuthUser={setAuthUser}
+                    isLoggedIn={isLoggedIn}
+                    setIsLoggedIn={setIsLoggedIn}
+                    socketId={socketId}
+                    setSocketId={setSocketId}
+                  />
+                )}
+              </Tab.Screen>
 
             </Tab.Navigator>
           ) : (
