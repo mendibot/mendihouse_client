@@ -43,26 +43,33 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId,
   }, []);
 
   useEffect(() => {
-    console.log('=========== API DATA ===========');
+    console.log('\n  =========== API DATA ===========');
     console.log('Data: ', data);
   }, [data]);
 
   useEffect(() => {
-    console.log(" ======== socketId ======== ");
-    console.log(socketId);
+
+    
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> "+ socketId +"\n");
+    
+    
   }, [socketId]);
 
   // Fetch player data from API
   async function getPlayerData() {
 
-    console.log('Fetching player data from KAOTIKA players API...');
+    console.log('\nFetching player data from KAOTIKA players API...');
 
     try {
 
       const response = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
 
+      console.log("\n  ======== Kaotika api call ======== ");
       console.log(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
       console.log('Response status: ', response.status);
+      console.log("\n");
+      
 
       const responseData = await response.json();
 
