@@ -49,7 +49,7 @@ function WelcomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
             webClientId:  WEB_CLIENT_ID,
         });
 
-        autoLogin(setAuthUser);
+        // autoLogin(setAuthUser);
     }, []);
 
     return (

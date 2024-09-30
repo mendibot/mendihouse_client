@@ -1,100 +1,131 @@
 
-  import React, { useState, useEffect } from 'react';
-  import { NavigationContainer } from '@react-navigation/native';
-  import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-  import SplashScreen from 'react-native-splash-screen';
-  import { Platform } from 'react-native';
-  import HomeScreen from './src/screens/HomeScreen';
-  import SettingsScreen from './src/screens/SettingsScreen';
-  import WelcomeScreen from './src/screens/WelcomeScreen';
-  import LaboratoryScreen from './src/screens/CameraScreen';
-  import QRScreen from './src/screens/QRScreen';
+import React, { useState, useEffect } from 'react';
+import { Platform } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-  const Tab = createBottomTabNavigator();
+// -- SCREENS -- //
 
-  export default function App() {
+// Roles
+import CameraScreen from './src/screens/CameraScreen';
+import QRScreen from './src/screens/QRScreen';
+import PlayerListScreen from './src/screens/PlayerListScreen';
 
-    const [authUser, setAuthUser] = useState(null);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [socketId, setSocketId] = useState(null);
+// Inside Lab.
+import LaboratoryScreen from './src/screens/LaboratoryScreen';
 
-    // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
-    useEffect(() => {
-      // '!!' is to make sure that the evaluation returns a boolean value.
-      setIsLoggedIn(!!(authUser && Object.keys(authUser).length > 0));
-    }, [authUser]);
+// Other screens
+import SplashScreen from 'react-native-splash-screen';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import HomeScreen from './src/screens/HomeScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 
-    useEffect(() => {
-      if (Platform.OS === 'android') SplashScreen.hide();
-    }, []);
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
-    return (
-        <NavigationContainer>
-          {isLoggedIn ? (
-            <Tab.Navigator>
+function HomeStack({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
+  let role = "ACOLYTE";
+  return (
+    <>
+    
+      <Tab.Navigator initialRouteName="Home">
 
-              <Tab.Screen name="Home">
-                {props => (
-                  <HomeScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                    socketId={socketId}
-                    setSocketId={setSocketId}
-                  />
-                )}
-              </Tab.Screen>
+        {/* HOME SCREEN */}
+        <Tab.Screen name="Home">
+            {props => (
+              <HomeScreen
+                {...props}
+                authUser={authUser}
+                setAuthUser={setAuthUser}
+                isLoggedIn={isLoggedIn}
+                setIsLoggedIn={setIsLoggedIn}
+                socketId={socketId}
+                setSocketId={setSocketId}
+              />
+            )}
+        </Tab.Screen>
 
-              <Tab.Screen name="Settings">
-                {props => (
-                  <SettingsScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                  />
-                )}
-              </Tab.Screen>
+        {/* SETTINGS SCREEN */}
+        <Tab.Screen name="Settings" component={SettingsScreen} />
 
-              <Tab.Screen name="Laboratory (Camera)">
-                {props => (
-                  <LaboratoryScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                  />
-                )}
-              </Tab.Screen>
+        {/* ISTVAN (QR Scanner) */}
+        {role === 'ISTVAN' && (
+          <Tab.Screen name="Camera" component={CameraScreen} />
+        )}
 
-              <Tab.Screen name="Laboratory (QR)">
-                {props => (
-                  <QRScreen
-                    {...props}
-                    authUser={authUser}
-                    setAuthUser={setAuthUser}
-                    isLoggedIn={isLoggedIn}
-                    setIsLoggedIn={setIsLoggedIn}
-                    socketId={socketId}
-                    setSocketId={setSocketId}
-                  />
-                )}
-              </Tab.Screen>
+        {/* ACOLYTE (QR Image) */}
+        {role === 'ACOLYTE' && (
+          <Tab.Screen name="QR">
+              {props => (
+                <QRScreen
+                  {...props}
+                  socketId={'PUT HERE THE SOCKETID'}
+                />
+              )}
+          </Tab.Screen>
+        )}
 
-            </Tab.Navigator>
-          ) : (
-            <WelcomeScreen
-              authUser={authUser}
-              setAuthUser={setAuthUser}
-              isLoggedIn={isLoggedIn}
-              setIsLoggedIn={setIsLoggedIn}
-            />
-          )}
-        </NavigationContainer>
-      );
-  }
+        {/* MORTIMER (Lab. Player List) */}
+        {role === 'MORTIMER' && (
+          <Tab.Screen name="Lab. Player List" component={PlayerListScreen} />
+        )}
+      </Tab.Navigator>
+    </>
+  );
+}
+
+
+export default function App() {
+
+  const [authUser, setAuthUser] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [socketId, setSocketId] = useState(null);
+
+  // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
+  useEffect(() => {
+    // '!!' is to make sure that the evaluation returns a boolean value.
+    setIsLoggedIn(!!(authUser && Object.keys(authUser).length > 0));
+  }, [authUser]);
+
+  useEffect(() => {
+    if (Platform.OS === 'android') SplashScreen.hide();
+  }, []);
+
+  return (
+      <NavigationContainer>
+        {isLoggedIn ? (
+           <>
+              <Stack.Navigator>
+                <Stack.Screen
+                  name="HomeStack"
+                  options={{ headerShown: false }}
+                >
+                  {props => (
+                    <HomeStack
+                      {...props}
+                      authUser={authUser}
+                      setAuthUser={setAuthUser}
+                      isLoggedIn={isLoggedIn}
+                      setIsLoggedIn={setIsLoggedIn}
+                      socketId={socketId}
+                      setSocketId={setSocketId}
+                    />
+                  )}
+                </Stack.Screen>
+                <Stack.Screen name="LaboratoryScreen" component={LaboratoryScreen} />
+              </Stack.Navigator>
+         </>
+
+        ) : (
+          <WelcomeScreen
+            authUser={authUser}
+            setAuthUser={setAuthUser}
+            isLoggedIn={isLoggedIn}
+            setIsLoggedIn={setIsLoggedIn}
+          />
+        )}
+      </NavigationContainer>
+    );
+}
 
