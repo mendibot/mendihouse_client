@@ -10,7 +10,7 @@ import { io } from 'socket.io-client';
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 
-function HomeScreen({socketId, setSocketId}) {
+function HomeScreen() {
 
 // ------------ //
 // -  STATES  - //
@@ -20,6 +20,7 @@ const [playerData, setPlayerData] = useState(null);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 const [role, setRole] = useState(null);
+const [socketId, setSocketId] = useState(null);
 
   // ---------------- //
   // -  Socket.io  - //
