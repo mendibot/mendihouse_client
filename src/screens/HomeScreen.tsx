@@ -24,39 +24,52 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId,
     getPlayerData();
 
     // Generate socketId and emit to sever with the email
+    // -- Socket.io -- //
+  const socket = io('http://127.0.0.1:3000');
 
-    socket.on('connection', (socket) => {
-
-      setSocketId(socket.id);
-      console.log(" ======== socketId ======== ");
-      console.log(socketId);
+    socket.on('connection', (socketID) => {
+      setSocketId(socketID);
+      
 
       let emailSocketId = {
-        socketId: socket.id,
+        socketId: socketID,
         email: authUser.email,
       };
 
+      // Send to update the client socket Id
       socket.emit('updateSocketId', emailSocketId);
     });
 
   }, []);
 
   useEffect(() => {
-    console.log('=========== API DATA ===========');
+    console.log('\n  =========== API DATA ===========');
     console.log('Data: ', data);
   }, [data]);
+
+  useEffect(() => {
+
+    
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> "+ socketId +"\n");
+    
+    
+  }, [socketId]);
 
   // Fetch player data from API
   async function getPlayerData() {
 
-    console.log('Fetching player data from KAOTIKA players API...');
+    console.log('\nFetching player data from KAOTIKA players API...');
 
     try {
 
       const response = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
 
+      console.log("\n  ======== Kaotika api call ======== ");
       console.log(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
       console.log('Response status: ', response.status);
+      console.log("\n");
+      
 
       const responseData = await response.json();
 
