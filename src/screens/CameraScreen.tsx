@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Button, PermissionsAndroid, StyleSheet } from 'react-native';
+import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing } from 'react-native';
 import {
     Camera,
     useCameraDevice,
@@ -11,18 +11,39 @@ function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
 
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
-
-    
+    const [animation] = useState(new Animated.Value(0));
 
     useEffect(() => {
         requestPermission();
+        startAnimation();
     }, []);
+
+    const startAnimation = () => {
+        Animated.loop(
+            Animated.timing(animation, {
+                toValue: 1,
+                duration: 2000,
+                easing: Easing.linear,
+                useNativeDriver: true
+            })
+        ).start();
+    };
+
+    const translateY = animation.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, 250], // Distancia de animación vertical
+    });
 
     const codeScanner = useCodeScanner({
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
             console.log(`Scanned ${codes.length} codes!`);
             console.log(codes[0].value);
+
+             // Hacer vibrar el dispositivo cuando se detecte un código
+             if (Vibration.hasVibrator) {
+                Vibration.vibrate(500);
+            }
         }
     });
 
@@ -30,7 +51,7 @@ function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             {hasPermission ? (
                 <>
-                      <Camera
+                    <Camera
                         style={StyleSheet.absoluteFill}
                         device={device}
                         isActive={hasPermission}
@@ -42,10 +63,13 @@ function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
                     <View style={[styles.overlay, styles.leftOverlay]} />
                     <View style={[styles.overlay, styles.rightOverlay]} />
 
-                    {/* Cuadrado rojo para la región de escaneo */}
+                    {/* Cuadrado de escaneo con borde animado */}
                     <View style={styles.scannerFrame}>
-                        <View style={styles.redBorder} />
+                        <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
                     </View>
+
+                    {/* Instrucción al usuario */}
+                    <Text style={styles.instructionText}>Align the QR code within the frame to scan</Text>
                 </>
             ) : (
                 <>
@@ -60,21 +84,25 @@ function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
 const styles = StyleSheet.create({
     scannerFrame: {
         position: 'absolute',
-        width: '80%',
-        height: '40%',
+        width: '82%',
+        height: '41%',
+        borderWidth: 4,
+        borderColor: 'white',
+        borderRadius: 12,
+        overflow: 'hidden', // Para que la animación no salga del marco
         justifyContent: 'center',
         alignItems: 'center',
     },
-    redBorder: {
+    animatedLine: {
         width: '100%',
-        height: '100%',
-        borderWidth: 4,
-        borderColor: 'red',
-        borderRadius: 10,
+        height: 2,
+        backgroundColor: 'red',
+        position: 'absolute',
+        top: 0,
     },
     overlay: {
         position: 'absolute',
-        backgroundColor: 'rgba(0, 0, 0, 0.6)', 
+        backgroundColor: 'rgba(0, 0, 0, 0.5)', 
     },
     topOverlay: {
         top: 0,
@@ -100,6 +128,14 @@ const styles = StyleSheet.create({
         right: 0,
         width: '10%',
     },
+    instructionText: {
+        position: 'absolute',
+        bottom: '15%',
+        color: 'white',
+        fontSize: 18,
+        textAlign: 'center',
+        paddingHorizontal: 20,
+    }
 });
 
 export default CameraScreen;
