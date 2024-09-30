@@ -10,7 +10,7 @@ import {
     useCodeScanner,
   } from 'react-native-vision-camera';
 
-function CameraScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
+function CameraScreen() {
 
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();

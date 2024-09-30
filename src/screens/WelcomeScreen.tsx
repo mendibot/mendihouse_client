@@ -7,30 +7,34 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import CustomSpinner from '../components/CustomSpinner';
 import { WEB_CLIENT_ID } from '@env'
 
+// -- CONTEXT -- //
+import {useAuth} from '../context/AuthContext';
+
 function autoLogin(setAuthUser)
 {
-  setAuthUser({
-    name: 'JULEN IZETA BALENTZIAGA',
-    picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
-    iss: 'https://securetoken.google.com/mendihouse-6a3c5',
-    aud: 'mendihouse-6a3c5',
-    auth_time: 1727252629,
-    user_id: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
-    sub: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
-    iat: 1727252629,
-    exp: 1727256229,
-    email: 'julen.izeta@ikasle.aeg.eus',
-    email_verified: true,
-    firebase: {
-      identities: { 'google.com': [Array], email: [Array] },
-      sign_in_provider: 'google.com'
-    },
-    uid: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3'
-  });
+    setAuthUser({
+        name: 'JULEN IZETA BALENTZIAGA',
+        picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
+        iss: 'https://securetoken.google.com/mendihouse-6a3c5',
+        aud: 'mendihouse-6a3c5',
+        auth_time: 1727252629,
+        user_id: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
+        sub: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
+        iat: 1727252629,
+        exp: 1727256229,
+        email: 'julen.izeta@ikasle.aeg.eus',
+        email_verified: true,
+        firebase: {
+            identities: { 'google.com': [Array], email: [Array] },
+            sign_in_provider: 'google.com'
+        },
+        uid: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3'
+    });
 }
 
-function WelcomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
+function WelcomeScreen() {
 
+    const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
     const [loading, setLoading] = useState(false);
 
     const handleSignIn = async () => {
@@ -48,7 +52,6 @@ function WelcomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
         GoogleSignin.configure({
             webClientId:  WEB_CLIENT_ID,
         });
-
         autoLogin(setAuthUser);
     }, []);
 

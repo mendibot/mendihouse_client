@@ -1,8 +1,7 @@
-
 import React from 'react';
 import { View, Text } from 'react-native';
 
-function SettingsScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
+function SettingsScreen() {
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
