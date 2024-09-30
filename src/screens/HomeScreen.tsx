@@ -21,10 +21,9 @@ const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 const [role, setRole] = useState(null);
 
-// ---------------- //
-// -  Socket.io  - //
-// ---------------- //
-const socket = io();
+  // ---------------- //
+  // -  Socket.io  - //
+  // ---------------- //
 
 // ---------------- //
 // -  useEffects  - //
@@ -35,24 +34,34 @@ useEffect(() => {
   // Call getPlayerData on component mount
   getPlayerData();
 
-  // Generate socketId and emit to sever with the email
-  socket.on('connection', (socket) => {
+    // Generate socketId and emit to sever with the email
+    // -- Socket.io -- //
+    const socket = io('http://127.0.0.1:3000');
 
-    setSocketId(socket.id);
-    console.log(' ======== socketId ======== ');
-    console.log(socketId);
+    socket.on('connection', (socketID) => {
 
-    let emailSocketId = {
-      socketId: socket.id,
-      email: authUser.email,
-    };
 
-    console.log(emailSocketId);
 
-    socket.emit('updateSocketId', emailSocketId);
-  });
+      setSocketId(socketID);
+      console.log("SOCKETID: ", socketID);
+      
 
-}, []);
+      let emailSocketId = {
+        socketId: socketID,
+        email: authUser.email,
+      };
+
+      // Send to update the client socket Id
+      socket.emit('updateSocketId', emailSocketId);
+    });
+
+  }, []);
+
+  useEffect(() => {
+    console.log("\n  ======== socketId update on the state ======== ");
+    console.log("The new socket id ---> "+ socketId +"\n");
+  
+}, [socketId]);
 
 useEffect(() => {
   // console.log('=========== PLAYER DATA ===========');

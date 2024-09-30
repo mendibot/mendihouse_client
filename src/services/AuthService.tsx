@@ -58,7 +58,7 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
           // If the API returns a user object, update authUser state.
           if (result?.user)
           {
-            console.log('======== SUCCESFUL LOGIN ========');
+            console.log('\n ======== SUCCESFUL LOGIN ========');
             console.log(result.user);
             setAuthUser(result.user);
             auth().signInWithCredential(googleCredential);

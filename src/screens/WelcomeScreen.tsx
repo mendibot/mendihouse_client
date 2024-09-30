@@ -52,7 +52,7 @@ function WelcomeScreen() {
         GoogleSignin.configure({
             webClientId:  WEB_CLIENT_ID,
         });
-        autoLogin(setAuthUser);
+        // autoLogin(setAuthUser);
     }, []);
 
     return (
