@@ -1,25 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Text, SafeAreaView } from 'react-native';
+import { Button, Text, SafeAreaView } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import IstvanScreen from '../screens/IstvanScreen.tsx';
-import AcolitoScreen from '../screens/AcolitoScreen.tsx';
-import MortimerScreen from '../screens/MortimerScreen.tsx';
-import VillanoScreen from '../screens/VillanoScreen.tsx';
 import { io } from 'socket.io-client';
 
 
-
-function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerData, setPlayerData, socketId, setSocketId}) {
+function HomeScreen({navigation, authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
 
 
   // ------------ //
   // -  STATES  - //
   // ------------ //
-  
+  const [playerData, setPlayerData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [role, setRole] = useState(null);
@@ -50,7 +45,7 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
         email: authUser.email,
       };
 
-      console.log(emailSocketId)
+      console.log(emailSocketId);
 
       socket.emit('updateSocketId', emailSocketId);
     });
@@ -113,11 +108,6 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
         // the state change is not instantaneous and there would be data consistency issues.
         createOrUpdatePlayer(kaotikaData.data);
       }
-      // Update 'data' status
-      setData(responseData);
-
-
-
 
     } catch (error) {
       console.error('Request failed:', error);
@@ -162,7 +152,13 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
     }
   };
 
+  // -------------------------------------- //
+  // -  Save player role in AsyncStorage  - //
+  // -------------------------------------- //
 
+  // After receiving the data from the player with the role updated, we save it on asyncstorage
+  // Depending the role the user will be redirected to different screen.
+  // There are 4 different roles for now: Istvan, Acolito, Mortimer, Villano
 
   const savePlayerRole = async (playerRole) => {
 
@@ -170,7 +166,6 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
 
     try {
       await AsyncStorage.setItem('playerRole', playerRole);
-      console.log(playerRole)
       setRole(playerRole);
     }
     catch(error) {
@@ -182,20 +177,6 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
   // -  Render components  - //
   // ----------------------- //
 
-  // Map role components
-  const roleComponents = {
-    'ISTVAN': IstvanScreen,
-    'ACOLYTE': () => (
-      <>
-        <PlayerData data={playerData} />
-        <AcolitoScreen />
-      </>
-    ),
-    'MORTIMER': MortimerScreen,
-    'VILLAIN': VillanoScreen,
-  };
-
-
   if (error) {
     return (
       <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -204,26 +185,42 @@ function HomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, playerDat
     );
   }
 
-
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
 
-  const SelectedComponent = roleComponents[role];
-
-  return SelectedComponent ? (
+  return (
     <>
       <SafeAreaView style={{ flex: 1 }}>
-        <SelectedComponent />
+        <PlayerData playerData={playerData}/>
       </SafeAreaView>
     </>
-  ) : (
-    <SafeAreaView>
-      <Text>Unknown role</Text>
-    </SafeAreaView>
   );
-
 
 }
 
 export default HomeScreen;
+
+
+
+// const capitalizeFirstLetter = (string) =>
+//   {
+//     return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
+//   }    
+
+// const getRoleScreen = () => {
+//   try {
+
+//     console.log('============== getRoleScreen() ==============');
+//     if (!playerData?.role) {throw new Error('Role is not asigned when called getRoleScreen() function!')}
+
+//     let formattedRole = capitalizeFirstLetter(playerData.role);
+//     let roleScreen = `${formattedRole}Screen`;
+//     console.log('getRoleScreen() returned: ', role);
+//     return roleScreen;
+//   } catch (error)
+//   {
+//     console.log('Error getting the role screen in getRoleScreen(): ', error);
+//     return undefined;
+//   }
+// };
