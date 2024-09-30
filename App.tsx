@@ -38,15 +38,13 @@ export default function App() {
 }
 
 function HomeStack() {
-  let role = "ISTVAN";
+  let role = "MORTIMER";
   return (
     <Tab.Navigator initialRouteName="Home">
 
       {/* HOME SCREEN */}
       <Tab.Screen name="Home" component={HomeScreen} />
 
-      {/* SETTINGS SCREEN */}
-      <Tab.Screen name="Settings" component={SettingsScreen} />
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
@@ -62,6 +60,10 @@ function HomeStack() {
       {role === 'MORTIMER' && (
         <Tab.Screen name="Lab. Player List" component={PlayerListScreen} />
       )}
+
+      {/* SETTINGS SCREEN */}
+      <Tab.Screen name="Settings" component={SettingsScreen} />
+      
     </Tab.Navigator>
   );
 }
@@ -86,10 +88,10 @@ function AppContent() {
                   options={{ headerShown: false }}
                   component={HomeStack}
                 />
-                <Stack.Screen name="LaboratoryScreen" component={LaboratoryScreen} />
+                <Stack.Screen name="Laboratory" component={LaboratoryScreen} />
           </>
           ) : (
-            <Stack.Screen name="WelcomeScreen" component={WelcomeScreen}/>
+            <Stack.Screen name="Login" component={WelcomeScreen}/>
           )}
         </Stack.Navigator>
       </NavigationContainer>
