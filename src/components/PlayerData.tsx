@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import KaotikaText from './KaotikaText';
 
 // GET RESPONSE FROM API AND CREATE CHARACTER
 const PlayerData = ({ playerData }) => {
@@ -8,10 +9,10 @@ const PlayerData = ({ playerData }) => {
         <View style={styles.container}>
             {playerData ? (
                 <View>
-                    <Text style={styles.text}>Player Name: {playerData.name}</Text>
-                    <Text style={styles.text}>Nickname: {playerData.nickname}</Text>
-                    <Text style={styles.text}>Email: {playerData.email}</Text>
-                    <Text style={styles.text}>Level: {playerData.level}</Text>
+                    <KaotikaText style={styles.text}>Player Name: {playerData.name}</KaotikaText>
+                    <KaotikaText style={styles.text}>Nickname: {playerData.nickname}</KaotikaText>
+                    <KaotikaText style={styles.text}>Email: {playerData.email}</KaotikaText>
+                    <KaotikaText style={styles.text}>Level: {playerData.level}</KaotikaText>
                 </View>
             ) : (
                 <Text style={styles.text}>No player data found.</Text>
@@ -26,10 +27,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
     },
     text: {
-        fontSize: 16,
-        color: '#000',
-        marginBottom: 10,
-    },
+        fontSize: 22,
+    }
 });
 
 export default PlayerData;

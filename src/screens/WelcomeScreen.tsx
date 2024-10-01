@@ -1,11 +1,13 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, Button } from 'react-native';
+import { View, Text, Button, StyleSheet } from 'react-native';
 import { signInWithGoogle } from '../services/AuthService';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import CustomSpinner from '../components/CustomSpinner';
 import { WEB_CLIENT_ID } from '@env'
+import KaotikaText from '../components/KaotikaText';
+import ImageButton from '../components/ImageButton';
 
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
@@ -52,13 +54,12 @@ function WelcomeScreen() {
         GoogleSignin.configure({
             webClientId:  WEB_CLIENT_ID,
         });
-        // autoLogin(setAuthUser);
+        autoLogin(setAuthUser);
     }, []);
 
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text>{'Welcome to Mendihouse'}</Text>
-            <Button title="Sign In With Google" onPress={handleSignIn} />
+            <ImageButton title='ENTER' onPress={handleSignIn} />
             <CustomSpinner loading={loading} />
         </View>
     );

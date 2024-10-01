@@ -1,9 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import { View, Text, FlatList, Image } from 'react-native';
+import { View, Text, FlatList, Image, StyleSheet } from 'react-native';
 import CustomSpinner from '../components/CustomSpinner';
+import KaotikaText from '../components/KaotikaText';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
-const defaultAcolyteImage = require('../assets/acolyte.png');
+const defaultAcolyteImage = require('../assets/img/Acolyte.png');
 
 const getAcolyteList = async (setAcolytes, setLoading) => {
 
@@ -54,28 +55,41 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
     }
 }
 
+const styles = StyleSheet.create({
+    view: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    image: {
+        width: 50, 
+        height: 50, 
+        borderRadius: 25, 
+        marginRight: 10, 
+        borderWidth: 2, 
+    },
+    text: {
+        color: 'black',
+        fontSize: 25,
+        flexShrink: 1,
+    }
+});
+
 // Component for each item of the list
 const AcolyteItem = ({ acolyte }) => {
     const [imageError, setImageError] = useState(false);
     const borderColor = acolyte.isInside ? 'green' : '#a82e25';
 
     return (
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+        <View style={styles.view}>
             <Image 
                 source={imageError ? defaultAcolyteImage : { uri: acolyte.avatar }}
-                style={{ 
-                    width: 50, 
-                    height: 50, 
-                    borderRadius: 25, 
-                    marginRight: 10, 
-                    borderWidth: 2, 
-                    borderColor 
-                }}
+                style={[styles.image, {borderColor}]}
                 onError={() => setImageError(true)}
             />
-            <Text style={{ color: 'black', fontSize: 18, flexShrink: 1 }}>
+            <KaotikaText style={styles.text}>
                 {acolyte.nickname}
-            </Text>
+            </KaotikaText>
         </View>
     );
 };
@@ -106,7 +120,7 @@ export default function PlayerList() {
                         renderItem={renderItem}
                         keyExtractor={item => item.key} />
                     :
-                    <Text style={{color:'black'}}>There are no Acolytes on the Database.</Text>
+                    <KaotikaText style={{color:'black'}}>There are no Acolytes on the Database.</KaotikaText>
                 )
             }
         </View>
