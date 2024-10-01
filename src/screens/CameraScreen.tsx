@@ -14,6 +14,7 @@ function CameraScreen() {
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
     const [animation] = useState(new Animated.Value(0));
+    const { socket } = useSocket();
 
     useEffect(() => {
         requestPermission();
@@ -42,18 +43,19 @@ function CameraScreen() {
             console.log(`Scanned ${codes.length} codes!`);
             console.log(codes[0].value);
 
-          
-            // Emitir los datos del código escaneado al servidor con Socket.io
             if (codes.length > 0) {
                 const data = {
-                    message: "Acolite scanned", // Mensaje enviado al servidor
-                    gmail: codes[0].value // Valor del primer código escaneado
+                    message: "Acolite scanned", 
+                    gmail: codes[0].value 
                 };
-                const {socket} = useSocket();
 
-                // Emitir el evento 'acoliteScanned' al servidor
-                socket.emit('acoliteScanned', data);
-                console.log("Acolite scanned emitido con el valor:", codes[0].value);
+                // Verificar si el socket está disponible antes de emitir el evento
+                if (socket) {
+                    socket.emit('acoliteScanned', data);
+                    console.log("Acolite scanned emitido con el valor:", codes[0].value);
+                } else {
+                    console.log("El socket no está disponible");
+                }
             }
 
             // Hacer vibrar el dispositivo cuando se detecte un código

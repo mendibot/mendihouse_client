@@ -19,6 +19,7 @@ function HomeScreen() {
 // ------------ //
 const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
 const {playerData, setPlayerData, role, setRole} = usePlayerData();
+const { socket, setSocket, socketId, setSocketId } = useSocket();
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 
@@ -37,33 +38,37 @@ useEffect(() => {
 
     // Generate socketId and emit to sever with the email
     // -- Socket.io -- //
-    const {socket,setSocket, socketId, setSocketId} = useSocket();
 
-    socket = io('http://127.0.0.1:3000'); 
+     // Only initialize socket if it doesn't exist yet
+     if (!socket) {
+      const newSocket = io('http://127.0.0.1:3000');
+      setSocket(newSocket);
 
-    setSocket(socket);
-   
+      newSocket.on('connection', () => {
+        setSocketId(newSocket.id); 
+        console.log("Connected with socket ID: ", newSocket.id);
 
-    socket.on('connection', (socketId) => {
+        let emailSocketId = {
+          socketId: newSocket.id,
+          email: authUser.email,
+        };
 
-      setSocketId(socket.id);
-     
-      console.log("SOCKETID: ", socketID);
+        // Send to server to update the client socket Id
+        newSocket.emit('updateSocketId', emailSocketId);
+      });
 
-      let emailSocketId = {
-        socketId: socketID,
-        email: authUser.email,
+      return () => {
+        newSocket.disconnect();
       };
-
-      // Send to update the client socket Id
-      socket.emit('updateSocketId', emailSocketId);
-    });
-
-  }, []);
+    }
+  }, [setSocket, setSocketId]); 
+ 
 
   useEffect(() => {
-    console.log("\n  ======== socketId update on the state ======== ");
-    console.log("The new socket id ---> "+ socketId +"\n");
+    if (socketId) {
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> " + socketId + "\n");
+    }
   
 }, [socketId]);
 
