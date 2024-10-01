@@ -43,7 +43,7 @@ export default function App() {
 }
 
 function HomeStack() {
-  let role = "MORTIMER";
+  let role = "ISTVAN";
   return (
     <Tab.Navigator initialRouteName="Home">
 
