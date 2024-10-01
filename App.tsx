@@ -5,6 +5,10 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+// -- CONTEXT -- //
+import {AuthProvider, useAuth} from './src/context/AuthContext';
+import { PlayerDataProvider } from './src/context/PlayerDataContext';
+
 // -- SCREENS -- //
 
 // Roles
@@ -24,69 +28,56 @@ import SettingsScreen from './src/screens/SettingsScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function HomeStack({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
-  let role = "ISTVAN";
+
+export default function App() {
+  // Split into App and AppContent to ensure AuthProvider wraps the app 
+  // and useAuth() can access the context properly.
+
   return (
-    <>
-    
-      <Tab.Navigator initialRouteName="Home">
+    <AuthProvider>
+      <PlayerDataProvider>
+        <AppContent />
+      </PlayerDataProvider>
+    </AuthProvider>
+  );
+}
 
-        {/* HOME SCREEN */}
-        <Tab.Screen name="Home">
-            {props => (
-              <HomeScreen
-                {...props}
-                authUser={authUser}
-                setAuthUser={setAuthUser}
-                isLoggedIn={isLoggedIn}
-                setIsLoggedIn={setIsLoggedIn}
-                socketId={socketId}
-                setSocketId={setSocketId}
-              />
-            )}
-        </Tab.Screen>
+function HomeStack() {
+  let role = "MORTIMER";
+  return (
+    <Tab.Navigator initialRouteName="Home">
 
-        {/* SETTINGS SCREEN */}
-        <Tab.Screen name="Settings" component={SettingsScreen} />
+      {/* HOME SCREEN */}
+      <Tab.Screen name="Home" component={HomeScreen} />
 
-        {/* ISTVAN (QR Scanner) */}
-        {role === 'ISTVAN' && (
-          <Tab.Screen name="Camera" component={CameraScreen} />
-        )}
 
-        {/* ACOLYTE (QR Image) */}
-        {role === 'ACOLYTE' && (
-          <Tab.Screen name="QR">
-              {props => (
-                <QRScreen
-                  {...props}
-                  socketId={'PUT HERE THE SOCKETID'}
-                />
-              )}
-          </Tab.Screen>
-        )}
+      {/* ISTVAN (QR Scanner) */}
+      {role === 'ISTVAN' && (
+        <Tab.Screen name="Camera" component={CameraScreen} />
+      )}
 
-        {/* MORTIMER (Lab. Player List) */}
-        {role === 'MORTIMER' && (
-          <Tab.Screen name="Lab. Player List" component={PlayerListScreen} />
-        )}
-      </Tab.Navigator>
-    </>
+      {/* ACOLYTE (QR Image) */}
+      {role === 'ACOLYTE' && (
+        <Tab.Screen name="QR" component={QRScreen} />
+      )}
+
+      {/* MORTIMER (Lab. Player List) */}
+      {role === 'MORTIMER' && (
+        <Tab.Screen name="Lab. Player List" component={PlayerListScreen} />
+      )}
+
+      {/* SETTINGS SCREEN */}
+      <Tab.Screen name="Settings" component={SettingsScreen} />
+      
+    </Tab.Navigator>
   );
 }
 
 
-export default function App() {
+function AppContent() {
 
-  const [authUser, setAuthUser] = useState(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isLoggedIn } = useAuth();
   const [socketId, setSocketId] = useState(null);
-
-  // When the value of authUser is changed the value of isLoggedIn adjusts to the corresponding value.
-  useEffect(() => {
-    // '!!' is to make sure that the evaluation returns a boolean value.
-    setIsLoggedIn(!!(authUser && Object.keys(authUser).length > 0));
-  }, [authUser]);
 
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();
@@ -94,37 +85,20 @@ export default function App() {
 
   return (
       <NavigationContainer>
-        {isLoggedIn ? (
-           <>
-              <Stack.Navigator>
+        <Stack.Navigator>
+          {isLoggedIn ? (
+            <>
                 <Stack.Screen
                   name="HomeStack"
                   options={{ headerShown: false }}
-                >
-                  {props => (
-                    <HomeStack
-                      {...props}
-                      authUser={authUser}
-                      setAuthUser={setAuthUser}
-                      isLoggedIn={isLoggedIn}
-                      setIsLoggedIn={setIsLoggedIn}
-                      socketId={socketId}
-                      setSocketId={setSocketId}
-                    />
-                  )}
-                </Stack.Screen>
-                <Stack.Screen name="LaboratoryScreen" component={LaboratoryScreen} />
-              </Stack.Navigator>
-         </>
-
-        ) : (
-          <WelcomeScreen
-            authUser={authUser}
-            setAuthUser={setAuthUser}
-            isLoggedIn={isLoggedIn}
-            setIsLoggedIn={setIsLoggedIn}
-          />
-        )}
+                  component={HomeStack}
+                />
+                <Stack.Screen name="Laboratory" component={LaboratoryScreen} />
+          </>
+          ) : (
+            <Stack.Screen name="Login" component={WelcomeScreen}/>
+          )}
+        </Stack.Navigator>
       </NavigationContainer>
     );
 }

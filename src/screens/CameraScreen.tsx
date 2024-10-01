@@ -8,7 +8,7 @@ import {
 } from 'react-native-vision-camera';
 import { io } from 'socket.io-client';
 
-function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
+function CameraScreen() {
 
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
