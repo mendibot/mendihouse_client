@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 // -- CONTEXT -- //
 import {AuthProvider, useAuth} from './src/context/AuthContext';
+import { PlayerDataProvider } from './src/context/PlayerDataContext';
 
 // -- SCREENS -- //
 
@@ -32,7 +33,9 @@ export default function App() {
   // and useAuth() can access the context properly.
   return (
     <AuthProvider>
-      <AppContent />
+      <PlayerDataProvider>
+        <AppContent />
+      </PlayerDataProvider>
     </AuthProvider>
   );
 }
