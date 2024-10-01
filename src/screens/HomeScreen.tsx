@@ -6,11 +6,11 @@ import CustomSpinner from '../components/CustomSpinner';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { io } from 'socket.io-client';
-import socket from './socket';
 
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 import {usePlayerData} from '../context/PlayerDataContext';
+import { useSocket } from '../context/SocketContext';
 
 function HomeScreen() {
 
@@ -18,7 +18,7 @@ function HomeScreen() {
 // -  STATES  - //
 // ------------ //
 const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
-const {playerData, setPlayerData, role, setRole, socketId, setSocketId} = usePlayerData();
+const {playerData, setPlayerData, role, setRole} = usePlayerData();
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 
@@ -37,12 +37,18 @@ useEffect(() => {
 
     // Generate socketId and emit to sever with the email
     // -- Socket.io -- //
+    const {socket,setSocket, socketId, setSocketId} = useSocket();
 
-    socket.on('connection', (socketID) => {
+    socket = io('http://127.0.0.1:3000'); 
 
-      setSocketId(socketID);
+    setSocket(socket);
+   
+
+    socket.on('connection', (socketId) => {
+
+      setSocketId(socket.id);
+     
       console.log("SOCKETID: ", socketID);
-      
 
       let emailSocketId = {
         socketId: socketID,

@@ -7,7 +7,7 @@ import {
     useCodeScanner,
 } from 'react-native-vision-camera';
 import { io } from 'socket.io-client';
-import socket from './socket';
+import { useSocket } from '../context/SocketContext';
 
 function CameraScreen() {
 
@@ -49,6 +49,7 @@ function CameraScreen() {
                     message: "Acolite scanned", // Mensaje enviado al servidor
                     gmail: codes[0].value // Valor del primer código escaneado
                 };
+                const {socket} = useSocket();
 
                 // Emitir el evento 'acoliteScanned' al servidor
                 socket.emit('acoliteScanned', data);

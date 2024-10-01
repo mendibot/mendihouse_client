@@ -8,6 +8,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 // -- CONTEXT -- //
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import { PlayerDataProvider } from './src/context/PlayerDataContext';
+import {SocketProvider} from './src/context/SocketContext';
 
 // -- SCREENS -- //
 
@@ -25,6 +26,7 @@ import WelcomeScreen from './src/screens/WelcomeScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -36,7 +38,9 @@ export default function App() {
   return (
     <AuthProvider>
       <PlayerDataProvider>
+        <SocketProvider>
         <AppContent />
+        </SocketProvider>       
       </PlayerDataProvider>
     </AuthProvider>
   );
@@ -77,7 +81,7 @@ function HomeStack() {
 function AppContent() {
 
   const { isLoggedIn } = useAuth();
-  const [socketId, setSocketId] = useState(null);
+
 
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();

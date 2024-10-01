@@ -1,22 +1,10 @@
 import React from 'react';
 import { View, Text, Button } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import socket from './socket';
 import { useEffect,useState } from 'react';
+import { usePlayerData } from '../context/PlayerDataContext';
+import { useSocket } from '../context/SocketContext';
 
-// import { useNavigation } from '@react-navigation/native';
-// 🡇 Navigate to another page and do not let the user to go back to the previous.
-
-// const navigation = useNavigation();
-// <Button
-// title='(test) Go to page'
-// onPress={() => {
-//   navigation.reset({
-//       index: 0,
-//       routes: [{ name: 'MortimerScreen', /* params */ }],
-//     });
-// }}
-// />
 
 const QRContent = ({QRValue}) => {
   return (
@@ -33,14 +21,15 @@ const ErrorContent = () => (
 );
 
 function QRScreen() {
-  const [socketId, setSocketId] = useState(''); 
+  const {socket,setSocketId} = useSocket(); 
   const [responseMessage, setResponseMessage] = useState(null); 
+  // const [socketId, setSocketId] = usePlayerData();
 
   useEffect(() => {
-    // Escuchar la conexión del socket
+    //Escuchar la conexión del socket
     socket.on('connect', () => {
       console.log('Socket connected with ID:', socket.id);
-      setSocketId(socket.id); // Actualiza el socketId cuando se conecta
+       setSocketId(socket.id); // Actualiza el socketId cuando se conecta
     });
 
     socket.on("acoliteScannedResponse", (data) => {
