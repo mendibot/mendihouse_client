@@ -33,9 +33,11 @@ export default function App() {
   // and useAuth() can access the context properly.
   return (
     <AuthProvider>
-      <PlayerDataProvider>
-        <AppContent />
-      </PlayerDataProvider>
+      <NavigationContainer theme={NavigationTheme}>
+        <PlayerDataProvider>
+          <AppContent />
+        </PlayerDataProvider>
+      </NavigationContainer>
     </AuthProvider>
   );
 }
@@ -119,35 +121,33 @@ function AppContent() {
   }, []);
 
   return (
-      <NavigationContainer theme={NavigationTheme}>
-        <Stack.Navigator
-           screenOptions={
-            headerStyles
-          }
-        >
-          {isLoggedIn ? (
-            <>
-                <Stack.Screen
-                  name="HomeStack"
-                  component={HomeStack}
-                  options={{headerShown:false}} // Hide header becuase each tab will have each own title
-                />
-                <Stack.Screen 
-                  name="Laboratory"
-                  options={{headerTitle: 'LABORATORY'}}
-                  component={LaboratoryScreen} />
-          </>
-          ) : (
-            <Stack.Screen 
-              name="Login"
-              component={WelcomeScreen}
-              options={{
-                headerTitle: 'MENDI HOUSE',
-              }}
-            />
-          )}
-        </Stack.Navigator>
-      </NavigationContainer>
-    );
+    <Stack.Navigator
+        screenOptions={
+          headerStyles
+        }
+    >
+      {isLoggedIn ? (
+        <>
+          <Stack.Screen
+            name="HomeStack"
+            component={HomeStack}
+            options={{headerShown:false}} // Hide header becuase each tab will have each own title
+          />
+          <Stack.Screen 
+            name="LaboratoryScreen"
+            options={{headerTitle: 'LABORATORY'}}
+            component={LaboratoryScreen} />
+        </>
+      ) : (
+        <Stack.Screen 
+          name="WelcomeScreen"
+          component={WelcomeScreen}
+          options={{
+            headerTitle: 'MENDI HOUSE',
+          }}
+        />
+      )}
+    </Stack.Navigator>
+);
 }
 

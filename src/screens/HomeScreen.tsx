@@ -113,7 +113,7 @@ async function getPlayerData() {
     const kaotikaData = await kaotikaResponse.json();
     if (kaotikaData.data)
     {
-      setPlayerData(kaotikaData.data.data);
+      setPlayerData(kaotikaData.data);
 
       // We pass playerData as an argument instead of using the 'playerData' state because
       // the state change is not instantaneous and there would be data consistency issues.
