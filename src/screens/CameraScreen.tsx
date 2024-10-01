@@ -6,6 +6,7 @@ import {
     useCameraPermission,
     useCodeScanner,
 } from 'react-native-vision-camera';
+import KaotikaText from '../components/KaotikaText';
 
 function CameraScreen() {
 
@@ -69,11 +70,11 @@ function CameraScreen() {
                     </View>
 
                     {/* Instrucción al usuario */}
-                    <Text style={styles.instructionText}>Align the QR code within the frame to scan</Text>
+                    <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
                 </>
             ) : (
                 <>
-                    <Text style={{ color: "black" }}>Please grant camera permission to scan the acolyte's QR code.</Text>
+                    <KaotikaText style={{ color: "black" }}>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
                     <Button onPress={requestPermission} title='Grant permission' />
                 </>
             )}

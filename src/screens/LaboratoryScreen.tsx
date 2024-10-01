@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, Button, SafeAreaView, Alert } from 'react-native';
+import KaotikaText from '../components/KaotikaText';
 
 function LaboratoryScreen() {
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Text>Acolyte screen inside Laboratory</Text>
+          <KaotikaText>Acolyte screen inside Laboratory</KaotikaText>
         </View>
     );
 }

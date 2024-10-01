@@ -15,7 +15,7 @@ const PlayerData = ({ playerData }) => {
                     <KaotikaText style={styles.text}>Level: {playerData.level}</KaotikaText>
                 </View>
             ) : (
-                <Text style={styles.text}>No player data found.</Text>
+                <KaotikaText style={styles.text}>No player data found.</KaotikaText>
             )}
         </View>
     );
@@ -24,7 +24,9 @@ const PlayerData = ({ playerData }) => {
 const styles = StyleSheet.create({
     container: {
         padding: 20,
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(0,0,0,.05)',
+        borderWidth: 1,
+        borderBottomColor: 'black'
     },
     text: {
         fontSize: 22,
