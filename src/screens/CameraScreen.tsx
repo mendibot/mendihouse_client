@@ -47,7 +47,7 @@ function CameraScreen() {
             if (codes.length > 0) {
                 const data = {
                     message: "Acolite scanned", // Mensaje enviado al servidor
-                    codeValue: codes[0].value // Valor del primer código escaneado
+                    gmail: codes[0].value // Valor del primer código escaneado
                 };
 
                 // Emitir el evento 'acoliteScanned' al servidor
