@@ -7,7 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 // -- CONTEXT -- //
 import {AuthProvider, useAuth} from './src/context/AuthContext';
-import { PlayerDataProvider } from './src/context/PlayerDataContext';
+import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 
 // -- SCREENS -- //
 
@@ -41,7 +41,9 @@ export default function App() {
 }
 
 function HomeStack() {
-  let role = "MORTIMER";
+  //use Context for role
+  const { role } = usePlayerData();
+  
   return (
     <Tab.Navigator initialRouteName="Home">
 
