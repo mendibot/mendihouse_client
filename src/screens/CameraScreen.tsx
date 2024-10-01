@@ -6,16 +6,27 @@ import {
     useCameraPermission,
     useCodeScanner,
 } from 'react-native-vision-camera';
+import { io } from 'socket.io-client';
 
 function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
 
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
     const [animation] = useState(new Animated.Value(0));
+    const [socket, setSocket] = useState(null);
 
     useEffect(() => {
         requestPermission();
         startAnimation();
+
+        const newSocket = io('http://127.0.0.1:3000'); 
+        setSocket(newSocket);
+
+         return () => {
+            if (newSocket) {
+                newSocket.disconnect();
+            }
+        };
     }, []);
 
     const startAnimation = () => {
@@ -40,8 +51,18 @@ function CameraScreen({ authUser, setAuthUser, isLoggedIn, setIsLoggedIn }) {
             console.log(`Scanned ${codes.length} codes!`);
             console.log(codes[0].value);
 
-             // Hacer vibrar el dispositivo cuando se detecte un código
-             if (Vibration.hasVibrator) {
+            //Send scan to server with socked.io
+             // Emit scanned QR code data to the server via Socket.io
+             if (socket) {
+                console.log(socket);
+                
+                socket.emit('scanned', "scanned");
+
+                console.log(`Sent QR code: ${codes[0].value} via socket.`);
+            }
+
+            // Hacer vibrar el dispositivo cuando se detecte un código
+            if (Vibration.hasVibrator) {
                 Vibration.vibrate(500);
             }
         }
@@ -102,7 +123,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         position: 'absolute',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     topOverlay: {
         top: 0,

@@ -45,6 +45,7 @@ function WelcomeScreen({authUser, setAuthUser, isLoggedIn, setIsLoggedIn}) {
     };
 
     useEffect(() => {
+        
         GoogleSignin.configure({
             webClientId:  WEB_CLIENT_ID,
         });

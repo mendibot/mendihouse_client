@@ -25,7 +25,7 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function HomeStack({authUser, setAuthUser, isLoggedIn, setIsLoggedIn, socketId, setSocketId}) {
-  let role = "ACOLYTE";
+  let role = "ISTVAN";
   return (
     <>
     

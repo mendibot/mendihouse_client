@@ -38,8 +38,6 @@ function HomeScreen({navigation, authUser, setAuthUser, isLoggedIn, setIsLoggedI
 
     socket.on('connection', (socketID) => {
 
-
-
       setSocketId(socketID);
       console.log("SOCKETID: ", socketID);
       
