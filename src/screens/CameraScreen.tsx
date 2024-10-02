@@ -21,6 +21,20 @@ function CameraScreen() {
         startAnimation();
     }, []);
 
+    useEffect(() => {
+
+        if (socket) {
+            socket.on('acoliteScannedResponse', (response) => {
+                console.log("Respuesta recibida del servidor:", response.message);
+            });
+        }
+        return () => {
+            if (socket) {
+                socket.off('acoliteScannedResponse');
+            }
+        };
+    }, [socket]);
+
     const startAnimation = () => {
         Animated.loop(
             Animated.timing(animation, {
@@ -41,18 +55,18 @@ function CameraScreen() {
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
             console.log(`Scanned ${codes.length} codes!`);
-            console.log(codes[0].value);
+            // console.log(codes[0].value);
 
             if (codes.length > 0) {
                 const data = {
                     message: "Acolite scanned", 
-                    gmail: codes[0].value 
+                    socket: codes[0].value 
                 };
 
                 // Verificar si el socket está disponible antes de emitir el evento
                 if (socket) {
                     socket.emit('acoliteScanned', data);
-                    console.log("Acolite scanned emitido con el valor:", codes[0].value);
+                    console.log("Acolite scanned con el sockedId:", codes[0].value);
                 } else {
                     console.log("El socket no está disponible");
                 }

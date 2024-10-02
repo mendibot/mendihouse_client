@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useSocket } from '../context/SocketContext';
 
+
 const QRContent = ({ QRValue }) => {
   return (
     <>
@@ -20,26 +21,39 @@ const ErrorContent = () => (
 function QRScreen() {
   const { socket, socketId, setSocketId } = useSocket();  
   const [responseMessage, setResponseMessage] = useState(null);
+  
 
-  useEffect(() => {
-    if (socket) { 
+  // useEffect(() => {
+  //   if (socket) { 
 
-      socket.on('connect', () => {
-        console.log('Socket connected with ID:', socket.id);
-        setSocketId(socket.id); 
-      });
+  //     socket.on('connect', () => {
+  //       console.log('Socket connected with ID:', socket.id);
+  //       setSocketId(socket.id); 
+  //     });
      
-      socket.on("acoliteScannedResponse", (data) => {
-        console.log("Mensaje del servidor:", data.message);
-        setResponseMessage(data.message); 
-      });
+  //     socket.on("acoliteScannedResponse", (data) => {
+  //       console.log("Mensaje del servidor:", data.message);
+  //       setResponseMessage(data.message); 
+  //     });
 
-      return () => {
-        socket.off("connect");
-        socket.off("acoliteScannedResponse");
-      };
+  //     return () => {
+  //       socket.off("connect");
+  //       socket.off("acoliteScannedResponse");
+  //     };
+  //   }
+  // }, [socket,setSocketId]); 
+  useEffect(() => {
+    if (socket) {
+        socket.on('acoliteScannedResponse', (response) => {
+            console.log("Respuesta recibida en la pantalla QR:", response);
+        });
     }
-  }, [socket]); 
+    return () => {
+        if (socket) {
+            socket.off('acoliteScannedResponse');
+        }
+    };
+}, [socket]);
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
