@@ -75,7 +75,7 @@ function HomeStack({navigation, route}) {
   
   useLayoutEffect(() => {
     // Update header title when user changes tab.
-    const routeName = getFocusedRouteNameFromRoute(route) ?? '';
+    const routeName = getFocusedRouteNameFromRoute(route) ?? 'HOME';
     navigation.setOptions({ headerTitle: routeName.toUpperCase() });
   }, [navigation, route]);
 

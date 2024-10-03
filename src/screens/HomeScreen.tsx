@@ -48,7 +48,7 @@ useEffect(() => {
 
      // Only initialize socket if it doesn't exist yet
      if (!socket) {
-      const newSocket = io('http://127.0.0.1:3000');
+      const newSocket = io('http://localhost:3000');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
@@ -212,9 +212,11 @@ useEffect(() => {
 
   if (error) {
     return (
+    <KaotikaBackground source={backgroundImage}>
       <View style={styles.view}>
-        <KaotikaText style={{color:'black'}}>Error: {error}</KaotikaText>
+        <KaotikaText>Error: {error}</KaotikaText>
       </View>
+    </KaotikaBackground>
     );
   }
 

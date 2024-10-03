@@ -65,7 +65,7 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
           }
 
         } catch (error) {
-          console.error('Error in POST request for login:', error.message);
+          console.error('Error in POST request for login:', error);
         }
 
       } else {
