@@ -100,7 +100,7 @@ function CameraScreen() {
             {successMessage ? (  // Mostrar mensaje de éxito si existe
                 <Text style={styles.successText}>{successMessage}</Text>
             ) : null}
-            {hasPermission ? (
+            {device && hasPermission ? (
                 <>
                     <Camera
                         style={StyleSheet.absoluteFill}
@@ -124,8 +124,8 @@ function CameraScreen() {
                 </>
             ) : (
                 <>
-                    <KaotikaText style={{ color: "black" }}>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
-                    <Button onPress={requestPermission} title='Grant permission' />
+                    <KaotikaText>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
+                    <Button onPress={requestPermission} title="Grant permission" />
                 </>
             )}
         </View>
