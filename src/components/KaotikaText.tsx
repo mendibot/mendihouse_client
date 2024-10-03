@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import PropTypes from 'prop-types';
 
-const KaotikaText = ({ children, fontSize = 25, bold=false, style }) => {
+const KaotikaText = ({ children, fontSize = 25, bold = false, style }) => {
 
   // Determine the font family based on the 'bold' prop
   const fontFamily = bold ? 'kaotika-font-bold' : 'kaotika-font';
@@ -16,7 +16,10 @@ const KaotikaText = ({ children, fontSize = 25, bold=false, style }) => {
 
 const styles = StyleSheet.create({
   textStyle: {
-    color: 'black',
+    color: 'white',
+    textShadowColor: 'white',
+    textShadowOffset: {width: 0, height: 2},
+    textShadowRadius: 5,
   },
 });
 

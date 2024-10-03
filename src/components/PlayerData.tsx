@@ -24,9 +24,9 @@ const PlayerData = ({ playerData }) => {
 const styles = StyleSheet.create({
     container: {
         padding: 20,
-        backgroundColor: 'rgba(0,0,0,.05)',
+        backgroundColor: 'rgba(0,0,0,.75)',
         borderWidth: 1,
-        borderBottomColor: 'black'
+        borderBottomColor: 'black',
     },
     text: {
         fontSize: 22,

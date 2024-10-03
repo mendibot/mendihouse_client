@@ -2,6 +2,10 @@ import React from 'react';
 import { View, Text, Button } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import KaotikaText from '../components/KaotikaText';
+import KaotikaBackground from '../components/KaotikaBackground';
+
+// -- IMAGES -- //
+const backgroundImage = require('../assets/img/backgrounds/QRBackground.png');
 
 const QRContent = ({QRValue}) => {
   return (
@@ -20,10 +24,12 @@ const ErrorContent = () => (
 function QRScreen() {
   let socketId = 'REPLCAE BY SOCKET CONTEXT';
     return (
+      <KaotikaBackground source={backgroundImage}>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <KaotikaText style={{ color: 'black' }}>Scan the QR Code!</KaotikaText>
+            <KaotikaText>Scan the QR Code!</KaotikaText>
             {socketId ? <QRContent QRValue={socketId} /> : <ErrorContent />}
         </View>
+      </KaotikaBackground>
     );
 }
 

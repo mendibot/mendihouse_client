@@ -4,8 +4,14 @@ import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpac
 
 // REACT NAVIGATION
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import 'react-native-gesture-handler';
+
+
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { useLayoutEffect } from 'react';
+
 
 // CONTEXTS
 import {AuthProvider, useAuth} from './src/context/AuthContext';
@@ -34,8 +40,13 @@ import useOrientation from './src/hooks/useOrientation';
 import KaotikaText from './src/components/KaotikaText';
 import { color } from 'react-native-elements/dist/helpers';
 
+// -- SCREENS -- //
+
+const headerImage = require('./src/assets/img/RockHeader.png');
+
+
 const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const Tab = createMaterialTopTabNavigator();
 
 export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
@@ -51,39 +62,45 @@ export default function App() {
   );
 }
 
-function HomeStack() {
-  //use Context for role
+function HomeStack({navigation, route}) {
+
   const { role } = usePlayerData();
   
+  useLayoutEffect(() => {
+    // Update header title when user changes tab.
+    const routeName = getFocusedRouteNameFromRoute(route) ?? '';
+    navigation.setOptions({ headerTitle: routeName.toUpperCase() });
+  }, [navigation, route]);
+
   return (
     <Tab.Navigator 
-        // tabBar={(props) => <TabBar {...props}/>} // Custom component as header
+        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
         initialRouteName="Home"
+        tabBarPosition="bottom"
         screenOptions={{
           ...headerStyles,
-          header: (props) => <Header {...props} />, // Custom component as header
         }}
       >
       {/* HOME SCREEN */}
-      <Tab.Screen name="Home" component={HomeScreen} options={{headerTitle: 'HOME'}}/>
+      <Tab.Screen name="Home" component={HomeScreen} options={{title: 'HOME'}}/>
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <Tab.Screen name="Camera" component={CameraScreen} options={{headerTitle: 'CAMERA'}} />
+        <Tab.Screen name="Camera" component={CameraScreen} options={{title: 'CAMERA'}} />
       )}
 
       {/* ACOLYTE (QR Image) */}
       {role === 'ACOLYTE' && (
-        <Tab.Screen name="QR" component={QRScreen}  options={{headerTitle: 'LABORATORY ENTRANCE'}}/>
+        <Tab.Screen name="Laboratory Entrance" component={QRScreen}  options={{title: 'LABORATORY ENTRANCE'}}/>
       )}
 
       {/* MORTIMER (Lab. Player List) */}
       {role === 'MORTIMER' && (
-        <Tab.Screen name="Lab. Player List" component={PlayerListScreen} options={{headerTitle: 'LABORATORY PLAYERS LIST'}} />
+        <Tab.Screen name="Lab. Player List" component={PlayerListScreen} options={{title: 'LABORATORY PLAYERS LIST'}} />
       )}
 
       {/* SETTINGS SCREEN */}
-      <Tab.Screen name="Settings" component={SettingsScreen} options={{headerTitle: 'SETTINGS'}} />
+      <Tab.Screen name="Settings" component={SettingsScreen} options={{title: 'SETTINGS'}} />
       
     </Tab.Navigator>
   );
@@ -144,7 +161,7 @@ function AppContent() {
           <Stack.Screen
             name="HomeStack"
             component={HomeStack}
-            options={{headerShown:false}} // Hide header becuase each tab will have each own title
+            // options={{headerShown:false}} // Hide header becuase each tab will have each own title
           />
           <Stack.Screen 
             name="LaboratoryScreen"
@@ -167,67 +184,75 @@ function AppContent() {
 
 function TabBar({ state, descriptors, navigation }) {
   return (
-    <View style={[{ flexDirection: 'row' }, styles.tabBarContainer]}>
-      <ImageBackground
-
-      style={styles.tabBarImage}
-                source={require('./src/assets/img/WoodTabBar.png')}
-                resizeMode="repeat"
-              >
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const label =
+    <View style={styles.containerTest}>
+      <View style={styles.tabBarContainer}>
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          const label =
           options.tabBarLabel !== undefined
-            ? options.tabBarLabel
-            : options.title !== undefined
-            ? options.title
-            : route.name;
+          ? options.tabBarLabel
+          : options.title !== undefined
+          ? options.title
+          : route.name;
+          
+          const isFocused = state.index === index;
+          
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+            
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name, route.params);
+            }
+          };
 
-        const isFocused = state.index === index;
-
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
-          }
-        };
-
-        const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
-        };
-
-        return (
-          <TouchableOpacity
+          const onLongPress = () => {
+            navigation.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
+          
+          return (
+            <TouchableOpacity
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             testID={options.tabBarTestID}
             onPress={onPress}
             onLongPress={onLongPress}
-            key={route.key} // Adding key prop
-          >
-                <Text style={{color: 'black' }}>{label}</Text>
-                {/* <KaotikaText style={{color: isFocused ? '#673ab7' : '#222' }} bold>{label}</KaotikaText> */}
-              {/* <View>
-              </View> */}
-          </TouchableOpacity>
-        );
-      })}
-      </ImageBackground>
+            style={{ flex: 1, justifyContent: 'center', alignItems: 'center'}}
+            key={index}
+            >
+              
+              <Image
+                style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
+                source={getTabImage(label)}
+                />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
+const getTabImage = (tabName) => {
+  const icons = {
+    'HOME': require('./src/assets/icons/HouseIcon.png'),
+    'LABORATORY ENTRANCE': require('./src/assets/icons/LaboratoryIcon.png'),
+    'SETTINGS': require('./src/assets/icons/SettingsIcon.png'),
+  };
+  return icons[tabName];
+}
+
 function Header(props) {
   
+  console.log('======= PROPS =======');
+  console.log(props.route);
   const {options} = props;
 
   const pageTitle = options?.headerTitle ??  '';
@@ -236,7 +261,7 @@ function Header(props) {
     <View style={styles.headerContainer}>
       <ImageBackground
         style={styles.headerImage}
-        source={require('./src/assets/img/RockHeader.png')}
+        source={headerImage}
         resizeMode="repeat"
       >
         <View style={styles.headerView}>
@@ -246,6 +271,8 @@ function Header(props) {
     </View>
   );
 }
+
+
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -271,15 +298,35 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
-  tabBarImage: {
-    width: '100%',
-    height: '100%',
+  tabBarIcon: {
+    padding: 15,
+    width: 50,
+    height: 50,
+    opacity: 0.5,
+    
   }, 
+  focusedIcon: {
+    opacity: 1,
+  },
+  containerTest: {
+    position:'absolute',
+    bottom: 0,
+    width:'100%',
+    
+  },
   tabBarContainer: {
-    // width: '100%',
-    // height: 50, // Header fixed height.
-    // overflow: 'hidden', // Cut height excess
-    // borderBottomWidth: 3, 
-    // borderBottomColor: '#171717',
+    borderWidth: 2,
+    borderColor: 'black',
+    margin:'auto',
+    padding:10,
+    backgroundColor: 'rgba(0,0,0,.2)',
+    flexDirection: 'row',
+    width: '100%',
+
+    shadowColor: 'white',
+    shadowOpacity: 0.5,
+    shadowOffset: {width: 0, height: 0},
+    shadowRadius: 5,
+    
   },
 });

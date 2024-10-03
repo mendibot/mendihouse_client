@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Text, SafeAreaView, StyleSheet } from 'react-native';
+import { Button, Text, View, StyleSheet } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
@@ -11,6 +11,10 @@ import { io } from 'socket.io-client';
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 import {usePlayerData} from '../context/PlayerDataContext';
+import KaotikaBackground from '../components/KaotikaBackground';
+
+// -- IMAGES -- //
+const backgroundImage = require('../assets/img/backgrounds/HomeBackground.png');
 
 
 function HomeScreen() {
@@ -18,6 +22,7 @@ function HomeScreen() {
   // ------------ //
   // -  STATES  - //
   // ------------ //
+
   const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
   const {playerData, setPlayerData, role, setRole, socketId, setSocketId} = usePlayerData();
   const [loading, setLoading] = useState(true);
@@ -192,9 +197,9 @@ function HomeScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={styles.saveAreaView}>
+      <View style={styles.view}>
         <KaotikaText style={{color:'black'}}>Error: {error}</KaotikaText>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -203,17 +208,17 @@ function HomeScreen() {
   }
 
   return (
-    <>
-      <SafeAreaView style={styles.saveAreaView}>
+    <KaotikaBackground source={backgroundImage}>
+      <View style={styles.view}>
         <PlayerData playerData={playerData}/>
-      </SafeAreaView>
-    </>
+      </View>
+    </KaotikaBackground>
   );
 
 }
 
 const styles = StyleSheet.create({
-  saveAreaView: {
+  view: {
     flex: 1, 
     justifyContent: 'center',
     alignItems: 'center',

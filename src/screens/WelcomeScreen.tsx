@@ -8,14 +8,15 @@ import CustomSpinner from '../components/CustomSpinner';
 import { WEB_CLIENT_ID } from '@env'
 import ImageButton from '../components/ImageButton';
 
+import KaotikaBackground from '../components/KaotikaBackground';
+
 import { useWindowDimensions } from 'react-native';
 
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 
 // -- IMAGES -- //
-const backgroundImagePhone = require('../assets/img/LoginBackgroundPhone.png');
-const backgroundImageTablet = require('../assets/img/LoginBackgroundTablet.jpg');
+const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
 
 // -- CUSTOM HOOKS -- //
 import useOrientation from '../hooks/useOrientation';
@@ -66,28 +67,22 @@ function WelcomeScreen() {
         // autoLogin(setAuthUser);
     }, []);
 
-
     return (
-        <ImageBackground source={isPortrait ? backgroundImagePhone : backgroundImageTablet } style={styles.backgroundImage}>
+        <KaotikaBackground source={backgroundImage}>
             <View style={styles.view}>
-                    <ImageButton title="ENTER" onPress={handleSignIn} />
-                    <CustomSpinner loading={loading} />
+                <ImageButton title="ENTER" onPress={handleSignIn} />
+                <CustomSpinner loading={loading} />
             </View>
-        </ImageBackground>
+        </KaotikaBackground>
     );
 }
 
-
-
 const styles = StyleSheet.create({
-    backgroundImage: {
-        flex:1,
-        justifyContent: 'center',
-        resizeMode: 'cover',
-    }, 
     view: {
         alignItems: 'center',
+        justifyContent: 'center',
+
     }, 
-})
+});
 
 export default WelcomeScreen;
