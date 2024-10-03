@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
         height: 50, 
         borderRadius: 25, 
         marginRight: 10, 
-        borderWidth: 2, 
+        borderWidth: 2,
     },
     text: {
         color: 'black',
@@ -102,10 +102,21 @@ export default function PlayerList() {
     const [acolytes, setAcolytes] = useState(null);
     const {socket} = useSocket();
     
-    socket.on("refreshMortimerList", (response) => {
-        getAcolyteList(setAcolytes, setLoading);
-    });
-    
+    useEffect(() => {
+        
+        if (socket) {
+            socket.on("refreshMortimerList", (response) => {
+                console.log("UPDATING ACOLYTE LIST");
+                getAcolyteList(setAcolytes, setLoading);
+            });
+        }
+        return () => {
+            if (socket) {
+                socket.off('refreshMortimerList');
+            }
+        };
+    }, [socket]);
+
     useEffect(() => {
         setLoading(true);
         getAcolyteList(setAcolytes, setLoading);
@@ -129,7 +140,7 @@ export default function PlayerList() {
                         keyExtractor={item => item.key} />
                     </>
                     :
-                    <KaotikaText style={{color:'black'}}>There are no Acolytes on the Database.</KaotikaText>
+                    <KaotikaText>There are no Acolytes on the Database.</KaotikaText>
                 )
             }
         </View>
