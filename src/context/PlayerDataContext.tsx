@@ -15,6 +15,7 @@ export const PlayerDataProvider = ({children}) => {
     const [playerData, setPlayerData] = useState(null);
     const [role, setRole] = useState(null);
     const [socketId, setSocketId] = useState(null);
+    const [isInside, setIsInside] = useState(false);
 
     //set playerData and role
     const updatePlayerData = (data) => {
@@ -62,6 +63,8 @@ export const PlayerDataProvider = ({children}) => {
                 socketId,
                 setSocketId,
                 updatePlayerData,
+                isInside,
+                setIsInside
             }}
         >
             {children}
