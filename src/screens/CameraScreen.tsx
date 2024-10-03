@@ -18,6 +18,7 @@ function CameraScreen() {
     const { socket } = useSocket();
     const [loading, setLoading] = useState(false);
     const [hasScanned, setHasScanned] = useState(false); 
+    const [successMessage, setSuccessMessage] = useState(''); 
 
     useEffect(() => {
         requestPermission();
@@ -31,6 +32,7 @@ function CameraScreen() {
                 console.log("Respuesta recibida del servidor:", response.message);
                 setLoading(false);
                 setHasScanned(false);
+                setSuccessMessage('Acolito successfully scanned!');
             });
         }
         return () => {
@@ -92,6 +94,10 @@ function CameraScreen() {
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <CustomSpinner loading={loading} />
+
+            {successMessage ? (  // Mostrar mensaje de éxito si existe
+                <Text style={styles.successText}>{successMessage}</Text>
+            ) : null}
             {hasPermission ? (
                 <>
                     <Camera
@@ -178,7 +184,14 @@ const styles = StyleSheet.create({
         fontSize: 18,
         textAlign: 'center',
         paddingHorizontal: 20,
-    }
+    },
+    successText: {  
+        position: 'absolute',
+        top: '10%',
+        fontSize: 20,
+        color: 'green',
+        fontWeight: 'bold',
+    },
 });
 
 export default CameraScreen;
