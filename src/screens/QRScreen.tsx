@@ -23,37 +23,37 @@ function QRScreen() {
   const [responseMessage, setResponseMessage] = useState(null);
   
 
-  // useEffect(() => {
-  //   if (socket) { 
-
-  //     socket.on('connect', () => {
-  //       console.log('Socket connected with ID:', socket.id);
-  //       setSocketId(socket.id); 
-  //     });
-     
-  //     socket.on("acoliteScannedResponse", (data) => {
-  //       console.log("Mensaje del servidor:", data.message);
-  //       setResponseMessage(data.message); 
-  //     });
-
-  //     return () => {
-  //       socket.off("connect");
-  //       socket.off("acoliteScannedResponse");
-  //     };
-  //   }
-  // }, [socket,setSocketId]); 
   useEffect(() => {
-    if (socket) {
-        socket.on('acoliteScannedResponse', (response) => {
-            console.log("Respuesta recibida en la pantalla QR:", response);
-        });
+    if (socket) { 
+
+      socket.on('connect', () => {
+        console.log('Socket connected with ID:', socket.id);
+        setSocketId(socket.id); 
+      });
+     
+      socket.on("acoliteScannedResponse", (data) => {
+        console.log("Mensaje del servidor:", data.message);
+        setResponseMessage(data.message); 
+      });
+
+      return () => {
+        socket.off("connect");
+        socket.off("acoliteScannedResponse");
+      };
     }
-    return () => {
-        if (socket) {
-            socket.off('acoliteScannedResponse');
-        }
-    };
-}, [socket]);
+  }, [socket,setSocketId]); 
+//   useEffect(() => {
+//     if (socket) {
+//         socket.on('acoliteScannedResponse', (response) => {
+//             console.log("Respuesta recibida en la pantalla QR:", response);
+//         });
+//     }
+//     return () => {
+//         if (socket) {
+//             socket.off('acoliteScannedResponse');
+//         }
+//     };
+// }, [socket]);
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>

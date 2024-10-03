@@ -8,6 +8,7 @@ import {
 } from 'react-native-vision-camera';
 import { io } from 'socket.io-client';
 import { useSocket } from '../context/SocketContext';
+import CustomSpinner from '../components/CustomSpinner';
 
 function CameraScreen() {
 
@@ -15,6 +16,8 @@ function CameraScreen() {
     const { hasPermission, requestPermission } = useCameraPermission();
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
+    const [loading, setLoading] = useState(false);
+    const [hasScanned, setHasScanned] = useState(false); 
 
     useEffect(() => {
         requestPermission();
@@ -26,6 +29,8 @@ function CameraScreen() {
         if (socket) {
             socket.on('acoliteScannedResponse', (response) => {
                 console.log("Respuesta recibida del servidor:", response.message);
+                setLoading(false);
+                setHasScanned(false);
             });
         }
         return () => {
@@ -54,6 +59,9 @@ function CameraScreen() {
     const codeScanner = useCodeScanner({
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
+            if (hasScanned) {
+                return;
+            }
             console.log(`Scanned ${codes.length} codes!`);
             // console.log(codes[0].value);
 
@@ -67,6 +75,8 @@ function CameraScreen() {
                 if (socket) {
                     socket.emit('acoliteScanned', data);
                     console.log("Acolite scanned con el sockedId:", codes[0].value);
+                    setLoading(true);
+                    setHasScanned(true);
                 } else {
                     console.log("El socket no está disponible");
                 }
@@ -81,12 +91,13 @@ function CameraScreen() {
 
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <CustomSpinner loading={loading} />
             {hasPermission ? (
                 <>
                     <Camera
                         style={StyleSheet.absoluteFill}
                         device={device}
-                        isActive={hasPermission}
+                        isActive={hasPermission && !hasScanned}
                         codeScanner={codeScanner}
                     />
                     {/* Áreas opacas alrededor del cuadrado de escaneo */}
