@@ -39,20 +39,16 @@ const [error, setError] = useState(null);
 // ---------------- //
 
 useEffect(() => {
+  
+  const fetchData = async () => {
+    await getPlayerData();
 
-  // Call getPlayerData on component mount
-  getPlayerData();
-
-    // Generate socketId and emit to sever with the email
-    // -- Socket.io -- //
-
-     // Only initialize socket if it doesn't exist yet
-     if (!socket) {
+    if (!socket) {
       const newSocket = io('http://localhost:3000');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
-        setSocketId(newSocket.id); 
+        setSocketId(newSocket.id);
         console.log("Connected with socket ID: ", newSocket.id);
 
         let emailSocketId = {
@@ -60,7 +56,6 @@ useEffect(() => {
           email: authUser.email,
         };
 
-        // Send to server to update the client socket Id
         newSocket.emit('updateSocketId', emailSocketId);
       });
 
@@ -68,7 +63,10 @@ useEffect(() => {
         newSocket.disconnect();
       };
     }
-  }, [setSocket, setSocketId]); 
+  };
+
+  fetchData();
+}, [setSocket, setSocketId]);
  
 
   useEffect(() => {
