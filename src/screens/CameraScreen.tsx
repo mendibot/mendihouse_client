@@ -26,17 +26,19 @@ function CameraScreen() {
     const navigation = useNavigation();
     const [enableCamera, setEnableCamera] = useState(false);
 
-    useFocusEffect(
-        React.useCallback(() => {
-            requestPermission();
-            startAnimation();
-            setEnableCamera(true);
+    // useFocusEffect can be used to execute code only when the tab is being focused.
+    // useFocusEffect(
+    // );
 
-            return () => {
-                setEnableCamera(false);
-            };
-        }, [])
-    );
+    useEffect(() => {
+        startAnimation();
+        requestPermission();
+        setEnableCamera(true);
+
+        return () => {
+            setEnableCamera(false);
+        };
+    }, []);
 
     useEffect(() => {
 
