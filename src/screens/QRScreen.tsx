@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, StyleSheet } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useSocket } from '../context/SocketContext';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigation } from '@react-navigation/native';
+import QRCodeStyled from 'react-native-qrcode-styled';
 
 import KaotikaBackground from '../components/KaotikaBackground';
 
@@ -12,9 +13,38 @@ import KaotikaBackground from '../components/KaotikaBackground';
 const backgroundImage = require('../assets/img/backgrounds/QRBackground.png');
 
 const QRContent = ({ QRValue }) => (
-  <>
-    <QRCode value={QRValue} />
-  </>
+  <View style={styles.qrContainer}>
+  <QRCodeStyled
+    data={QRValue} // QRValue to be passed here
+    padding={20}
+    pieceSize={6}
+    pieceBorderRadius={4}
+    gradient={{
+      type: 'radial',
+      options: {
+        center: [0.5, 0.5],
+        radius: [1, 1],
+        colors: ['#ff7bc6', '#0f0080'],
+        locations: [0, 1],
+      },
+    }}
+    outerEyesOptions={{
+      topLeft: {
+        borderRadius: [20, 20, 0, 20],
+      },
+      topRight: {
+        borderRadius: [20, 20, 20],
+      },
+      bottomLeft: {
+        borderRadius: [20, 0, 20, 20],
+      },
+    }}
+    innerEyesOptions={{
+      borderRadius: 12,
+      scale: 0.85,
+    }}
+  />
+</View>
 );
 
 const ErrorContent = () => (
@@ -111,6 +141,15 @@ function QRScreen() {
     </KaotikaBackground>
   );
 }
+
+// Define your styles here
+const styles = StyleSheet.create({
+  qrContainer: {
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Black background for contrast
+    padding: 0,               // Padding around QR code
+    borderRadius: 50,          // Optional: Rounded corners
+  },
+});
 
 export default QRScreen;
 
