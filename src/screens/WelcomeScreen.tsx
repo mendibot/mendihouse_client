@@ -1,14 +1,24 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, Button } from 'react-native';
+import { View, Text, Button, StyleSheet, ImageBackground, Alert } from 'react-native';
 import { signInWithGoogle } from '../services/AuthService';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import CustomSpinner from '../components/CustomSpinner';
 import { WEB_CLIENT_ID } from '@env'
+import ImageButton from '../components/ImageButton';
+
+import { useWindowDimensions } from 'react-native';
 
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
+
+// -- IMAGES -- //
+const backgroundImagePhone = require('../assets/img/LoginBackgroundPhone.png');
+const backgroundImageTablet = require('../assets/img/LoginBackgroundTablet.jpg');
+
+// -- CUSTOM HOOKS -- //
+import useOrientation from '../hooks/useOrientation';
 
 function autoLogin(setAuthUser)
 {
@@ -36,6 +46,7 @@ function WelcomeScreen() {
 
     const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
     const [loading, setLoading] = useState(false);
+    const {isPortrait} = useOrientation();
 
     const handleSignIn = async () => {
         setLoading(true);
@@ -56,13 +67,28 @@ function WelcomeScreen() {
         // autoLogin(setAuthUser);
     }, []);
 
+
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text>{'Welcome to Mendihouse'}</Text>
-            <Button title="Sign In With Google" onPress={handleSignIn} />
-            <CustomSpinner loading={loading} />
-        </View>
+        <ImageBackground source={isPortrait ? backgroundImagePhone : backgroundImageTablet } style={styles.backgroundImage}>
+            <View style={styles.view}>
+                    <ImageButton title="ENTER" onPress={handleSignIn} />
+                    <CustomSpinner loading={loading} />
+            </View>
+        </ImageBackground>
     );
 }
+
+
+
+const styles = StyleSheet.create({
+    backgroundImage: {
+        flex:1,
+        justifyContent: 'center',
+        resizeMode: 'cover',
+    }, 
+    view: {
+        alignItems: 'center',
+    }, 
+})
 
 export default WelcomeScreen;

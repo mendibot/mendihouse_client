@@ -1,0 +1,13 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/kaotika-font-bold.ttf",
+      "sha1": "4db66170d46d1ee8fcb74f33c52617eebb2600bb"
+    },
+    {
+      "path": "src/assets/fonts/kaotika-font.ttf",
+      "sha1": "1cfea23dca9999875359ba8250ab0a61d744f1df"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Text, SafeAreaView } from 'react-native';
+import { Button, Text, SafeAreaView, StyleSheet } from 'react-native';
 import PlayerData from '../components/PlayerData';
 import CustomSpinner from '../components/CustomSpinner';
+import KaotikaText from '../components/KaotikaText';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -11,6 +12,7 @@ import { io } from 'socket.io-client';
 import {useAuth} from '../context/AuthContext';
 import {usePlayerData} from '../context/PlayerDataContext';
 import { useSocket } from '../context/SocketContext';
+
 
 function HomeScreen() {
 
@@ -23,9 +25,10 @@ const { socket, setSocket, socketId, setSocketId } = useSocket();
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 
-  // ---------------- //
-  // -  Socket.io  - //
-  // ---------------- //
+
+    // ---------------- //
+    // -  Socket.io  - //
+    // ---------------- //
 
 // ---------------- //
 // -  useEffects  - //
@@ -72,175 +75,165 @@ useEffect(() => {
   
 }, [socketId]);
 
-useEffect(() => {
-  // console.log('=========== PLAYER DATA ===========');
-  // console.log('Data: ', playerData);
+    useEffect(() => {
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> "+ socketId +"\n");
+    
+  }, [socketId]);
 
-  // Update the role each time 'playerData' state is changed
-  if (playerData?.role) {
-    savePlayerRole(playerData?.role); // Call the function to save the role
-  }
+  useEffect(() => {
+    // console.log('=========== PLAYER DATA ===========');
+    // console.log('Data: ', playerData);
 
-}, [playerData]);
+    // Update the role each time 'playerData' state is changed
+    if (playerData?.role) {
+      savePlayerRole(playerData?.role); // Call the function to save the role
+    }
+
+  }, [playerData]);
 
 
-// Spinner remove logic
-useEffect(() => {
-  // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
-  setLoading(!(playerData && role) || error);
-}, [playerData, role, error]);
+  // Spinner remove logic
+  useEffect(() => {
+    // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
+    setLoading(!(playerData && role) || error);
+  }, [playerData, role, error]);
 
-// -------------------------------- //
-// -  Fetch player data from API  - //
-// -------------------------------- //
+  // -------------------------------- //
+  // -  Fetch player data from API  - //
+  // -------------------------------- //
 
-async function getPlayerData() {
+  async function getPlayerData() {
 
-  console.log(`Fetching player data from KAOTIKA players API... Email: ${authUser.email}`);
+    console.log(`Fetching player data from KAOTIKA players API... Email: ${authUser.email}`);
 
-  try {
+    try {
 
-    const kaotikaResponse = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
+      const kaotikaResponse = await fetch(`https://kaotika-server.fly.dev/players/email/${authUser.email}`);
 
-    // console.log('====== KAOTIKA RESPONSE =======');
-    // console.log( kaotikaResponse);
-    // console.log('Response status: ', kaotikaResponse.status);
-    // console.log('===============================');
+      // console.log('====== KAOTIKA RESPONSE =======');
+      // console.log( kaotikaResponse);
+      // console.log('Response status: ', kaotikaResponse.status);
+      // console.log('===============================');
 
-    // Check if the KAOTIKA API responded with NOT FOUND status
-    if (!kaotikaResponse.ok) {
-      const kaotikaResponseData = await kaotikaResponse.json();
-      if (kaotikaResponseData.status === 'NOT FOUND') {
-        console.log(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
-        throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
-      } else {
-        throw new Error('Network response was not ok');
+      // Check if the KAOTIKA API responded with NOT FOUND status
+      if (!kaotikaResponse.ok) {
+        const kaotikaResponseData = await kaotikaResponse.json();
+        if (kaotikaResponseData.status === 'NOT FOUND') {
+          console.log(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+          throw new Error(`Email ${authUser.email} has not been found on KAOTIKA's players API.`);
+        } else {
+          throw new Error('Network response was not ok');
+        }
       }
+
+      // If the response is correct set player data.
+      const kaotikaData = await kaotikaResponse.json();
+      if (kaotikaData.data)
+      {
+        setPlayerData(kaotikaData.data);
+
+        // We pass playerData as an argument instead of using the 'playerData' state because
+        // the state change is not instantaneous and there would be data consistency issues.
+        createOrUpdatePlayer(kaotikaData.data);
+      }
+
+    } catch (error) {
+      console.error('Request failed:', error);
+      setError(error.message);
     }
+  }
 
-    // If the response is correct set player data.
-    const kaotikaData = await kaotikaResponse.json();
-    if (kaotikaData.data)
-    {
-      setPlayerData(kaotikaData.data.data);
+  // ------------------------------------------------ //
+  // -  Create or update DB document of the Player  - //
+  // ------------------------------------------------ //
 
-      // We pass playerData as an argument instead of using the 'playerData' state because
-      // the state change is not instantaneous and there would be data consistency issues.
-      createOrUpdatePlayer(kaotikaData.data);
+  const createOrUpdatePlayer = async (player) => {
+
+    console.log('[createOrUpdatePlayer()] starting player creating / update');
+
+    // console.log('======== OBJECT SENT TO SERVER (createOrUpdatePlayer()) ========');
+    // console.log(player);
+
+    try {
+      const newPlayerResponse = await fetch('http://127.0.0.1:3000/api/players', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(player), // Convert new player data to JSON
+      });
+
+      // Parse response
+      const newPlayerData = await newPlayerResponse.json();
+
+      if (newPlayerResponse.ok) {
+        console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
+        setPlayerData(newPlayerData.data);
+      } else {
+        const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
+        throw new Error(errorMessage);
+      }
+
+    } catch (error) {
+      console.log('[createOrUpdatePlayer()] Error creating or updating player in MongoDB: ', error);
+      setError(error.message);
     }
+  };
 
-  } catch (error) {
-    console.error('Request failed:', error);
-    setError(error.message);
-  }
-}
+  // -------------------------------------- //
+  // -  Save player role in AsyncStorage  - //
+  // -------------------------------------- //
 
-// ------------------------------------------------ //
-// -  Create or update DB document of the Player  - //
-// ------------------------------------------------ //
+  // After receiving the data from the player with the role updated, we save it on asyncstorage
+  // Depending the role the user will be redirected to different screen.
+  // There are 4 different roles for now: Istvan, Acolito, Mortimer, Villano
 
-const createOrUpdatePlayer = async (player) => {
+  const savePlayerRole = async (playerRole) => {
 
-  console.log('[createOrUpdatePlayer()] starting player creating / update');
+    console.log(`Saving the player role (${playerData.role}) in asyncstorage.`);
 
-  // console.log('======== OBJECT SENT TO SERVER (createOrUpdatePlayer()) ========');
-  // console.log(player);
-
-  try {
-    const newPlayerResponse = await fetch('http://127.0.0.1:3000/api/players', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(player), // Convert new player data to JSON
-    });
-
-    // Parse response
-    const newPlayerData = await newPlayerResponse.json();
-
-    if (newPlayerResponse.ok) {
-      console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
-      setPlayerData(newPlayerData.data);
-    } else {
-      const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
-      throw new Error(errorMessage);
+    try {
+      await AsyncStorage.setItem('playerRole', playerRole);
+      setRole(playerRole);
     }
+    catch(error) {
+      setError(error.message);
+    } 
+  };
 
-  } catch (error) {
-    console.log('[createOrUpdatePlayer()] Error creating or updating player in MongoDB: ', error);
-    setError(error.message);
+  // ----------------------- //
+  // -  Render components  - //
+  // ----------------------- //
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.saveAreaView}>
+        <KaotikaText style={{color:'black'}}>Error: {error}</KaotikaText>
+      </SafeAreaView>
+    );
   }
-};
 
-// -------------------------------------- //
-// -  Save player role in AsyncStorage  - //
-// -------------------------------------- //
-
-// After receiving the data from the player with the role updated, we save it on asyncstorage
-// Depending the role the user will be redirected to different screen.
-// There are 4 different roles for now: Istvan, Acolito, Mortimer, Villano
-
-const savePlayerRole = async (playerRole) => {
-
-  console.log(`Saving the player role (${playerData.role}) in asyncstorage.`);
-
-  try {
-    await AsyncStorage.setItem('playerRole', playerRole);
-    setRole(playerRole);
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
   }
-  catch(error) {
-    setError(error.message);
-  } 
-};
 
-// ----------------------- //
-// -  Render components  - //
-// ----------------------- //
-
-if (error) {
   return (
-    <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{color:'black'}}>Error: {error}</Text>
-    </SafeAreaView>
+    <>
+      <SafeAreaView style={styles.saveAreaView}>
+        <PlayerData playerData={playerData}/>
+      </SafeAreaView>
+    </>
   );
-}
-
-if (loading) {
-  return <CustomSpinner loading={loading} />;
-}
-
-return (
-  <>
-    <SafeAreaView style={{ flex: 1 }}>
-      <PlayerData playerData={playerData}/>
-    </SafeAreaView>
-  </>
-);
 
 }
+
+const styles = StyleSheet.create({
+  saveAreaView: {
+    flex: 1, 
+    justifyContent: 'center',
+    alignItems: 'center',
+  }
+})
 
 export default HomeScreen;
-
-
-
-// const capitalizeFirstLetter = (string) =>
-//   {
-//     return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
-//   }    
-
-// const getRoleScreen = () => {
-//   try {
-
-//     console.log('============== getRoleScreen() ==============');
-//     if (!playerData?.role) {throw new Error('Role is not asigned when called getRoleScreen() function!')}
-
-//     let formattedRole = capitalizeFirstLetter(playerData.role);
-//     let roleScreen = `${formattedRole}Screen`;
-//     console.log('getRoleScreen() returned: ', role);
-//     return roleScreen;
-//   } catch (error)
-//   {
-//     console.log('Error getting the role screen in getRoleScreen(): ', error);
-//     return undefined;
-//   }
-// };
