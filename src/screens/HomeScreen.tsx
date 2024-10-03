@@ -48,7 +48,7 @@ useEffect(() => {
 
      // Only initialize socket if it doesn't exist yet
      if (!socket) {
-      const newSocket = io('http://127.0.0.1:3000');
+      const newSocket = io('http://127.0.0.1:3000'); //http://10.70.0.71:3000
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
