@@ -39,20 +39,16 @@ const [error, setError] = useState(null);
 // ---------------- //
 
 useEffect(() => {
+  
+  const fetchData = async () => {
+    await getPlayerData();
 
-  // Call getPlayerData on component mount
-  getPlayerData();
-
-    // Generate socketId and emit to sever with the email
-    // -- Socket.io -- //
-
-     // Only initialize socket if it doesn't exist yet
-     if (!socket) {
-      const newSocket = io('http://127.0.0.1:3000'); //http://10.70.0.71:3000
+    if (!socket) {
+      const newSocket = io('http://localhost:3000');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
-        setSocketId(newSocket.id); 
+        setSocketId(newSocket.id);
         console.log("Connected with socket ID: ", newSocket.id);
 
         let emailSocketId = {
@@ -60,7 +56,6 @@ useEffect(() => {
           email: authUser.email,
         };
 
-        // Send to server to update the client socket Id
         newSocket.emit('updateSocketId', emailSocketId);
       });
 
@@ -68,7 +63,10 @@ useEffect(() => {
         newSocket.disconnect();
       };
     }
-  }, [setSocket, setSocketId]); 
+  };
+
+  fetchData();
+}, [setSocket, setSocketId]);
  
 
   useEffect(() => {
@@ -212,9 +210,11 @@ useEffect(() => {
 
   if (error) {
     return (
+    <KaotikaBackground source={backgroundImage}>
       <View style={styles.view}>
-        <KaotikaText style={{color:'black'}}>Error: {error}</KaotikaText>
+        <KaotikaText>Error: {error}</KaotikaText>
       </View>
+    </KaotikaBackground>
     );
   }
 

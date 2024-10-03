@@ -1,14 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import { View, Text, FlatList, Image, StyleSheet } from 'react-native';
+import { View, Text, Button, FlatList, Image, StyleSheet } from 'react-native';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
+import { useSocket } from '../context/SocketContext';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../assets/img/Acolyte.png');
 
 const getAcolyteList = async (setAcolytes, setLoading) => {
-
-    setLoading(true);
 
     console.log('========== GET ACOLYTES LIST ==========');
     console.log('Fetching players list from server...');
@@ -45,6 +44,8 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
             }));
 
             setAcolytes(acolytesArray);
+            
+            console.log('Acolytes list updated correctly');
         }
 
     } catch (error) {
@@ -66,7 +67,7 @@ const styles = StyleSheet.create({
         height: 50, 
         borderRadius: 25, 
         marginRight: 10, 
-        borderWidth: 2, 
+        borderWidth: 2,
     },
     text: {
         color: 'black',
@@ -99,8 +100,25 @@ export default function PlayerList() {
 
     const [loading, setLoading] = useState(true);
     const [acolytes, setAcolytes] = useState(null);
+    const {socket} = useSocket();
+    
+    useEffect(() => {
+        
+        if (socket) {
+            socket.on("refreshMortimerList", (response) => {
+                console.log("UPDATING ACOLYTE LIST");
+                getAcolyteList(setAcolytes, setLoading);
+            });
+        }
+        return () => {
+            if (socket) {
+                socket.off('refreshMortimerList');
+            }
+        };
+    }, [socket]);
 
     useEffect(() => {
+        setLoading(true);
         getAcolyteList(setAcolytes, setLoading);
     }, []);
 
@@ -114,13 +132,15 @@ export default function PlayerList() {
                 : 
                 ((acolytes?.length>0) 
                     ?
+                    <>
                     <FlatList
                         contentContainerStyle={{flex: 1, justifyContent: 'center', maxWidth:'75%'}}
                         data={acolytes}
                         renderItem={renderItem}
                         keyExtractor={item => item.key} />
+                    </>
                     :
-                    <KaotikaText style={{color:'black'}}>There are no Acolytes on the Database.</KaotikaText>
+                    <KaotikaText>There are no Acolytes on the Database.</KaotikaText>
                 )
             }
         </View>
