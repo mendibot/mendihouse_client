@@ -3,9 +3,15 @@ import { View, Text, Button, FlatList, Image, StyleSheet } from 'react-native';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
 import { useSocket } from '../context/SocketContext';
+import KaotikaBackground from '../components/KaotikaBackground';
+
+// -- IMAGES -- //
+
+const backgroundImage = require('../assets/img/backgrounds/MortimerBackground.png');
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../assets/img/Acolyte.png');
+
 
 const getAcolyteList = async (setAcolytes, setLoading) => {
 
@@ -56,26 +62,6 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
     }
 }
 
-const styles = StyleSheet.create({
-    view: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 10,
-    },
-    image: {
-        width: 50, 
-        height: 50, 
-        borderRadius: 25, 
-        marginRight: 10, 
-        borderWidth: 2, 
-    },
-    text: {
-        color: 'black',
-        fontSize: 25,
-        flexShrink: 1,
-    }
-});
-
 // Component for each item of the list
 const AcolyteItem = ({ acolyte }) => {
     const [imageError, setImageError] = useState(false);
@@ -95,17 +81,27 @@ const AcolyteItem = ({ acolyte }) => {
     );
 };
 
-
 export default function PlayerList() {
 
     const [loading, setLoading] = useState(true);
     const [acolytes, setAcolytes] = useState(null);
     const {socket} = useSocket();
     
-    socket.on("refreshMortimerList", (response) => {
-        getAcolyteList(setAcolytes, setLoading);
-    });
-    
+    useEffect(() => {
+        
+        if (socket) {
+            socket.on("refreshMortimerList", (response) => {
+                console.log("UPDATING ACOLYTE LIST");
+                getAcolyteList(setAcolytes, setLoading);
+            });
+        }
+        return () => {
+            if (socket) {
+                socket.off('refreshMortimerList');
+            }
+        };
+    }, [socket]);
+
     useEffect(() => {
         setLoading(true);
         getAcolyteList(setAcolytes, setLoading);
@@ -114,24 +110,52 @@ export default function PlayerList() {
     const renderItem = ({ item }) => <AcolyteItem acolyte={item} />;
 
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            {loading 
-                ? 
-                <CustomSpinner loading={loading} /> 
-                : 
-                ((acolytes?.length>0) 
+        <KaotikaBackground source={backgroundImage}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                {loading 
+                    ? 
+                    <CustomSpinner loading={loading} /> 
+                    : 
+                    ((acolytes?.length>0) 
                     ?
-                    <>
-                    <FlatList
-                        contentContainerStyle={{flex: 1, justifyContent: 'center', maxWidth:'75%'}}
-                        data={acolytes}
-                        renderItem={renderItem}
-                        keyExtractor={item => item.key} />
-                    </>
+                        <FlatList
+                            style={styles.flatList}
+                            contentContainerStyle={{justifyContent: 'center', maxWidth:'75%'}}
+                            data={acolytes}
+                            renderItem={renderItem}
+                            keyExtractor={item => item.key} />
                     :
-                    <KaotikaText style={{color:'black'}}>There are no Acolytes on the Database.</KaotikaText>
+                    <KaotikaText>There are no Acolytes on the Database.</KaotikaText>
                 )
             }
-        </View>
+            </View>
+        </KaotikaBackground>
     );
 }
+
+const styles = StyleSheet.create({
+    view: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
+    image: {
+        width: 50, 
+        height: 50, 
+        borderRadius: 25, 
+        marginRight: 10, 
+        borderWidth: 2,
+    },
+    text: {
+        fontSize: 25,
+        flexShrink: 1,
+    },
+    flatList: {
+        backgroundColor: 'rgba(0,0,0,.4)',
+        alignSelf: 'center', // Centra el FlatList horizontalmente
+        maxHeight: '75%',
+        padding: 20,
+        borderBlockColor: 'black',
+        borderWidth: 2,
+    },
+});
