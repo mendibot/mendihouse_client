@@ -16,6 +16,7 @@ const KaotikaText = ({ children, fontSize = 25, bold = false, style }) => {
 
 const styles = StyleSheet.create({
   textStyle: {
+    textAlign: 'center',
     color: 'white',
     textShadowColor: 'white',
     textShadowOffset: {width: 0, height: 2},
