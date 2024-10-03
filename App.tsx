@@ -174,6 +174,11 @@ function AppContent() {
             name="LaboratoryScreen"
             options={{headerTitle: 'LABORATORY'}}
             component={LaboratoryScreen} />
+          <Stack.Screen 
+          name="QRScreen"
+          options={{headerTitle: 'SCAN QR CODE'}}  // Optional header title
+          component={QRScreen} 
+          />
         </>
       ) : (
         <Stack.Screen 

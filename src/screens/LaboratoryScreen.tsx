@@ -7,42 +7,44 @@ import KaotikaBackground from '../components/KaotikaBackground';
 
 function LaboratoryScreen({navigation}) {
 
-  const { setIsInside } = usePlayerData(); //CONTEXT
-  const { authUser } = useAuth(); //CONTEXT
+  const handleNavigateQR = () => {
+    navigation.navigate('QRScreen'); // Navigate to QRScreen
+  };
+  
 
-  const handleNavigateHome = async () => {
-    console.log('Procede a update inInside');
-    
-    try {
-      const playerData = {
-        email: authUser.email,
-        isInside: false, // Set isInside to false
-      };
+//   const {setIsInside} = usePlayerData(); //CONTEXT
+//   const { authUser } = useAuth();; //CONTEXT
 
-      // Call the API to update isInside in MongoDB
-      const response = await fetch('http://127.0.0.1:3000/api/players', {
-          method: 'PATCH',
-          headers: {
-              'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(playerData), // Set isInside to false
-      });
+//   const handleNavigateHome = async () => {
+//     console.log("procede a update inInside");
+//     try {
+//       const playerData = {
+//         email: authUser.email,
+//         isInside: false // Set isInside to false
+//     };
+//         // Call the API to update isInside in MongoDB
+//         const response = await fetch(`http://127.0.0.1:3000/api/players`, {
+//             method: 'PATCH',
+//             headers: {
+//                 'Content-Type': 'application/json',
+//             },
+//             body: JSON.stringify(playerData), // Set isInside to false
+//         });
 
-      if (!response.ok) {
-          throw new Error('Failed to update the player status in MongoDB.');
-      }
+//         if (!response.ok) {
+//             throw new Error('Failed to update the player status in MongoDB.');
+//         }
 
-      const data = await response.json();
-      console.log('Player updated:', data); // Log the updated player data
+//         const data = await response.json();
+//         console.log('Player updated:', data); // Log the updated player data
 
-      setIsInside(false); // Update local state
-      navigation.navigate('HomeStack'); // Navigate to HomeStack
-
-    } catch (error) {
-        console.error('Error updating player:', error);
-        Alert.alert('Error', error.message); // Show error message to user
-    }
-};
+//         setIsInside(false); // Update local state
+//         navigation.navigate('HomeStack'); // Navigate to HomeStack
+//     } catch (error) {
+//         console.error('Error updating player:', error);
+//         Alert.alert('Error', error.message); // Show error message to user
+//     }
+// };
 
 
   return (
@@ -51,7 +53,7 @@ function LaboratoryScreen({navigation}) {
       >
         <View style={styles.container}>
         <KaotikaText style={styles.titleText}>Inside Laboratory</KaotikaText>
-        <TouchableOpacity style={styles.button} onPress={handleNavigateHome}>
+        <TouchableOpacity style={styles.button} onPress={handleNavigateQR}>
           <Text style={styles.buttonText}>Return to Home</Text>
         </TouchableOpacity>
       </View>
