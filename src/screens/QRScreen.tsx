@@ -43,29 +43,22 @@ function QRScreen() {
 }, [socket]);
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ color: 'black' }}>Scan the QR Code!</Text>
-
-      {/* Muestra el código QR si socketId está disponible, de lo contrario, muestra el mensaje de error */}
-      {socketId ? <QRContent QRValue={socketId} /> : <ErrorContent />}
-
-      {/* Mostrar el mensaje de confirmación del servidor */}
-      {responseMessage && (
-        <Text style={{ color: 'green', marginTop: 20 }}>
-          {responseMessage}
-        </Text>
-      )}
-    </View>
-  );
-  let socketId = 'REPLCAE BY SOCKET CONTEXT';
-    return (
       <KaotikaBackground source={backgroundImage}>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <KaotikaText>Scan the QR Code!</KaotikaText>
-            {socketId ? <QRContent QRValue={socketId} /> : <ErrorContent />}
+
+          {/* Muestra el código QR si socketId está disponible, de lo contrario, muestra el mensaje de error */}
+          {socketId ? <QRContent QRValue={socketId} /> : <ErrorContent />}
+
+          {/* Mostrar el mensaje de confirmación del servidor */}
+          {responseMessage && (
+            <Text style={{ color: 'green', marginTop: 20 }}>
+              {responseMessage}
+            </Text>
+          )}
         </View>
       </KaotikaBackground>
-    );
+  );
+
 }
 
 export default QRScreen;
