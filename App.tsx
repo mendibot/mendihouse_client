@@ -93,7 +93,7 @@ function HomeStack({navigation, route}) {
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <Tab.Screen name="Camera" component={CameraScreen} />
+        <Tab.Screen name="Laboratory Entrance" component={CameraScreen} />
       )}
 
       {/* ACOLYTE (QR Image) */}
@@ -119,7 +119,7 @@ const NavigationTheme = {
   colors: {
     ...DefaultTheme.colors,
     // primary: 'dark-orange',
-    background: '#f2e5bf',
+    background: 'gray',
     // card: 'rgb(255, 255, 255)',
     text: 'black',
     // border: 'rgb(199, 199, 204)',
