@@ -63,8 +63,8 @@ export default function App() {
 function HomeStack() {
 
   //use Context for role
-  // const { role } = usePlayerData();
-  const role = 'ISTVAN';
+  const { role } = usePlayerData();
+
   
   return (
     <Tab.Navigator 
