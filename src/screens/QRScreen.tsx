@@ -35,7 +35,7 @@ const handleNavigateLaboratory = async (navigation, authUser, isInside) => {
     };
 
     // Call the API to update isInside in MongoDB
-    const response = await fetch(`http://127.0.0.1:3000/api/players`, {
+    const response = await fetch(`https://mendihouse-server.onrender.com/api/players`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
