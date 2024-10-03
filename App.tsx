@@ -89,21 +89,21 @@ function HomeStack({navigation, route}) {
         }}
       >
       {/* HOME SCREEN */}
-      <Tab.Screen name="Home" component={HomeScreen} options={{title: 'HOME'}}/>
+      <Tab.Screen name="Home" component={HomeScreen} />
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <Tab.Screen name="Camera" component={CameraScreen} options={{title: 'CAMERA'}} />
+        <Tab.Screen name="Camera" component={CameraScreen} />
       )}
 
       {/* ACOLYTE (QR Image) */}
       {role === 'ACOLYTE' && (
-        <Tab.Screen name="Laboratory Entrance" component={QRScreen}  options={{title: 'LABORATORY ENTRANCE'}}/>
+        <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
       )}
 
       {/* MORTIMER (Lab. Player List) */}
       {role === 'MORTIMER' && (
-        <Tab.Screen name="Lab. Player List" component={PlayerListScreen} options={{title: 'LABORATORY PLAYERS LIST'}} />
+        <Tab.Screen name="Laboratory Acolytes List" component={PlayerListScreen} />
       )}
 
       {/* SETTINGS SCREEN */}
@@ -225,20 +225,19 @@ function TabBar({ state, descriptors, navigation }) {
           
           return (
             <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
-            testID={options.tabBarTestID}
-            onPress={onPress}
-            onLongPress={onLongPress}
-            style={{ flex: 1, justifyContent: 'center', alignItems: 'center'}}
-            key={index}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              testID={options.tabBarTestID}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center'}}
+              key={index}
             >
-              
               <Image
                 style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
                 source={getTabImage(label)}
-                />
+              />
             </TouchableOpacity>
           );
         })}
@@ -249,9 +248,11 @@ function TabBar({ state, descriptors, navigation }) {
 
 const getTabImage = (tabName) => {
   const icons = {
-    'HOME': require('./src/assets/icons/HouseIcon.png'),
-    'LABORATORY ENTRANCE': require('./src/assets/icons/LaboratoryIcon.png'),
-    'SETTINGS': require('./src/assets/icons/SettingsIcon.png'),
+    'Home': require('./src/assets/icons/HouseIcon.png'),
+    'Settings': require('./src/assets/icons/SettingsIcon.png'),
+    'Laboratory Key': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Acolytes List': require('./src/assets/icons/MortimerListIcon.png'),
   };
   return icons[tabName];
 }
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
     padding: 15,
     width: 50,
     height: 50,
-    opacity: 0.5,
+    opacity: 0.3,
     
   }, 
   focusedIcon: {
