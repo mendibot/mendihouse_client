@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing } from 'react-native';
+import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity } from 'react-native';
 import {
     Camera,
     useCameraDevice,
@@ -10,6 +10,7 @@ import { io } from 'socket.io-client';
 import { useSocket } from '../context/SocketContext';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
+import { useNavigation } from '@react-navigation/native';
 
 
 function CameraScreen() {
@@ -19,8 +20,9 @@ function CameraScreen() {
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
     const [loading, setLoading] = useState(false);
-    const [hasScanned, setHasScanned] = useState(false); 
-    const [successMessage, setSuccessMessage] = useState(''); 
+    const [hasScanned, setHasScanned] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const navigation = useNavigation();
 
     useEffect(() => {
         requestPermission();
@@ -34,7 +36,10 @@ function CameraScreen() {
                 console.log("Respuesta recibida del servidor:", response.message);
                 // setLoading(false);
                 setHasScanned(false);
-                setSuccessMessage('Acolito successfully scanned!');
+                setSuccessMessage('Acolye scanned succesfully!');
+                setTimeout(() => {
+                    navigation.navigate('Home');
+                }, 2000);  
             });
         }
         return () => {
@@ -67,12 +72,11 @@ function CameraScreen() {
                 return;
             }
             console.log(`Scanned ${codes.length} codes!`);
-            // console.log(codes[0].value);
 
             if (codes.length > 0) {
                 const data = {
-                    message: "Acolite scanned", 
-                    socket: codes[0].value 
+                    message: "Acolite scanned",
+                    socket: codes[0].value
                 };
 
                 // Verificar si el socket está disponible antes de emitir el evento
@@ -93,13 +97,16 @@ function CameraScreen() {
         }
     });
 
+
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <CustomSpinner loading={loading} />
 
             {successMessage ? (  // Mostrar mensaje de éxito si existe
-                <Text style={styles.successText}>{successMessage}</Text>
+                <KaotikaText >{successMessage}</KaotikaText>
             ) : null}
+            
+
             {hasPermission ? (
                 <>
                     <Camera
@@ -121,6 +128,7 @@ function CameraScreen() {
 
                     {/* Instrucción al usuario */}
                     <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+
                 </>
             ) : (
                 <>
@@ -187,7 +195,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         paddingHorizontal: 20,
     },
-    successText: {  
+    successText: {
         position: 'absolute',
         top: '10%',
         fontSize: 20,
