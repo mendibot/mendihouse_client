@@ -258,8 +258,9 @@ const getTabImage = (tabName) => {
 
 function Header(props) {
   
-  console.log('======= PROPS =======');
-  console.log(props.route);
+  // console.log('======= PROPS =======');
+  // console.log(props.route);
+
   const {options} = props;
 
   const pageTitle = options?.headerTitle ??  '';
