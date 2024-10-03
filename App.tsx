@@ -15,7 +15,9 @@ import { useLayoutEffect } from 'react';
 
 // CONTEXTS
 import {AuthProvider, useAuth} from './src/context/AuthContext';
+import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
+
 
 // SCREENS 
 
@@ -51,13 +53,18 @@ const Tab = createMaterialTopTabNavigator();
 export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
+
   return (
     <AuthProvider>
+
       <NavigationContainer theme={NavigationTheme}>
         <PlayerDataProvider>
+        <SocketProvider>
           <AppContent />
+          </SocketProvider>
         </PlayerDataProvider>
       </NavigationContainer>
+
     </AuthProvider>
   );
 }

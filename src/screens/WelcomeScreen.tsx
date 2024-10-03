@@ -61,6 +61,7 @@ function WelcomeScreen() {
     };
 
     useEffect(() => {
+        
         GoogleSignin.configure({
             webClientId:  WEB_CLIENT_ID,
         });

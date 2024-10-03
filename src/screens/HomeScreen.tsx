@@ -11,6 +11,7 @@ import { io } from 'socket.io-client';
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 import {usePlayerData} from '../context/PlayerDataContext';
+import { useSocket } from '../context/SocketContext';
 import KaotikaBackground from '../components/KaotikaBackground';
 
 // -- IMAGES -- //
@@ -19,50 +20,64 @@ const backgroundImage = require('../assets/img/backgrounds/HomeBackground.png');
 
 function HomeScreen() {
 
-  // ------------ //
-  // -  STATES  - //
-  // ------------ //
+// ------------ //
+// -  STATES  - //
+// ------------ //
+const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
+const {playerData, setPlayerData, role, setRole} = usePlayerData();
+const { socket, setSocket, socketId, setSocketId } = useSocket();
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
 
-  const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
-  const {playerData, setPlayerData, role, setRole, socketId, setSocketId} = usePlayerData();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
     // ---------------- //
     // -  Socket.io  - //
     // ---------------- //
 
-  // ---------------- //
-  // -  useEffects  - //
-  // ---------------- //
+// ---------------- //
+// -  useEffects  - //
+// ---------------- //
 
-  useEffect(() => {
+useEffect(() => {
 
-    // Call getPlayerData on component mount
-    getPlayerData();
+  // Call getPlayerData on component mount
+  getPlayerData();
 
-      // Generate socketId and emit to sever with the email
-      // -- Socket.io -- //
-      const socket = io('http://127.0.0.1:3000');
+    // Generate socketId and emit to sever with the email
+    // -- Socket.io -- //
 
-      socket.on('connection', (socketID) => {
+     // Only initialize socket if it doesn't exist yet
+     if (!socket) {
+      const newSocket = io('http://127.0.0.1:3000');
+      setSocket(newSocket);
 
-
-
-        setSocketId(socketID);
-        console.log("SOCKETID: ", socketID);
-        
+      newSocket.on('connection', () => {
+        setSocketId(newSocket.id); 
+        console.log("Connected with socket ID: ", newSocket.id);
 
         let emailSocketId = {
-          socketId: socketID,
+          socketId: newSocket.id,
           email: authUser.email,
         };
 
-        // Send to update the client socket Id
-        socket.emit('updateSocketId', emailSocketId);
+        // Send to server to update the client socket Id
+        newSocket.emit('updateSocketId', emailSocketId);
       });
 
-    }, []);
+      return () => {
+        newSocket.disconnect();
+      };
+    }
+  }, [setSocket, setSocketId]); 
+ 
+
+  useEffect(() => {
+    if (socketId) {
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> " + socketId + "\n");
+    }
+  
+}, [socketId]);
 
     useEffect(() => {
       console.log("\n  ======== socketId update on the state ======== ");

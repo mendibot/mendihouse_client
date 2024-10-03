@@ -6,18 +6,43 @@ import {
     useCameraPermission,
     useCodeScanner,
 } from 'react-native-vision-camera';
+import { io } from 'socket.io-client';
+import { useSocket } from '../context/SocketContext';
+import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
+
 
 function CameraScreen() {
 
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
     const [animation] = useState(new Animated.Value(0));
+    const { socket } = useSocket();
+    const [loading, setLoading] = useState(false);
+    const [hasScanned, setHasScanned] = useState(false); 
+    const [successMessage, setSuccessMessage] = useState(''); 
 
     useEffect(() => {
         requestPermission();
         startAnimation();
     }, []);
+
+    useEffect(() => {
+
+        if (socket) {
+            socket.on('acoliteScannedResponse', (response) => {
+                console.log("Respuesta recibida del servidor:", response.message);
+                // setLoading(false);
+                setHasScanned(false);
+                setSuccessMessage('Acolito successfully scanned!');
+            });
+        }
+        return () => {
+            if (socket) {
+                socket.off('acoliteScannedResponse');
+            }
+        };
+    }, [socket]);
 
     const startAnimation = () => {
         Animated.loop(
@@ -38,11 +63,31 @@ function CameraScreen() {
     const codeScanner = useCodeScanner({
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
+            if (hasScanned) {
+                return;
+            }
             console.log(`Scanned ${codes.length} codes!`);
-            console.log(codes[0].value);
+            // console.log(codes[0].value);
 
-             // Hacer vibrar el dispositivo cuando se detecte un código
-             if (Vibration.hasVibrator) {
+            if (codes.length > 0) {
+                const data = {
+                    message: "Acolite scanned", 
+                    socket: codes[0].value 
+                };
+
+                // Verificar si el socket está disponible antes de emitir el evento
+                if (socket) {
+                    socket.emit('acoliteScanned', data);
+                    console.log("Acolite scanned con el sockedId:", codes[0].value);
+                    // setLoading(true);
+                    setHasScanned(true);
+                } else {
+                    console.log("El socket no está disponible");
+                }
+            }
+
+            // Hacer vibrar el dispositivo cuando se detecte un código
+            if (Vibration.hasVibrator) {
                 Vibration.vibrate(500);
             }
         }
@@ -50,12 +95,17 @@ function CameraScreen() {
 
     return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <CustomSpinner loading={loading} />
+
+            {successMessage ? (  // Mostrar mensaje de éxito si existe
+                <Text style={styles.successText}>{successMessage}</Text>
+            ) : null}
             {hasPermission ? (
                 <>
                     <Camera
                         style={StyleSheet.absoluteFill}
                         device={device}
-                        isActive={hasPermission}
+                        isActive={hasPermission && !hasScanned}
                         codeScanner={codeScanner}
                     />
                     {/* Áreas opacas alrededor del cuadrado de escaneo */}
@@ -103,7 +153,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         position: 'absolute',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+        backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     topOverlay: {
         top: 0,
@@ -136,7 +186,14 @@ const styles = StyleSheet.create({
         fontSize: 18,
         textAlign: 'center',
         paddingHorizontal: 20,
-    }
+    },
+    successText: {  
+        position: 'absolute',
+        top: '10%',
+        fontSize: 20,
+        color: 'green',
+        fontWeight: 'bold',
+    },
 });
 
 export default CameraScreen;
