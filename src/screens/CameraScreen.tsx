@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity } from 'react-native';
 import {
     Camera,
@@ -23,11 +24,19 @@ function CameraScreen() {
     const [hasScanned, setHasScanned] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
     const navigation = useNavigation();
+    const [enableCamera, setEnableCamera] = useState(false);
 
-    useEffect(() => {
-        requestPermission();
-        startAnimation();
-    }, []);
+    useFocusEffect(
+        React.useCallback(() => {
+            requestPermission();
+            startAnimation();
+            setEnableCamera(true);
+
+            return () => {
+                setEnableCamera(false);
+            };
+        }, [])
+    );
 
     useEffect(() => {
 
@@ -103,14 +112,15 @@ function CameraScreen() {
             <CustomSpinner loading={loading} />
 
             {successMessage ? (  // Mostrar mensaje de éxito si existe
-                <KaotikaText >{successMessage}</KaotikaText>
+                <KaotikaText>{successMessage}</KaotikaText>
             ) : null}
-            {device && hasPermission ? (
+            {enableCamera && device && hasPermission ? (
                 <>
                     <Camera
+                        photoQualityBalance={"speed"}
                         style={StyleSheet.absoluteFill}
                         device={device}
-                        isActive={hasPermission && !hasScanned}
+                        isActive={enableCamera && hasPermission && !hasScanned}
                         codeScanner={codeScanner}
                     />
                     {/* Áreas opacas alrededor del cuadrado de escaneo */}
