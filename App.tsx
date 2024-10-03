@@ -107,7 +107,7 @@ function HomeStack({navigation, route}) {
       )}
 
       {/* SETTINGS SCREEN */}
-      <Tab.Screen name="Settings" component={SettingsScreen} options={{title: 'SETTINGS'}} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
       
     </Tab.Navigator>
   );
