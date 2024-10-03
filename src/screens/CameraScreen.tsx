@@ -30,7 +30,7 @@ function CameraScreen() {
         if (socket) {
             socket.on('acoliteScannedResponse', (response) => {
                 console.log("Respuesta recibida del servidor:", response.message);
-                setLoading(false);
+                // setLoading(false);
                 setHasScanned(false);
                 setSuccessMessage('Acolito successfully scanned!');
             });
@@ -77,7 +77,7 @@ function CameraScreen() {
                 if (socket) {
                     socket.emit('acoliteScanned', data);
                     console.log("Acolite scanned con el sockedId:", codes[0].value);
-                    setLoading(true);
+                    // setLoading(true);
                     setHasScanned(true);
                 } else {
                     console.log("El socket no está disponible");
