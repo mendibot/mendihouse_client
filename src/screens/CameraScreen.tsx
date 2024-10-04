@@ -45,10 +45,10 @@ function CameraScreen() {
         if (socket) {
             socket.on('acoliteScannedResponse', (response) => {
                 console.log("Respuesta recibida del servidor:", response.message);
-                // setLoading(false);
-                setHasScanned(false);
+                // setLoading(false);      
                 setSuccessMessage('Acolye scanned succesfully!');
                 setTimeout(() => {
+                    setHasScanned(false);
                     navigation.navigate('Home');
                 }, 2000);  
             });
@@ -79,9 +79,11 @@ function CameraScreen() {
     const codeScanner = useCodeScanner({
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
+            
             if (hasScanned) {
                 return;
             }
+            setHasScanned(true);
             console.log(`Scanned ${codes.length} codes!`);
 
             if (codes.length > 0) {
@@ -91,11 +93,11 @@ function CameraScreen() {
                 };
 
                 // Verificar si el socket está disponible antes de emitir el evento
-                if (socket) {
+                if (socket && !hasScanned) {
                     socket.emit('acoliteScanned', data);
                     console.log("Acolite scanned con el sockedId:", codes[0].value);
                     // setLoading(true);
-                    setHasScanned(true);
+                   
                 } else {
                     console.log("El socket no está disponible");
                 }
