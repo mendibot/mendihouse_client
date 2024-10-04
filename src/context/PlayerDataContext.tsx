@@ -28,30 +28,30 @@ export const PlayerDataProvider = ({children}) => {
     const navigation = useNavigation();
 
     // -- Manage isInside value change -- //
-    useEffect(() => {
+    // useEffect(() => {
 
-        // // If PlayerData has no attribute is inside get out useEffect.
-        if (playerData?.isInside === undefined) {return}
+    //     // // If PlayerData has no attribute is inside get out useEffect.
+    //     if (playerData?.isInside === undefined) {return}
 
         
-        // If the player isInside value turn true and is not currently on home LaboratoryScreen, redirect to it.
-        if (playerData.isInside && navigation.getCurrentRoute()?.name !== 'LaboratoryScreen')
-        {
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'LaboratoryScreen', /* params */ }],
-              });
-        }
+    //     // If the player isInside value turn true and is not currently on home LaboratoryScreen, redirect to it.
+    //     if (playerData.isInside && navigation.getCurrentRoute()?.name !== 'LaboratoryScreen')
+    //     {
+    //         navigation.reset({
+    //             index: 0,
+    //             routes: [{ name: 'LaboratoryScreen', /* params */ }],
+    //           });
+    //     }
             
-        // If the player isInside value turn false and is currently on Laboratory page, redirect to home.
-        if (!playerData.isInside && navigation.getCurrentRoute()?.name === 'LaboratoryScreen') {
-            navigation.reset({
-                index: 1,
-                routes: [{ name: 'HomeStack' /* params */ }],
-            });
-        }
+    //     // If the player isInside value turn false and is currently on Laboratory page, redirect to home.
+    //     if (!playerData.isInside && navigation.getCurrentRoute()?.name === 'LaboratoryScreen') {
+    //         navigation.reset({
+    //             index: 1,
+    //             routes: [{ name: 'HomeStack' /* params */ }],
+    //         });
+    //     }
 
-    }, [playerData?.isInside]);
+    // }, [playerData?.isInside]);
 
     return (
         <PlayerDataContext.Provider

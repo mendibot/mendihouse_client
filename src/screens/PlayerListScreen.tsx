@@ -20,7 +20,7 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
 
     try {
 
-        const response = await fetch('http://127.0.0.1:3000/api/players/acolytes');
+        const response = await fetch('http://10.70.0.71:3000/api/players/acolytes');
 
         // console.log('====== RESPONSE =======');
         // console.log( response);

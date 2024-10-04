@@ -24,6 +24,8 @@ import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataConte
 // Roles
 import CameraScreen from './src/screens/CameraScreen';
 import QRScreen from './src/screens/QRScreen';
+import LabQRSCreen from './src/screens/LabQRSCreen';
+
 import PlayerListScreen from './src/screens/PlayerListScreen';
 
 // Inside Lab.
@@ -174,10 +176,11 @@ function AppContent() {
             name="LaboratoryScreen"
             options={{headerTitle: 'LABORATORY'}}
             component={LaboratoryScreen} />
-          <Stack.Screen 
-          name="QRScreen"
-          options={{headerTitle: 'SCAN QR CODE'}}  // Optional header title
-          component={QRScreen} 
+
+            <Stack.Screen 
+            name="LabQRSCreen"
+            options={{headerTitle: 'SCAN LAB QR CODE'}}  // Optional header title
+            component={LabQRSCreen} 
           />
         </>
       ) : (

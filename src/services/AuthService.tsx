@@ -39,7 +39,7 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 
           // console.log("Before response")
 
-          const response = await fetch('http://127.0.0.1:3000/api/token', {
+          const response = await fetch('http://10.70.0.71:3000/api/token', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

@@ -4,11 +4,13 @@ import KaotikaText from '../components/KaotikaText';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { useAuth } from '../context/AuthContext';
 import KaotikaBackground from '../components/KaotikaBackground';
+// import { useNavigation } from '@react-navigation/native';
 
-function LaboratoryScreen({navigation}) {
+function LaboratoryScreen({navigation, route}) {
+
 
   const handleNavigateQR = () => {
-    navigation.navigate('QRScreen'); // Navigate to QRScreen
+    navigation.navigate('LabQRSCreen'); // Navigate to QRScreen
   };
   
 
@@ -23,7 +25,7 @@ function LaboratoryScreen({navigation}) {
 //         isInside: false // Set isInside to false
 //     };
 //         // Call the API to update isInside in MongoDB
-//         const response = await fetch(`http://127.0.0.1:3000/api/players`, {
+//         const response = await fetch(`http://10.70.0.71:3000/api/players`, {
 //             method: 'PATCH',
 //             headers: {
 //                 'Content-Type': 'application/json',
