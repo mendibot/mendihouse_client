@@ -12,6 +12,7 @@ import { useSocket } from '../context/SocketContext';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
+import SuccessMessage from '../components/SuccesfullyScanned';
 
 
 function CameraScreen() {
@@ -45,10 +46,11 @@ function CameraScreen() {
         if (socket) {
             socket.on('acoliteScannedResponse', (response) => {
                 console.log("Respuesta recibida del servidor:", response.message);
-                // setLoading(false);      
-                setSuccessMessage('Acolye scanned succesfully!');
+                // setLoading(false); 
+                setSuccessMessage('Acolite scanned successfully!');     
                 setTimeout(() => {
                     setHasScanned(false);
+                    setSuccessMessage('');
                     navigation.navigate('Home');
                 }, 2000);  
             });
@@ -115,9 +117,6 @@ function CameraScreen() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <CustomSpinner loading={loading} />
 
-            {successMessage ? (  // Mostrar mensaje de éxito si existe
-                <KaotikaText>{successMessage}</KaotikaText>
-            ) : null}
             {enableCamera && device && hasPermission ? (
                 <>
                     <Camera
@@ -140,6 +139,11 @@ function CameraScreen() {
 
                     {/* Instrucción al usuario */}
                     <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+
+                    {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
+                    {successMessage ? (
+                        <SuccessMessage message={successMessage} />
+                    ) : null}
 
                 </>
             ) : (
