@@ -18,7 +18,7 @@ function CameraScreen({navigation}) {
 
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
-    const hasScannedRef = useRef(false);
+    const [hasScanned, setHasScanned] = useState(false);
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
     const {playerData} = usePlayerData();
@@ -31,7 +31,7 @@ function CameraScreen({navigation}) {
     useFocusEffect(
         React.useCallback(() => {
             // Each time the user enters the page reset hasScannedRef.
-            hasScannedRef.current = false; 
+            // hasScannedRef.current = false; 
         }, [])
     );
     
@@ -46,6 +46,8 @@ function CameraScreen({navigation}) {
             socket.on('acolyteScannedResponse', (response) => {
                 console.log("(acolyteScannedResponse) Response received from server:", response);
                 setSuccessMessage(response.success ? 'Acolye scanned succesfully!' : 'There has been an error: ', response.erorMessage);
+
+                setHasScanned(false);
                 navigation.navigate('Home');
             });
         }
@@ -54,7 +56,7 @@ function CameraScreen({navigation}) {
                 socket.off('acolyteScannedResponse');
             }
         };
-    }, [socket]);
+    }, [socket, navigation]);
 
     const startAnimation = () => {
         Animated.loop(
@@ -77,7 +79,7 @@ function CameraScreen({navigation}) {
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
 
-            if (hasScannedRef.current) {
+            if (hasScanned) {
                 return;
             }
 
@@ -95,7 +97,7 @@ function CameraScreen({navigation}) {
                 if (socket) {
                     socket.emit('acolyteScanned', data);
                     console.log("Acolyte scanned with email: ", email);
-                    hasScannedRef.current = true;
+                    setHasScanned(true);
                 } else {
                     console.log("The socket is not available");
                 }
@@ -123,7 +125,7 @@ function CameraScreen({navigation}) {
                         photoQualityBalance={"speed"}
                         style={StyleSheet.absoluteFill}
                         device={device}
-                        isActive={hasPermission && !hasScannedRef.current}
+                        isActive={hasPermission && !hasScanned}
                         codeScanner={codeScanner}
                     />
 
