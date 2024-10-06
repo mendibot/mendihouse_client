@@ -12,19 +12,17 @@ import 'react-native-gesture-handler';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useLayoutEffect } from 'react';
 
-
 // CONTEXTS
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
-
 
 // SCREENS 
 
 // Roles
 import CameraScreen from './src/screens/CameraScreen';
 import QRScreen from './src/screens/QRScreen';
-import LabQRSCreen from './src/screens/LabQRSCreen';
+import LabQRScreen from './src/screens/LabQRScreen';
 
 import PlayerListScreen from './src/screens/PlayerListScreen';
 
@@ -116,6 +114,34 @@ function HomeStack({navigation, route}) {
 }
 
 
+function LabStack({navigation, route}) {
+
+  useLayoutEffect(() => {
+    // Update header title when user changes tab.
+    const routeName = getFocusedRouteNameFromRoute(route) ?? 'LABORATORY';
+    navigation.setOptions({ headerTitle: routeName.toUpperCase() });
+  }, [navigation, route]);
+
+  return (
+    <Tab.Navigator 
+        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
+        initialRouteName="Home"
+        tabBarPosition="bottom"
+        screenOptions={{
+          ...headerStyles,
+        }}
+      >
+      {/* LABORATORY */}
+      <Tab.Screen name="Laboratory" component={LaboratoryScreen} />
+
+      {/* LABORATORY EXIT */}
+      <Tab.Screen name="Laboratory Exit" component={LabQRScreen} />
+      
+    </Tab.Navigator>
+  );
+}
+
+
 const NavigationTheme = {
   dark: false,
   colors: {
@@ -149,10 +175,10 @@ const headerStyles = {
 };
 
 function AppContent() {
-
   const { isLoggedIn } = useAuth();
   const [socketId, setSocketId] = useState(null);
-  const {isPortrait} = useOrientation();
+  const { isPortrait } = useOrientation();
+  const { playerData } = usePlayerData();
 
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();
@@ -166,23 +192,19 @@ function AppContent() {
       }}
     >
       {isLoggedIn ? (
-        <>
+        playerData?.isInside ? (
+          <Stack.Screen
+            name="LabStack"
+            component={LabStack}
+            // options={{headerShown:false}} // Hide header because each tab will have each own title
+          />
+        ) : (
           <Stack.Screen
             name="HomeStack"
             component={HomeStack}
-            // options={{headerShown:false}} // Hide header becuase each tab will have each own title
+            // options={{headerShown:false}} // Hide header because each tab will have each own title
           />
-          <Stack.Screen 
-            name="LaboratoryScreen"
-            options={{headerTitle: 'LABORATORY'}}
-            component={LaboratoryScreen} />
-
-            <Stack.Screen 
-            name="LabQRSCreen"
-            options={{headerTitle: 'SCAN LAB QR CODE'}}  // Optional header title
-            component={LabQRSCreen} 
-          />
-        </>
+        )
       ) : (
         <Stack.Screen 
           name="WelcomeScreen"
@@ -194,8 +216,9 @@ function AppContent() {
         />
       )}
     </Stack.Navigator>
-);
+  );
 }
+
 
 function TabBar({ state, descriptors, navigation }) {
   return (
@@ -261,6 +284,9 @@ const getTabImage = (tabName) => {
     'Laboratory Key': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Acolytes List': require('./src/assets/icons/MortimerListIcon.png'),
+    'Laboratory': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Exit': require('./src/assets/icons/HouseIcon.png'),
+    
   };
   return icons[tabName];
 }
