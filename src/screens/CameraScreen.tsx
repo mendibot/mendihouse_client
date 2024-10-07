@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, Button, Pressable, StyleSheet, Vibration, Animated, Easing, TouchableOpacity, Modal } from 'react-native';
 import {
     Camera,
     useCameraDevice,
@@ -12,7 +12,9 @@ import { useSocket } from '../context/SocketContext';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
 import { usePlayerData } from '../context/PlayerDataContext';
+import KaotikaBackground from '../components/KaotikaBackground';
 
+import ImageButton from '../components/ImageButton';
 
 function CameraScreen({navigation}) {
 
@@ -126,59 +128,63 @@ function CameraScreen({navigation}) {
 
 
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <CustomSpinner loading={loading} />
+        <KaotikaBackground source={require('../assets/img/backgrounds/QRBackground.png')}>
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+                <CustomSpinner loading={loading} />
 
-            {successMessage ? ( // Show success message when scanned.
-                <KaotikaText>{successMessage}</KaotikaText>
-            ) : null}
+                {successMessage ? ( // Show success message when scanned.
+                    <KaotikaText>{successMessage}</KaotikaText>
+                ) : null}
 
-            {device && hasPermission ? (
-                <>
-                    {/* Trigger the camera modal */}
-                    <Button onPress={openModal} title="Open Camera" />
+                {device && hasPermission ? (
+                    <>
+                        {/* Trigger the camera modal */}
+                        <ImageButton title="Open Camera" onPress={openModal} />
 
-                    <Modal
-                        visible={isModalVisible}
-                        animationType="slide"
-                        onRequestClose={closeModal}
-                        transparent={true}
-                    >
-                        <View style={styles.modalContainer}>
-                            <Camera
-                                photoQualityBalance={"speed"}
-                                style={StyleSheet.absoluteFill}
-                                device={device}
-                                isActive={hasPermission && !hasScanned && isModalVisible}
-                                codeScanner={codeScanner}
-                            />
+                        <Modal
+                            visible={isModalVisible}
+                            animationType="slide"
+                            onRequestClose={closeModal}
+                            transparent={true}
+                            >
+                            <View style={styles.modalContainer}>
+                                                            
+                                <Camera
+                                    photoQualityBalance={"speed"}
+                                    style={StyleSheet.absoluteFill}
+                                    device={device}
+                                    isActive={hasPermission && !hasScanned && isModalVisible}
+                                    codeScanner={codeScanner}
+                                    />
 
-                            {/* Darken background */}
-                            <View style={[styles.overlay, styles.topOverlay]} />
-                            <View style={[styles.overlay, styles.bottomOverlay]} />
-                            <View style={[styles.overlay, styles.leftOverlay]} />
-                            <View style={[styles.overlay, styles.rightOverlay]} />
+                                {/* Darken background */}
+                                <View style={[styles.overlay, styles.topOverlay]} />
+                                <View style={[styles.overlay, styles.bottomOverlay]} />
+                                <View style={[styles.overlay, styles.leftOverlay]} />
+                                <View style={[styles.overlay, styles.rightOverlay]} />
 
-                            {/* QR placeholder square */}
-                            <View style={styles.scannerFrame}>
-                                <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
+                                {/* QR placeholder square */}
+                                <View style={styles.scannerFrame}>
+                                    <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
+                                </View>
+
+                                {/* Close the modal */}
+                                <ImageButton title="Close Camera" onPress={closeModal} customStyle={styles.closeButton}/>
+
+                                {/* User instruction */}
+                                <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+
                             </View>
-
-                            {/* User instruction */}
-                            <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
-
-                            {/* Close the modal */}
-                            <Button onPress={closeModal} title="Close Camera" />
-                        </View>
-                    </Modal>
-                </>
-            ) : (
-                <>
-                    <KaotikaText>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
-                    <Button onPress={requestPermission} title="Grant permission" />
-                </>
-            )}
-        </View>
+                        </Modal>
+                    </>
+                ) : (
+                    <>
+                        <KaotikaText>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
+                        <Button onPress={requestPermission} title="Grant permission" />
+                    </>
+                )}
+            </View>
+        </KaotikaBackground>
   
     );
 }
@@ -237,6 +243,12 @@ const styles = StyleSheet.create({
         fontSize: 18,
         textAlign: 'center',
         paddingHorizontal: 20,
+    },
+    closeButton: {
+        position: 'absolute',
+        top: '15%',
+    },
+    closeButtonText: {
     },
     successText: {
         position: 'absolute',
