@@ -71,7 +71,7 @@ export default function App() {
 
 function HomeStack({navigation, route}) {
 
-  const  role  = 'ISTVAN';
+  const { role } = usePlayerData();
   
   useLayoutEffect(() => {
     // Update header title when user changes tab.
