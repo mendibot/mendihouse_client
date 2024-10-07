@@ -33,7 +33,6 @@ function CameraScreen({navigation}) {
 
     const openModal = () => {
         setModalVisible(true);
-        startAnimation();
     };
 
     const closeModal = () => {
