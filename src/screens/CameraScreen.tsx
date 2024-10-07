@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity } from 'react-native';
 import {
@@ -13,51 +13,53 @@ import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
 import SuccessMessage from '../components/SuccesfullyScanned';
+import { usePlayerData } from '../context/PlayerDataContext';
 
 
-function CameraScreen() {
 
-    const device = useCameraDevice('back');
-    const { hasPermission, requestPermission } = useCameraPermission();
+function CameraScreen({navigation}) {
+
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
+    const hasScannedRef = useRef(false);
     const [loading, setLoading] = useState(false);
-    const [hasScanned, setHasScanned] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
-    const navigation = useNavigation();
-    const [enableCamera, setEnableCamera] = useState(false);
+    const {playerData} = usePlayerData();
+    
+    // Device config
+    const device = useCameraDevice('back');
+    const { hasPermission, requestPermission } = useCameraPermission();
 
-    // useFocusEffect can be used to execute code only when the tab is being focused.
-    // useFocusEffect(
-    // );
-
+    // This code will be executed each time the screen gets focused.
+    useFocusEffect(
+        React.useCallback(() => {
+            // Each time the user enters the page reset hasScannedRef.
+            hasScannedRef.current = false; 
+        }, [])
+    );
+    
     useEffect(() => {
         startAnimation();
         requestPermission();
-        setEnableCamera(true);
-
-        return () => {
-            setEnableCamera(false);
-        };
     }, []);
 
-    useEffect(() => {
 
+    useEffect(() => {
         if (socket) {
-            socket.on('acoliteScannedResponse', (response) => {
-                console.log("Respuesta recibida del servidor:", response.message);
-                // setLoading(false); 
-                setSuccessMessage('Acolite scanned successfully!');     
+
+            socket.on('acolyteScannedResponse', (response) => {
+                console.log("(acolyteScannedResponse) Response received from server:", response);
+                setSuccessMessage(response.success ? 'Acolye scanned succesfully!' : 'There has been an error: ', response.erorMessage);
                 setTimeout(() => {
-                    setHasScanned(false);
-                    setSuccessMessage('');
+                    setSuccessMessage(''); 
                     navigation.navigate('Home');
-                }, 2000);  
+                }, 2000);
+
             });
         }
         return () => {
             if (socket) {
-                socket.off('acoliteScannedResponse');
+                socket.off('acolyteScannedResponse');
             }
         };
     }, [socket]);
@@ -75,37 +77,41 @@ function CameraScreen() {
 
     const translateY = animation.interpolate({
         inputRange: [0, 1],
-        outputRange: [0, 250], // Distancia de animación vertical
+        outputRange: [0, 250], // Animation vertical distance
     });
 
+    // This function will be executed when the scanner is read.
     const codeScanner = useCodeScanner({
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
-            
-            if (hasScanned) {
+
+
+            if (hasScannedRef.current) {
                 return;
             }
-            setHasScanned(true);
+
             console.log(`Scanned ${codes.length} codes!`);
 
             if (codes.length > 0) {
+
+                const email = codes[0].value; 
+
                 const data = {
-                    message: "Acolite scanned",
-                    socket: codes[0].value
+                    email: email, 
                 };
 
-                // Verificar si el socket está disponible antes de emitir el evento
-                if (socket && !hasScanned) {
-                    socket.emit('acoliteScanned', data);
-                    console.log("Acolite scanned con el sockedId:", codes[0].value);
-                    // setLoading(true);
-                   
+                // Verify if the socket is available before emitting the event.
+                if (socket) {
+                    socket.emit('acolyteScanned', data);
+                    console.log("Acolyte scanned with email: ", email);
+                    hasScannedRef.current = true;
+
                 } else {
-                    console.log("El socket no está disponible");
+                    console.log("The socket is not available");
                 }
             }
 
-            // Hacer vibrar el dispositivo cuando se detecte un código
+            // Vibrate after scannning.
             if (Vibration.hasVibrator) {
                 Vibration.vibrate(500);
             }
@@ -117,27 +123,29 @@ function CameraScreen() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
             <CustomSpinner loading={loading} />
 
-            {enableCamera && device && hasPermission ? (
+            {device && hasPermission ? (
+
                 <>
                     <Camera
                         photoQualityBalance={"speed"}
                         style={StyleSheet.absoluteFill}
                         device={device}
-                        isActive={enableCamera && hasPermission && !hasScanned}
+                        isActive={hasPermission && !hasScannedRef.current}
                         codeScanner={codeScanner}
                     />
-                    {/* Áreas opacas alrededor del cuadrado de escaneo */}
+
+                    {/* Darken background */}
                     <View style={[styles.overlay, styles.topOverlay]} />
                     <View style={[styles.overlay, styles.bottomOverlay]} />
                     <View style={[styles.overlay, styles.leftOverlay]} />
                     <View style={[styles.overlay, styles.rightOverlay]} />
 
-                    {/* Cuadrado de escaneo con borde animado */}
+                    {/* QR placeholder square */}
                     <View style={styles.scannerFrame}>
                         <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
                     </View>
 
-                    {/* Instrucción al usuario */}
+                    {/* User instruction */}
                     <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
 
                     {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}

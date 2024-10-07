@@ -44,7 +44,7 @@ useEffect(() => {
     await getPlayerData();
 
     if (!socket) {
-      const newSocket = io('http://localhost:3000');
+      const newSocket = io('http://127.0.0.1:3000');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
