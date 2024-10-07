@@ -44,7 +44,7 @@ useEffect(() => {
     await getPlayerData();
 
     if (!socket) {
-      const newSocket = io('https://mendihouse-server.onrender.com');
+      const newSocket = io('http://10.70.0.71:3000');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
@@ -158,7 +158,7 @@ useEffect(() => {
     // console.log(player);
 
     try {
-      const newPlayerResponse = await fetch('https://mendihouse-server.onrender.com/api/players', {
+      const newPlayerResponse = await fetch('http://10.70.0.71:3000/api/players', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
