@@ -82,6 +82,7 @@ function CameraScreen({ navigation }) {
                 setTimeout(() => {
                     setSuccessMessage('');
                     navigation.navigate('Home');
+                    closeModal();
                 }, 2000);
 
             });
@@ -132,9 +133,8 @@ function CameraScreen({ navigation }) {
                 if (socket) {
                     socket.emit('acolyteScanned', data);
                     console.log("Acolyte scanned with email: ", email);
-
                     setHasScanned(true);
-                    closeModal();
+                    
                 } else {
                     console.log("The socket is not available");
                 }
