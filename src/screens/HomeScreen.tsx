@@ -39,6 +39,11 @@ const [error, setError] = useState(null);
 // ---------------- //
 
 useEffect(() => {
+  // console.log("WELCOME SCREEN")
+  // console.log(playerData);
+});
+
+useEffect(() => {
   
   const fetchData = async () => {
     await getPlayerData();
@@ -219,6 +224,7 @@ useEffect(() => {
   }
 
   if (loading) {
+    
     return <CustomSpinner loading={loading} />;
   }
 

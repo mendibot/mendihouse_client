@@ -11,20 +11,23 @@ import { io } from 'socket.io-client';
 import { useSocket } from '../context/SocketContext';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
+import { useNavigation } from '@react-navigation/native';
+import SuccessMessage from '../components/SuccesfullyScanned';
 import { usePlayerData } from '../context/PlayerDataContext';
 import KaotikaBackground from '../components/KaotikaBackground';
 
 import ImageButton from '../components/ImageButton';
 
-function CameraScreen({navigation}) {
+
+function CameraScreen({ navigation }) {
 
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
     const [hasScanned, setHasScanned] = useState(false);
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
-    const {playerData} = usePlayerData();
-    
+    const { playerData } = usePlayerData();
+
     // Device config
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
@@ -51,7 +54,7 @@ function CameraScreen({navigation}) {
             };
         }, [])
     );
-    
+
     useEffect(() => {
         //startAnimation();
         requestPermission();
@@ -60,10 +63,27 @@ function CameraScreen({navigation}) {
 
     useEffect(() => {
         if (socket) {
+
             socket.on('acolyteScannedResponse', (response) => {
                 console.log("(acolyteScannedResponse) Response received from server:", response);
-                setSuccessMessage(response.success ? 'Acolye scanned succesfully!' : 'There has been an error: ', response.erorMessage);
-                navigation.navigate('Home');
+                // setSuccessMessage('Acolyte scanned succesfully!');
+
+                console.log(response.playerData.isInside);
+
+
+                if (response.playerData.isInside) {
+                    setSuccessMessage(response.success ? "Acolyte " +  response.playerData.nickname + " has entered to the Lab!" : 'There has been an error: ', response.errorMessage);
+                } else {
+                    setSuccessMessage("Acolyte " +  response.playerData.nickname + " has exited to the Lab!");
+
+                }
+                
+
+                setTimeout(() => {
+                    setSuccessMessage('');
+                    navigation.navigate('Home');
+                }, 2000);
+
             });
         }
         return () => {
@@ -102,16 +122,17 @@ function CameraScreen({navigation}) {
 
             if (codes.length > 0) {
 
-                const email = codes[0].value; 
+                const email = codes[0].value;
 
                 const data = {
-                    email: email, 
+                    email: email,
                 };
 
                 // Verify if the socket is available before emitting the event.
                 if (socket) {
                     socket.emit('acolyteScanned', data);
                     console.log("Acolyte scanned with email: ", email);
+
                     setHasScanned(true);
                     closeModal();
                 } else {
@@ -146,16 +167,16 @@ function CameraScreen({navigation}) {
                             animationType="slide"
                             onRequestClose={closeModal}
                             transparent={true}
-                            >
+                        >
                             <View style={styles.modalContainer}>
-                                                            
+
                                 <Camera
                                     photoQualityBalance={"speed"}
                                     style={StyleSheet.absoluteFill}
                                     device={device}
                                     isActive={hasPermission && !hasScanned && isModalVisible}
                                     codeScanner={codeScanner}
-                                    />
+                                />
 
                                 {/* Darken background */}
                                 <View style={[styles.overlay, styles.topOverlay]} />
@@ -169,10 +190,16 @@ function CameraScreen({navigation}) {
                                 </View>
 
                                 {/* Close the modal */}
-                                <ImageButton title="Close Camera" onPress={closeModal} customStyle={styles.closeButton}/>
+                                <ImageButton title="Close Camera" onPress={closeModal} customStyle={styles.closeButton} />
 
                                 {/* User instruction */}
                                 <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+
+                                {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
+                                {successMessage ? (
+                                    <SuccessMessage message={successMessage} />
+                                ) : null}
+
 
                             </View>
                         </Modal>
@@ -185,9 +212,9 @@ function CameraScreen({navigation}) {
                 )}
             </View>
         </KaotikaBackground>
-  
     );
 }
+
 
 const styles = StyleSheet.create({
     scannerFrame: {
