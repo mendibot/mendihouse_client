@@ -40,14 +40,8 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
         if (responseData?.data)
         {
             let acolytesArray = responseData?.data;
-
-            // Filter the acolytes array to save in the state only the data we need.
-            acolytesArray = acolytesArray.map((acolyteJSON, index) => ({
-                    key: index, // Will be used in the key attribute of FlastList
-                    nickname: acolyteJSON.nickname, 
-                    avatar: acolyteJSON.avatar, 
-                    isInside: acolyteJSON.isInside, 
-            }));
+            
+            acolytesArray = mapAcolytesData(acolytesArray);
 
             setAcolytes(acolytesArray);
             
@@ -61,6 +55,18 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
         setLoading(false);
     }
 }
+
+const mapAcolytesData = (acolytesArray) => {
+    
+    // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+    return acolytesArray.map((acolyteJSON, index) => ({
+        key: index, // Will be used in the key attribute of FlastList
+        nickname: acolyteJSON.nickname, 
+        avatar: acolyteJSON.avatar, 
+        isInside: acolyteJSON.isInside, 
+    }));
+
+} 
 
 // Component for each item of the list
 const AcolyteItem = ({ acolyte }) => {
@@ -90,9 +96,12 @@ export default function PlayerList() {
     useEffect(() => {
         
         if (socket) {
-            socket.on("refreshMortimerList", (response) => {
+            socket.on("refreshMortimerList", (acolytesList) => {
+
                 console.log("UPDATING ACOLYTE LIST");
-                getAcolyteList(setAcolytes, setLoading);
+                const acolytesMappedList = mapAcolytesData(acolytesList);
+                setAcolytes(acolytesMappedList);
+
             });
         }
         return () => {
@@ -125,7 +134,7 @@ export default function PlayerList() {
                             renderItem={renderItem}
                             keyExtractor={item => item.key} />
                     :
-                    <KaotikaText>There are no Acolytes on the Database.</KaotikaText>
+                    <KaotikaText>There are no Acolytes.</KaotikaText>
                 )
             }
             </View>
