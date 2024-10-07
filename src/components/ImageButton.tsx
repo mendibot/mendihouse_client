@@ -2,11 +2,11 @@ import React from 'react';
 import { ImageBackground, TouchableOpacity, StyleSheet } from 'react-native';
 import KaotikaText from './KaotikaText';
 
-const ImageButton = ({ title, onPress }) => {
+const ImageButton = ({ title, onPress, customStyle = {} }) => {
     const imageSource = require('../assets/img/ButtonImage.jpg');
-
+    console.log(styles)
     return (
-        <TouchableOpacity onPress={onPress} style={styles.container}>
+        <TouchableOpacity onPress={onPress} style={[styles.container, customStyle]}>
             <ImageBackground source={imageSource} style={styles.buttonImage} imageStyle={styles.imageStyle}>
                 <KaotikaText style={styles.text} bold>{title}</KaotikaText>
             </ImageBackground>
