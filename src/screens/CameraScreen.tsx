@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity } from 'react-native';
+import { View, Text, Button, PermissionsAndroid, StyleSheet, Vibration, Animated, Easing, TouchableOpacity, Modal } from 'react-native';
 import {
     Camera,
     useCameraDevice,
@@ -17,29 +17,45 @@ import { usePlayerData } from '../context/PlayerDataContext';
 
 
 
-function CameraScreen({navigation}) {
+function CameraScreen({ navigation }) {
 
     const [animation] = useState(new Animated.Value(0));
     const { socket } = useSocket();
-    const hasScannedRef = useRef(false);
+    const [hasScanned, setHasScanned] = useState(false);
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
-    const {playerData} = usePlayerData();
-    
+    const { playerData } = usePlayerData();
+
     // Device config
     const device = useCameraDevice('back');
     const { hasPermission, requestPermission } = useCameraPermission();
+
+    const [isModalVisible, setModalVisible] = useState(false);
+
+    const openModal = () => {
+        setModalVisible(true);
+        startAnimation();
+    };
+
+    const closeModal = () => {
+        setModalVisible(false);
+    };
+
 
     // This code will be executed each time the screen gets focused.
     useFocusEffect(
         React.useCallback(() => {
             // Each time the user enters the page reset hasScannedRef.
-            hasScannedRef.current = false; 
+            // hasScannedRef.current = false; 
+            setHasScanned(false);
+            return () => {
+                setHasScanned(true);
+            };
         }, [])
     );
-    
+
     useEffect(() => {
-        startAnimation();
+        //startAnimation();
         requestPermission();
     }, []);
 
@@ -51,7 +67,7 @@ function CameraScreen({navigation}) {
                 console.log("(acolyteScannedResponse) Response received from server:", response);
                 setSuccessMessage(response.success ? 'Acolye scanned succesfully!' : 'There has been an error: ', response.erorMessage);
                 setTimeout(() => {
-                    setSuccessMessage(''); 
+                    setSuccessMessage('');
                     navigation.navigate('Home');
                 }, 2000);
 
@@ -62,7 +78,7 @@ function CameraScreen({navigation}) {
                 socket.off('acolyteScannedResponse');
             }
         };
-    }, [socket]);
+    }, [socket, navigation]);
 
     const startAnimation = () => {
         Animated.loop(
@@ -85,8 +101,7 @@ function CameraScreen({navigation}) {
         codeTypes: ['qr', 'ean-13'],
         onCodeScanned: (codes) => {
 
-
-            if (hasScannedRef.current) {
+            if (hasScanned) {
                 return;
             }
 
@@ -94,17 +109,18 @@ function CameraScreen({navigation}) {
 
             if (codes.length > 0) {
 
-                const email = codes[0].value; 
+                const email = codes[0].value;
 
                 const data = {
-                    email: email, 
+                    email: email,
                 };
 
                 // Verify if the socket is available before emitting the event.
                 if (socket) {
                     socket.emit('acolyteScanned', data);
                     console.log("Acolyte scanned with email: ", email);
-                    hasScannedRef.current = true;
+
+                    setHasScanned(true);
 
                 } else {
                     console.log("The socket is not available");
@@ -126,32 +142,49 @@ function CameraScreen({navigation}) {
             {device && hasPermission ? (
 
                 <>
-                    <Camera
-                        photoQualityBalance={"speed"}
-                        style={StyleSheet.absoluteFill}
-                        device={device}
-                        isActive={hasPermission && !hasScannedRef.current}
-                        codeScanner={codeScanner}
-                    />
+                    {/* Trigger the camera modal */}
+                    <Button onPress={openModal} title="Open Camera" />
 
-                    {/* Darken background */}
-                    <View style={[styles.overlay, styles.topOverlay]} />
-                    <View style={[styles.overlay, styles.bottomOverlay]} />
-                    <View style={[styles.overlay, styles.leftOverlay]} />
-                    <View style={[styles.overlay, styles.rightOverlay]} />
+                    <Modal
+                        visible={isModalVisible}
+                        animationType="slide"
+                        onRequestClose={closeModal}
+                        transparent={true}
+                    >
+                        <View style={styles.modalContainer}>
+                            <Camera
+                                photoQualityBalance={"speed"}
+                                style={StyleSheet.absoluteFill}
+                                device={device}
+                                isActive={hasPermission && !hasScanned && isModalVisible}
+                                codeScanner={codeScanner}
+                            />
 
-                    {/* QR placeholder square */}
-                    <View style={styles.scannerFrame}>
-                        <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
-                    </View>
+                            {/* Darken background */}
+                            <View style={[styles.overlay, styles.topOverlay]} />
+                            <View style={[styles.overlay, styles.bottomOverlay]} />
+                            <View style={[styles.overlay, styles.leftOverlay]} />
+                            <View style={[styles.overlay, styles.rightOverlay]} />
 
-                    {/* User instruction */}
-                    <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+                            {/* QR placeholder square */}
+                            <View style={styles.scannerFrame}>
+                                <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
+                            </View>
 
-                    {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
-                    {successMessage ? (
-                        <SuccessMessage message={successMessage} />
-                    ) : null}
+
+                            {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
+                            {successMessage ? (
+                                <SuccessMessage message={successMessage} />
+                            ) : null}
+
+
+                            {/* User instruction */}
+                            <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+
+                            {/* Close the modal */}
+                            <Button onPress={closeModal} title="Close Camera" />
+                        </View>
+                    </Modal>
 
                 </>
             ) : (
@@ -161,6 +194,7 @@ function CameraScreen({navigation}) {
                 </>
             )}
         </View>
+
     );
 }
 
@@ -225,6 +259,12 @@ const styles = StyleSheet.create({
         fontSize: 20,
         color: 'green',
         fontWeight: 'bold',
+    },
+    modalContainer: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.85)', // Dark background for the modal
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });
 
