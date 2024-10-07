@@ -65,7 +65,14 @@ function CameraScreen({ navigation }) {
 
             socket.on('acolyteScannedResponse', (response) => {
                 console.log("(acolyteScannedResponse) Response received from server:", response);
-                setSuccessMessage(response.success ? 'Acolye scanned succesfully!' : 'There has been an error: ', response.erorMessage);
+                //setSuccessMessage('Acolyte scanned succesfully!');
+
+                if(response.playerData.isInside){
+                    setSuccessMessage('Acolyte a salido del lab!');
+                }else{
+                    setSuccessMessage(response.success ? 'Acolye a entrado al lab!' : 'There has been an error: ', response.errorMessage);
+                }
+               
                 setTimeout(() => {
                     setSuccessMessage('');
                     navigation.navigate('Home');

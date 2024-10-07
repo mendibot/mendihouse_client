@@ -39,12 +39,17 @@ const [error, setError] = useState(null);
 // ---------------- //
 
 useEffect(() => {
+  // console.log("WELCOME SCREEN")
+  // console.log(playerData);
+});
+
+useEffect(() => {
   
   const fetchData = async () => {
     await getPlayerData();
 
     if (!socket) {
-      const newSocket = io('http://127.0.0.1:3000');
+      const newSocket = io('https://mendihouse-server.onrender.com');
       setSocket(newSocket);
 
       newSocket.on('connection', () => {
@@ -158,7 +163,7 @@ useEffect(() => {
     // console.log(player);
 
     try {
-      const newPlayerResponse = await fetch('http://127.0.0.1:3000/api/players', {
+      const newPlayerResponse = await fetch('https://mendihouse-server.onrender.com/api/players', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -219,6 +224,7 @@ useEffect(() => {
   }
 
   if (loading) {
+    
     return <CustomSpinner loading={loading} />;
   }
 
