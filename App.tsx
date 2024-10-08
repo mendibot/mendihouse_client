@@ -8,6 +8,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import 'react-native-gesture-handler';
 
+import { scale } from './src/utils/scaling.js';
 
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useLayoutEffect } from 'react';
@@ -140,7 +141,7 @@ function LabStack({navigation, route}) {
 const headerStyles = {
   headerTitleStyle: {
     fontFamily: 'kaotika-font-bold',
-    fontSize: 20,
+    fontSize: scale(20),
     color: 'black',
   },
   headerTintColor: 'black',
@@ -310,9 +311,9 @@ const NavigationTheme = {
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    height: 50, // Header fixed height.
+    height: scale(50), // Header fixed height.
     overflow: 'hidden', // Cut height excess
-    borderBottomWidth: 3, 
+    borderBottomWidth: scale(3), 
     borderBottomColor: '#171717',
   },
   headerImage: {
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 2 }], // Transform the whole container to see the rocks bigger.
   }, 
   headerText: {
-    fontSize: 10,
+    fontSize: scale(10),
     color: 'white',
   },
   headerView: {
@@ -332,9 +333,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   tabBarIcon: {
-    padding: 15,
-    width: 50,
-    height: 50,
+    padding: scale(15),
+    width: scale(50),
+    height: scale(50),
     opacity: 0.3,
     
   }, 
@@ -348,10 +349,10 @@ const styles = StyleSheet.create({
     
   },
   tabBarContainer: {
-    borderWidth: 2,
+    borderWidth: scale(2),
     borderColor: 'black',
     margin:'auto',
-    padding:10,
+    padding: scale(10),
     backgroundColor: 'rgba(0,0,0,.2)',
     flexDirection: 'row',
     width: '100%',
@@ -359,7 +360,7 @@ const styles = StyleSheet.create({
     shadowColor: 'white',
     shadowOpacity: 0.5,
     shadowOffset: {width: 0, height: 0},
-    shadowRadius: 5,
+    shadowRadius: scale(5),
     
   },
 });

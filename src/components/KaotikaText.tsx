@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import PropTypes from 'prop-types';
+import { scale } from '../utils/scaling';
 
 const KaotikaText = ({ children, fontSize = 25, bold = false, style }) => {
 
@@ -8,7 +9,7 @@ const KaotikaText = ({ children, fontSize = 25, bold = false, style }) => {
   const fontFamily = bold ? 'kaotika-font-bold' : 'kaotika-font';
 
   return (
-    <Text style={[styles.textStyle, { fontFamily, fontSize }, style]}>
+    <Text style={[styles.textStyle, { fontFamily, fontSize: scale(fontSize) }, style]}>
       {children}
     </Text>
   );
