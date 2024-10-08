@@ -79,12 +79,12 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
   }
 }
 
-// export async function signOut() {
-//   try {
-//     await GoogleSignin.signOut();
-//     await auth().signOut();
-//   } catch (error) {
-//     console.error('Error signing out:', error.message);
-//     throw error;
-//   }
-// }
+export async function signOut() {
+  try {
+    await GoogleSignin.signOut();
+    await auth().signOut();
+  } catch (error) {
+    console.error('Error signing out:', error.message);
+    throw error;
+  }
+}
