@@ -7,11 +7,9 @@ import {
     useCameraPermission,
     useCodeScanner,
 } from 'react-native-vision-camera';
-import { io } from 'socket.io-client';
 import { useSocket } from '../context/SocketContext';
 import CustomSpinner from '../components/CustomSpinner';
 import KaotikaText from '../components/KaotikaText';
-import { useNavigation } from '@react-navigation/native';
 import SuccessMessage from '../components/SuccesfullyScanned';
 import { usePlayerData } from '../context/PlayerDataContext';
 import KaotikaBackground from '../components/KaotikaBackground';
@@ -26,7 +24,6 @@ function CameraScreen({ navigation }) {
     const [hasScanned, setHasScanned] = useState(false);
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
-    const { playerData } = usePlayerData();
 
     // Device config
     const device = useCameraDevice('back');

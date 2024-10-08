@@ -1,7 +1,7 @@
-import React, { createContext, useState, useContext, useEffect} from "react";
+import React, { createContext, useState, useContext } from "react";
 
 //Create context
-const PlayerDataContext = React.createContext();
+const PlayerDataContext = createContext();
 
 //Export context
 export const usePlayerData = () => {
@@ -12,15 +12,10 @@ export const usePlayerData = () => {
 export const PlayerDataProvider = ({children}) => {
 
     const [playerData, setPlayerData] = useState(null);
-    const [role, setRole] = useState(null);
-    const [socketId, setSocketId] = useState(null);
 
     //set playerData and role
     const updatePlayerData = (data) => {
         setPlayerData(data);
-        if(data?.role) {
-            setRole(data.role);
-        }
     };
 
     return (
@@ -28,10 +23,6 @@ export const PlayerDataProvider = ({children}) => {
             value={{
                 playerData,
                 setPlayerData,
-                role,
-                setRole,
-                socketId,
-                setSocketId,
                 updatePlayerData,
             }}
         >

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
 
-// REACT NAVIGATION
+// -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -12,13 +12,12 @@ import 'react-native-gesture-handler';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useLayoutEffect } from 'react';
 
-// CONTEXTS
+// -- CONTEXTS -- // 
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 
-// SCREENS 
-
+// -- SCREENS -- // 
 // Roles
 import CameraScreen from './src/screens/CameraScreen';
 import QRScreen from './src/screens/QRScreen';
@@ -40,10 +39,8 @@ import useOrientation from './src/hooks/useOrientation';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
-import { color } from 'react-native-elements/dist/helpers';
-
-// -- SCREENS -- //
-
+     
+// -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
 
 
@@ -71,8 +68,9 @@ export default function App() {
 
 function HomeStack({navigation, route}) {
 
-  const { role } = usePlayerData();
-  
+  const { playerData } = usePlayerData() || {}; 
+  const role = playerData?.role;
+
   useLayoutEffect(() => {
     // Update header title when user changes tab.
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'HOME';
@@ -97,7 +95,7 @@ function HomeStack({navigation, route}) {
       )}
 
       {/* ACOLYTE (QR Image) */}
-      {role === 'ACOLYTE' && (
+      { role === 'ACOLYTE' && (
         <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
       )}
 
@@ -141,27 +139,6 @@ function LabStack({navigation, route}) {
   );
 }
 
-
-const NavigationTheme = {
-  dark: false,
-  colors: {
-    ...DefaultTheme.colors,
-    // primary: 'dark-orange',
-    background: 'gray',
-    // card: 'rgb(255, 255, 255)',
-    text: 'black',
-    // border: 'rgb(199, 199, 204)',
-    // notification: 'rgb(255, 69, 58)',
-  },
-};
-
-// primary (string): The primary color of the app used to tint various elements. Usually you'll want to use your brand color for this.
-// background (string): The color of various backgrounds, such as background color for the screens.
-// card (string): The background color of card-like elements, such as headers, tab bars etc.
-// text (string): The text color of various elements.
-// border (string): The color of borders, e.g. header border, tab bar border etc.
-// notification (string): The color of Tab Navigator badge.
-
 const headerStyles = {
   headerTitleStyle: {
     fontFamily: 'kaotika-font-bold',
@@ -176,7 +153,6 @@ const headerStyles = {
 
 function AppContent() {
   const { isLoggedIn } = useAuth();
-  const [socketId, setSocketId] = useState(null);
   const { isPortrait } = useOrientation();
   const { playerData } = usePlayerData();
 
@@ -196,13 +172,11 @@ function AppContent() {
           <Stack.Screen
             name="LabStack"
             component={LabStack}
-            // options={{headerShown:false}} // Hide header because each tab will have each own title
           />
         ) : (
           <Stack.Screen
             name="HomeStack"
             component={HomeStack}
-            // options={{headerShown:false}} // Hide header because each tab will have each own title
           />
         )
       ) : (
@@ -315,6 +289,25 @@ function Header(props) {
   );
 }
 
+const NavigationTheme = {
+  dark: false,
+  colors: {
+    ...DefaultTheme.colors,
+    // primary: 'dark-orange',
+    background: 'gray',
+    // card: 'rgb(255, 255, 255)',
+    text: 'black',
+    // border: 'rgb(199, 199, 204)',
+    // notification: 'rgb(255, 69, 58)',
+  },
+};
+
+// primary (string): The primary color of the app used to tint various elements. Usually you'll want to use your brand color for this.
+// background (string): The color of various backgrounds, such as background color for the screens.
+// card (string): The background color of card-like elements, such as headers, tab bars etc.
+// text (string): The text color of various elements.
+// border (string): The color of borders, e.g. header border, tab bar border etc.
+// notification (string): The color of Tab Navigator badge.
 
 
 const styles = StyleSheet.create({

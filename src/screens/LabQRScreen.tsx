@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Alert, StyleSheet } from 'react-native';
-import { usePlayerData } from '../context/PlayerDataContext';
-import { useAuth } from '../context/AuthContext';
+import { View, StyleSheet } from 'react-native';
 import LaboratoryQR from '../components/LaboratoryQR';
 
 import KaotikaBackground from '../components/KaotikaBackground';

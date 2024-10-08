@@ -9,17 +9,12 @@ import { WEB_CLIENT_ID } from '@env'
 import ImageButton from '../components/ImageButton';
 
 import KaotikaBackground from '../components/KaotikaBackground';
-import { usePlayerData } from '../context/PlayerDataContext';
-import { useWindowDimensions } from 'react-native';
 
 // -- CONTEXT -- //
 import {useAuth} from '../context/AuthContext';
 
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
-
-// -- CUSTOM HOOKS -- //
-import useOrientation from '../hooks/useOrientation';
 
 function autoLogin(setAuthUser)
 {
@@ -45,10 +40,9 @@ function autoLogin(setAuthUser)
 
 function WelcomeScreen() {
 
-    const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
+    const { setAuthUser } = useAuth();
     const [loading, setLoading] = useState(false);
-    const {isPortrait} = useOrientation();
-    const {playerData} = usePlayerData();
+
     const handleSignIn = async () => {
         setLoading(true);
         try {
