@@ -34,8 +34,6 @@ import WelcomeScreen from './src/screens/WelcomeScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 
-// -- CUSTOM HOOKS -- //
-import useOrientation from './src/hooks/useOrientation';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
@@ -153,7 +151,6 @@ const headerStyles = {
 
 function AppContent() {
   const { isLoggedIn } = useAuth();
-  const { isPortrait } = useOrientation();
   const { playerData } = usePlayerData();
 
   useEffect(() => {
@@ -184,7 +181,7 @@ function AppContent() {
           name="WelcomeScreen"
           component={WelcomeScreen}
           options={{
-            headerShown: isPortrait,
+            headerShown: true,
             headerTitle: 'MENDI HOUSE',
           }}
         />
