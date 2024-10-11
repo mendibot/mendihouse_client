@@ -32,6 +32,7 @@ import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
 
 // Player Profile Stack
+import PlayerProfileStack from './src/screens/HomeStack/PlayerStack';
 import PlayerAttributes from './src/screens/HomeStack/PlayerProfileStack/PlayerAttributes';
 import PlayerEquipment from './src/screens/HomeStack/PlayerProfileStack/PlayerEquipment';
 import PlayerInventory from './src/screens/HomeStack/PlayerProfileStack/PlayerInventory';
@@ -121,75 +122,6 @@ function HomeStack({navigation, route}) {
       <Tab.Screen name="Settings" component={SettingsScreen} />
       
     </Tab.Navigator>
-  );
-}
-
-function PlayerProfileStack() {
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        swipeEnabled: false, // Disable swipe between tabs if desired
-      }}
-      initialRouteName="Attributes"
-      tabBar={(props) => <PlayerStackTabBar {...props}/>} // Custom component as header
-    >
-      <Tab.Screen name="Attributes" component={PlayerAttributes} />
-      <Tab.Screen name="Equipment" component={PlayerEquipment} />
-      <Tab.Screen name="Inventory" component={PlayerInventory} />
-    </Tab.Navigator>
-  );
-}
-
-
-function PlayerStackTabBar({ state, descriptors, navigation }) {
-  return (
-    <View style={styles.playerStackTabBarContainer}>
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const label =
-          options.tabBarLabel !== undefined
-          ? options.tabBarLabel
-          : options.title !== undefined
-          ? options.title
-          : route.name;
-          
-          const isFocused = state.index === index;
-          
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
-            }
-          };
-
-          const onLongPress = () => {
-            navigation.emit({
-              type: 'tabLongPress',
-              target: route.key,
-            });
-          };
-          
-          return (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              testID={options.tabBarTestID}
-              onPress={onPress}
-              onLongPress={onLongPress}
-              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: isFocused ? 'red' : 'blue'}}
-              key={index}
-            >
-             <KaotikaText>{label}</KaotikaText>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
   );
 }
 
@@ -391,11 +323,6 @@ const NavigationTheme = {
 
 
 const styles = StyleSheet.create({
-  playerStackTabBarContainer: {
-    width:'100%',
-    height: 50,
-    flexDirection: 'row'
-  },
   headerContainer: {
     width: '100%',
     height: scale(50), // Header fixed height.
@@ -430,8 +357,6 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   containerTest: {
-    // position:'absolute',
-    // bottom: 0,
     width:'100%',
     
   },
@@ -448,6 +373,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.5,
     shadowOffset: {width: 0, height: 0},
     shadowRadius: scale(5),
-    
   },
 });

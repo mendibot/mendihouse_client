@@ -6,12 +6,12 @@ const backgroundImage = require('../../../assets/img/backgrounds/HomeBackground.
 const PlayerAttributes = () => {
 
     return (
-        <KaotikaBackground source={backgroundImage}>
             <KaotikaText>PlayerAttributes</KaotikaText>
-        </KaotikaBackground>
     )
 
 }
 
+        // <KaotikaBackground source={backgroundImage}>
+        // </KaotikaBackground>
 
 export default PlayerAttributes;
