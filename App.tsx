@@ -32,10 +32,7 @@ import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
 
 // Player Profile Stack
-import PlayerProfileStack from './src/screens/HomeStack/PlayerStack';
-import PlayerAttributes from './src/screens/HomeStack/PlayerProfileStack/PlayerAttributes';
-import PlayerEquipment from './src/screens/HomeStack/PlayerProfileStack/PlayerEquipment';
-import PlayerInventory from './src/screens/HomeStack/PlayerProfileStack/PlayerInventory';
+import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
 
 // Laboratory Stack
 import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
