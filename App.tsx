@@ -28,13 +28,15 @@ import CameraScreen from './src/screens/HomeStack/CameraScreen';
 import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
+import PlayerListScreen from './src/screens/HomeStack/PlayerListScreen';
+
+// Player Profile Stack
 
 // Laboratory Stack
 import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
 import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
 // Player Profile Stack
-import PlayerListScreen from './src/screens/PlayerProfileStack/PlayerListScreen';
 
 
 // -- CUSTOM COMPONENTS -- //
