@@ -5,7 +5,7 @@ export default function KaotikaBackground({children, source}) {
 
     return (
         <ImageBackground source={source} style={styles.background}>
-            <View style={styles.darken}>
+            <View style={styles.view}>
                 {children}
             </View>
         </ImageBackground>
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         resizeMode: 'cover',
     },
-    darken: {
+    view: {
         flex:1,
         justifyContent: 'center',
         resizeMode: 'cover',

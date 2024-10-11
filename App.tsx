@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -28,16 +29,18 @@ import CameraScreen from './src/screens/HomeStack/CameraScreen';
 import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
-import PlayerListScreen from './src/screens/HomeStack/PlayerListScreen';
+import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
 
 // Player Profile Stack
+import PlayerAttributes from './src/screens/HomeStack/PlayerProfileStack/PlayerAttributes';
+import PlayerEquipment from './src/screens/HomeStack/PlayerProfileStack/PlayerEquipment';
+import PlayerInventory from './src/screens/HomeStack/PlayerProfileStack/PlayerInventory';
 
 // Laboratory Stack
 import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
 import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
 // Player Profile Stack
-
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
@@ -53,18 +56,20 @@ export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
 
+  // We use GestureHandlerRootView because, without it, the PlayerProfile stack cannot swipe to any other page in the HomeStack.
+
   return (
-    <AuthProvider>
-
-      <NavigationContainer theme={NavigationTheme}>
-        <PlayerDataProvider>
-        <SocketProvider>
-          <AppContent />
-          </SocketProvider>
-        </PlayerDataProvider>
-      </NavigationContainer>
-
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <NavigationContainer theme={NavigationTheme}>
+          <PlayerDataProvider>
+            <SocketProvider>
+              <AppContent />
+            </SocketProvider>
+          </PlayerDataProvider>
+        </NavigationContainer>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -98,12 +103,18 @@ function HomeStack({navigation, route}) {
 
       {/* ACOLYTE (QR Image) */}
       { role === 'ACOLYTE' && (
-        <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
+        <>
+          <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
+          <Tab.Screen
+            name="Player Profile"
+            component={PlayerProfileStack}
+          />
+        </>
       )}
 
       {/* MORTIMER (Lab. Player List) */}
       {role === 'MORTIMER' && (
-        <Tab.Screen name="Laboratory Acolytes List" component={PlayerListScreen} />
+        <Tab.Screen name="Laboratory Acolytes List" component={MortimerScreen} />
       )}
 
       {/* SETTINGS SCREEN */}
@@ -113,6 +124,74 @@ function HomeStack({navigation, route}) {
   );
 }
 
+function PlayerProfileStack() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        swipeEnabled: false, // Disable swipe between tabs if desired
+      }}
+      initialRouteName="Attributes"
+      tabBar={(props) => <PlayerStackTabBar {...props}/>} // Custom component as header
+    >
+      <Tab.Screen name="Attributes" component={PlayerAttributes} />
+      <Tab.Screen name="Equipment" component={PlayerEquipment} />
+      <Tab.Screen name="Inventory" component={PlayerInventory} />
+    </Tab.Navigator>
+  );
+}
+
+
+function PlayerStackTabBar({ state, descriptors, navigation }) {
+  return (
+    <View style={styles.playerStackTabBarContainer}>
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          const label =
+          options.tabBarLabel !== undefined
+          ? options.tabBarLabel
+          : options.title !== undefined
+          ? options.title
+          : route.name;
+          
+          const isFocused = state.index === index;
+          
+          const onPress = () => {
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+            
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name, route.params);
+            }
+          };
+
+          const onLongPress = () => {
+            navigation.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
+          
+          return (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              testID={options.tabBarTestID}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: isFocused ? 'red' : 'blue'}}
+              key={index}
+            >
+             <KaotikaText>{label}</KaotikaText>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+  );
+}
 
 function LabStack({navigation, route}) {
 
@@ -312,6 +391,11 @@ const NavigationTheme = {
 
 
 const styles = StyleSheet.create({
+  playerStackTabBarContainer: {
+    width:'100%',
+    height: 50,
+    flexDirection: 'row'
+  },
   headerContainer: {
     width: '100%',
     height: scale(50), // Header fixed height.
