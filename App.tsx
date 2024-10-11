@@ -19,21 +19,22 @@ import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 
 // -- SCREENS -- // 
-// Roles
-import CameraScreen from './src/screens/CameraScreen';
-import QRScreen from './src/screens/QRScreen';
-import LabQRScreen from './src/screens/LabQRScreen';
-
-import PlayerListScreen from './src/screens/PlayerListScreen';
-
-// Inside Lab.
-import LaboratoryScreen from './src/screens/LaboratoryScreen';
-
 // Other screens
 import SplashScreen from 'react-native-splash-screen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
-import HomeScreen from './src/screens/HomeScreen';
-import SettingsScreen from './src/screens/SettingsScreen';
+
+// HomeStack
+import CameraScreen from './src/screens/HomeStack/CameraScreen';
+import HomeScreen from './src/screens/HomeStack/HomeScreen';
+import QRScreen from './src/screens/HomeStack/QRScreen';
+import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
+
+// Laboratory Stack
+import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
+import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
+
+// Player Profile Stack
+import PlayerListScreen from './src/screens/PlayerProfileStack/PlayerListScreen';
 
 
 // -- CUSTOM COMPONENTS -- //

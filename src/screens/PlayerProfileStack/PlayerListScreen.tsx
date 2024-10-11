@@ -1,18 +1,17 @@
 import React, {useEffect, useState} from 'react';
 import { View, Text, Button, FlatList, Image, StyleSheet } from 'react-native';
-import CustomSpinner from '../components/CustomSpinner';
-import KaotikaText from '../components/KaotikaText';
-import { useSocket } from '../context/SocketContext';
-import KaotikaBackground from '../components/KaotikaBackground';
-import { scale } from '../utils/scaling';
+import CustomSpinner from '../../components/CustomSpinner';
+import KaotikaText from '../../components/KaotikaText';
+import { useSocket } from '../../context/SocketContext';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import { scale } from '../../utils/scaling';
 
 // -- IMAGES -- //
 
-const backgroundImage = require('../assets/img/backgrounds/MortimerBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/MortimerBackground.png');
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
-const defaultAcolyteImage = require('../assets/img/Acolyte.png');
-
+const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
 const getAcolyteList = async (setAcolytes, setLoading) => {
 

@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Text, View, StyleSheet } from 'react-native';
-import PlayerData from '../components/PlayerData';
-import CustomSpinner from '../components/CustomSpinner';
-import KaotikaText from '../components/KaotikaText';
+import PlayerData from '../../components/PlayerData';
+import CustomSpinner from '../../components/CustomSpinner';
+import KaotikaText from '../../components/KaotikaText';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { io } from 'socket.io-client';
 
 // -- CONTEXT -- //
-import {useAuth} from '../context/AuthContext';
-import {usePlayerData} from '../context/PlayerDataContext';
-import { useSocket } from '../context/SocketContext';
-import KaotikaBackground from '../components/KaotikaBackground';
+import {useAuth} from '../../context/AuthContext';
+import {usePlayerData} from '../../context/PlayerDataContext';
+import { useSocket } from '../../context/SocketContext';
+import KaotikaBackground from '../../components/KaotikaBackground';
 
 // -- IMAGES -- //
-const backgroundImage = require('../assets/img/backgrounds/HomeBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/HomeBackground.png');
 
 
 function HomeScreen() {

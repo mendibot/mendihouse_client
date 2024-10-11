@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Alert, StyleSheet } from 'react-native';
-import KaotikaBackground from '../components/KaotikaBackground';
-import LaboratoryQR from '../components/LaboratoryQR';
-import { scale } from '../utils/scaling';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import LaboratoryQR from '../../components/LaboratoryQR';
+import { scale } from '../../utils/scaling';
 
 // -- IMAGES -- //
-const backgroundImage = require('../assets/img/backgrounds/QRBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/QRBackground.png');
 
 function QRScreen() {
   

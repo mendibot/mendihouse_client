@@ -7,14 +7,14 @@ import {
     useCameraPermission,
     useCodeScanner,
 } from 'react-native-vision-camera';
-import { useSocket } from '../context/SocketContext';
-import CustomSpinner from '../components/CustomSpinner';
-import KaotikaText from '../components/KaotikaText';
-import SuccessMessage from '../components/SuccesfullyScanned';
-import { usePlayerData } from '../context/PlayerDataContext';
-import KaotikaBackground from '../components/KaotikaBackground';
+import { useSocket } from '../../context/SocketContext';
+import CustomSpinner from '../../components/CustomSpinner';
+import KaotikaText from '../../components/KaotikaText';
+import SuccessMessage from '../../components/SuccesfullyScanned';
+import { usePlayerData } from '../../context/PlayerDataContext';
+import KaotikaBackground from '../../components/KaotikaBackground';
 
-import ImageButton from '../components/ImageButton';
+import ImageButton from '../../components/ImageButton';
 
 
 function CameraScreen({ navigation }) {
@@ -146,7 +146,7 @@ function CameraScreen({ navigation }) {
 
 
     return (
-        <KaotikaBackground source={require('../assets/img/backgrounds/QRBackground.png')}>
+        <KaotikaBackground source={require('../../assets/img/backgrounds/QRBackground.png')}>
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <CustomSpinner loading={loading} />
 

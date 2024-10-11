@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import KaotikaText from '../components/KaotikaText';
-import KaotikaBackground from '../components/KaotikaBackground';
-import { scale } from '../utils/scaling';
+import KaotikaText from '../../components/KaotikaText';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import { scale } from '../../utils/scaling';
 
 function LaboratoryScreen() {
 
   return (
       <KaotikaBackground
-        source={require('../assets/img/backgrounds/LaboratoryBackground.png')}
+        source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}
       >
         <View style={styles.container}>
         <KaotikaText style={styles.titleText}>Inside Laboratory</KaotikaText>
