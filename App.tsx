@@ -430,8 +430,8 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   containerTest: {
-    position:'absolute',
-    bottom: 0,
+    // position:'absolute',
+    // bottom: 0,
     width:'100%',
     
   },
