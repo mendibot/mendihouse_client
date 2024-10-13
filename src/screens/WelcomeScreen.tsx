@@ -43,10 +43,12 @@ function autoLogin(setAuthUser)
 function WelcomeScreen() {
 
     const { setAuthUser } = useAuth();
-    const { loading, setLoading } = useLoading();
+    const { loading, setLoading , setLoadingMessage} = useLoading();
+    
 
 
     const handleSignIn = async () => {
+        setLoadingMessage('Verifying login data...');
         setLoading(true);
         try {
             await signInWithGoogle(setAuthUser);

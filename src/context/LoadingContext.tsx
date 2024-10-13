@@ -8,9 +8,10 @@ export function useLoading(){
 
 export const LoadingProvider = ({ children }) => {
     const [loading, setLoading] = useState(false);
+    const [loadingMessage, setLoadingMessage] = useState('');
 
     return (
-        <LoadingContext.Provider value={{ loading, setLoading }}>
+        <LoadingContext.Provider value={{ loading, setLoading,loadingMessage, setLoadingMessage }}>
             {children}
         </LoadingContext.Provider>
     );

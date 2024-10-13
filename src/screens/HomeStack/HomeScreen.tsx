@@ -28,7 +28,7 @@ function HomeScreen() {
   const { authUser } = useAuth();
   const {playerData, setPlayerData} = usePlayerData();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
-  const {loading,setLoading} = useLoading();
+  const {loading,setLoading ,setLoadingMessage} = useLoading();
   const [error, setError] = useState(null);
 
   // ---------------- //
@@ -94,8 +94,8 @@ function HomeScreen() {
 
   // Spinner remove logic
   useEffect(() => {
-    // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
     setLoading(!(playerData && playerData?.role) || error);
+    // setLoadingMessage('');
   }, [playerData, playerData?.role, error]);
 
   // -------------------------------- //
@@ -104,7 +104,7 @@ function HomeScreen() {
 
   async function getPlayerData() {
 
-    console.log("Geting player data!");
+    setLoadingMessage('Geting player data...');
 
     setLoading(true);
 
