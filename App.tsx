@@ -16,6 +16,7 @@ import { useLayoutEffect } from 'react';
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
+import LoadingProvider from './src/context/LoadingContext';
 
 // SCREENS 
 
@@ -42,6 +43,7 @@ import useOrientation from './src/hooks/useOrientation';
 import KaotikaText from './src/components/KaotikaText';
 import { color } from 'react-native-elements/dist/helpers';
 
+
 // -- SCREENS -- //
 
 const headerImage = require('./src/assets/img/RockHeader.png');
@@ -60,7 +62,9 @@ export default function App() {
       <NavigationContainer theme={NavigationTheme}>
         <PlayerDataProvider>
         <SocketProvider>
+          <LoadingProvider>
           <AppContent />
+          </LoadingProvider>     
           </SocketProvider>
         </PlayerDataProvider>
       </NavigationContainer>

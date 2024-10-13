@@ -13,6 +13,7 @@ import {useAuth} from '../context/AuthContext';
 import {usePlayerData} from '../context/PlayerDataContext';
 import { useSocket } from '../context/SocketContext';
 import KaotikaBackground from '../components/KaotikaBackground';
+import { useLoading } from '../context/LoadingContext';
 
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/HomeBackground.png');
@@ -26,7 +27,7 @@ function HomeScreen() {
 const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
 const {playerData, setPlayerData, role, setRole} = usePlayerData();
 const { socket, setSocket, socketId, setSocketId } = useSocket();
-const [loading, setLoading] = useState(true);
+const {loading,setLoading} = useLoading();
 const [error, setError] = useState(null);
 
 
@@ -37,15 +38,10 @@ const [error, setError] = useState(null);
 // ---------------- //
 // -  useEffects  - //
 // ---------------- //
-
-useEffect(() => {
-  // console.log("WELCOME SCREEN")
-  // console.log(playerData);
-});
-
 useEffect(() => {
   
   const fetchData = async () => {
+
     await getPlayerData();
 
     if (!socket) {
@@ -112,6 +108,10 @@ useEffect(() => {
 
   async function getPlayerData() {
 
+    console.log("Geting player data!");
+
+    setLoading(true);
+
     console.log(`Fetching player data from KAOTIKA players API... Email: ${authUser.email}`);
 
     try {
@@ -142,12 +142,15 @@ useEffect(() => {
 
         // We pass playerData as an argument instead of using the 'playerData' state because
         // the state change is not instantaneous and there would be data consistency issues.
-        createOrUpdatePlayer(kaotikaData.data);
+        await createOrUpdatePlayer(kaotikaData.data);
       }
+      setLoading(false);
 
     } catch (error) {
       console.error('Request failed:', error);
       setError(error.message);
+
+      setLoading(false);
     }
   }
 
@@ -212,6 +215,9 @@ useEffect(() => {
   // ----------------------- //
   // -  Render components  - //
   // ----------------------- //
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
+  }
 
   if (error) {
     return (
@@ -221,11 +227,6 @@ useEffect(() => {
       </View>
     </KaotikaBackground>
     );
-  }
-
-  if (loading) {
-    
-    return <CustomSpinner loading={loading} />;
   }
 
   return (

@@ -13,7 +13,8 @@ import { usePlayerData } from '../context/PlayerDataContext';
 import { useWindowDimensions } from 'react-native';
 
 // -- CONTEXT -- //
-import {useAuth} from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
+import { useLoading } from '../context/LoadingContext';
 
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
@@ -21,8 +22,7 @@ const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png')
 // -- CUSTOM HOOKS -- //
 import useOrientation from '../hooks/useOrientation';
 
-function autoLogin(setAuthUser)
-{
+function autoLogin(setAuthUser) {
     setAuthUser({
         name: 'JULEN IZETA BALENTZIAGA',
         picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
@@ -46,9 +46,9 @@ function autoLogin(setAuthUser)
 function WelcomeScreen() {
 
     const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
-    const [loading, setLoading] = useState(false);
-    const {isPortrait} = useOrientation();
-    const {playerData} = usePlayerData();
+    const { loading, setLoading } = useLoading();
+    const { isPortrait } = useOrientation();
+    const { playerData } = usePlayerData();
     const handleSignIn = async () => {
         setLoading(true);
         try {
@@ -56,24 +56,27 @@ function WelcomeScreen() {
         } catch (error) {
             console.error('Error on logging in:', error);
         } finally {
-            // The spinner will be removed after receiving data from the API.
+            //setLoading(false);
         }
     };
 
     useEffect(() => {
-        
+
         GoogleSignin.configure({
-            webClientId:  WEB_CLIENT_ID,
+            webClientId: WEB_CLIENT_ID,
         });
         // autoLogin(setAuthUser);
-  
+
     }, []);
+
+    if (loading) {
+        return <CustomSpinner loading={loading} />;
+      }
 
     return (
         <KaotikaBackground source={backgroundImage}>
             <View style={styles.view}>
                 <ImageButton title="ENTER" onPress={handleSignIn} />
-                <CustomSpinner loading={loading} />
             </View>
         </KaotikaBackground>
     );
@@ -84,7 +87,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
 
-    }, 
+    },
 });
 
 export default WelcomeScreen;
