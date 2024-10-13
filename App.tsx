@@ -43,16 +43,8 @@ import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
-<<<<<<< HEAD
-import { color } from 'react-native-elements/dist/helpers';
-
-
-// -- SCREENS -- //
-
-=======
-     
+ 
 // -- IMAGES -- //
->>>>>>> Develop
 const headerImage = require('./src/assets/img/RockHeader.png');
 
 
