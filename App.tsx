@@ -1,51 +1,58 @@
 
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-// REACT NAVIGATION
+// -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import 'react-native-gesture-handler';
 
+import { scale } from './src/utils/scaling.js';
 
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useLayoutEffect } from 'react';
 
-// CONTEXTS
+// -- CONTEXTS -- // 
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider from './src/context/LoadingContext';
 
-// SCREENS 
-
-// Roles
-import CameraScreen from './src/screens/CameraScreen';
-import QRScreen from './src/screens/QRScreen';
-import LabQRScreen from './src/screens/LabQRScreen';
-
-import PlayerListScreen from './src/screens/PlayerListScreen';
-
-// Inside Lab.
-import LaboratoryScreen from './src/screens/LaboratoryScreen';
-
+// -- SCREENS -- // 
 // Other screens
 import SplashScreen from 'react-native-splash-screen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
-import HomeScreen from './src/screens/HomeScreen';
-import SettingsScreen from './src/screens/SettingsScreen';
 
-// -- CUSTOM HOOKS -- //
-import useOrientation from './src/hooks/useOrientation';
+// HomeStack
+import CameraScreen from './src/screens/HomeStack/CameraScreen';
+import HomeScreen from './src/screens/HomeStack/HomeScreen';
+import QRScreen from './src/screens/HomeStack/QRScreen';
+import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
+import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
+
+// Player Profile Stack
+import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
+
+// Laboratory Stack
+import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
+import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
+
+// Player Profile Stack
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
+<<<<<<< HEAD
 import { color } from 'react-native-elements/dist/helpers';
 
 
 // -- SCREENS -- //
 
+=======
+     
+// -- IMAGES -- //
+>>>>>>> Develop
 const headerImage = require('./src/assets/img/RockHeader.png');
 
 
@@ -56,27 +63,31 @@ export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
 
+  // We use GestureHandlerRootView because, without it, the PlayerProfile stack cannot swipe to any other page in the HomeStack.
+
   return (
-    <AuthProvider>
 
-      <NavigationContainer theme={NavigationTheme}>
-        <PlayerDataProvider>
-        <SocketProvider>
-          <LoadingProvider>
-          <AppContent />
-          </LoadingProvider>     
-          </SocketProvider>
-        </PlayerDataProvider>
-      </NavigationContainer>
-
-    </AuthProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <NavigationContainer theme={NavigationTheme}>
+          <PlayerDataProvider>
+            <SocketProvider>
+            <LoadingProvider>
+              <AppContent />
+              </LoadingProvider> 
+            </SocketProvider>
+          </PlayerDataProvider>
+        </NavigationContainer>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }
 
 function HomeStack({navigation, route}) {
 
-  const { role } = usePlayerData();
-  
+  const { playerData } = usePlayerData() || {}; 
+  const role = playerData?.role;
+
   useLayoutEffect(() => {
     // Update header title when user changes tab.
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'HOME';
@@ -101,13 +112,19 @@ function HomeStack({navigation, route}) {
       )}
 
       {/* ACOLYTE (QR Image) */}
-      {role === 'ACOLYTE' && (
-        <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
+      { role === 'ACOLYTE' && (
+        <>
+          <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
+          <Tab.Screen
+            name="Player Profile"
+            component={PlayerProfileStack}
+          />
+        </>
       )}
 
       {/* MORTIMER (Lab. Player List) */}
       {role === 'MORTIMER' && (
-        <Tab.Screen name="Laboratory Acolytes List" component={PlayerListScreen} />
+        <Tab.Screen name="Laboratory Acolytes List" component={MortimerScreen} />
       )}
 
       {/* SETTINGS SCREEN */}
@@ -116,7 +133,6 @@ function HomeStack({navigation, route}) {
     </Tab.Navigator>
   );
 }
-
 
 function LabStack({navigation, route}) {
 
@@ -145,31 +161,10 @@ function LabStack({navigation, route}) {
   );
 }
 
-
-const NavigationTheme = {
-  dark: false,
-  colors: {
-    ...DefaultTheme.colors,
-    // primary: 'dark-orange',
-    background: 'gray',
-    // card: 'rgb(255, 255, 255)',
-    text: 'black',
-    // border: 'rgb(199, 199, 204)',
-    // notification: 'rgb(255, 69, 58)',
-  },
-};
-
-// primary (string): The primary color of the app used to tint various elements. Usually you'll want to use your brand color for this.
-// background (string): The color of various backgrounds, such as background color for the screens.
-// card (string): The background color of card-like elements, such as headers, tab bars etc.
-// text (string): The text color of various elements.
-// border (string): The color of borders, e.g. header border, tab bar border etc.
-// notification (string): The color of Tab Navigator badge.
-
 const headerStyles = {
   headerTitleStyle: {
     fontFamily: 'kaotika-font-bold',
-    fontSize: 20,
+    fontSize: scale(20),
     color: 'black',
   },
   headerTintColor: 'black',
@@ -180,8 +175,6 @@ const headerStyles = {
 
 function AppContent() {
   const { isLoggedIn } = useAuth();
-  const [socketId, setSocketId] = useState(null);
-  const { isPortrait } = useOrientation();
   const { playerData } = usePlayerData();
 
   useEffect(() => {
@@ -200,13 +193,11 @@ function AppContent() {
           <Stack.Screen
             name="LabStack"
             component={LabStack}
-            // options={{headerShown:false}} // Hide header because each tab will have each own title
           />
         ) : (
           <Stack.Screen
             name="HomeStack"
             component={HomeStack}
-            // options={{headerShown:false}} // Hide header because each tab will have each own title
           />
         )
       ) : (
@@ -214,7 +205,7 @@ function AppContent() {
           name="WelcomeScreen"
           component={WelcomeScreen}
           options={{
-            headerShown: isPortrait,
+            headerShown: true,
             headerTitle: 'MENDI HOUSE',
           }}
         />
@@ -319,14 +310,33 @@ function Header(props) {
   );
 }
 
+const NavigationTheme = {
+  dark: false,
+  colors: {
+    ...DefaultTheme.colors,
+    // primary: 'dark-orange',
+    background: 'gray',
+    // card: 'rgb(255, 255, 255)',
+    text: 'black',
+    // border: 'rgb(199, 199, 204)',
+    // notification: 'rgb(255, 69, 58)',
+  },
+};
+
+// primary (string): The primary color of the app used to tint various elements. Usually you'll want to use your brand color for this.
+// background (string): The color of various backgrounds, such as background color for the screens.
+// card (string): The background color of card-like elements, such as headers, tab bars etc.
+// text (string): The text color of various elements.
+// border (string): The color of borders, e.g. header border, tab bar border etc.
+// notification (string): The color of Tab Navigator badge.
 
 
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    height: 50, // Header fixed height.
+    height: scale(50), // Header fixed height.
     overflow: 'hidden', // Cut height excess
-    borderBottomWidth: 3, 
+    borderBottomWidth: scale(3), 
     borderBottomColor: '#171717',
   },
   headerImage: {
@@ -335,7 +345,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 2 }], // Transform the whole container to see the rocks bigger.
   }, 
   headerText: {
-    fontSize: 10,
+    fontSize: scale(10),
     color: 'white',
   },
   headerView: {
@@ -346,9 +356,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   tabBarIcon: {
-    padding: 15,
-    width: 50,
-    height: 50,
+    padding: scale(15),
+    width: scale(50),
+    height: scale(50),
     opacity: 0.3,
     
   }, 
@@ -356,16 +366,14 @@ const styles = StyleSheet.create({
     opacity: 1,
   },
   containerTest: {
-    position:'absolute',
-    bottom: 0,
     width:'100%',
     
   },
   tabBarContainer: {
-    borderWidth: 2,
+    borderWidth: scale(2),
     borderColor: 'black',
     margin:'auto',
-    padding:10,
+    padding: scale(10),
     backgroundColor: 'rgba(0,0,0,.2)',
     flexDirection: 'row',
     width: '100%',
@@ -373,7 +381,6 @@ const styles = StyleSheet.create({
     shadowColor: 'white',
     shadowOpacity: 0.5,
     shadowOffset: {width: 0, height: 0},
-    shadowRadius: 5,
-    
+    shadowRadius: scale(5),
   },
 });

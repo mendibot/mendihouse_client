@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import KaotikaText from './KaotikaText';
+import { scale } from '../utils/scaling';
 
 // GET RESPONSE FROM API AND CREATE CHARACTER
 const PlayerData = ({ playerData }) => {
@@ -23,13 +24,13 @@ const PlayerData = ({ playerData }) => {
 
 const styles = StyleSheet.create({
     container: {
-        padding: 20,
+        padding: scale(20),
         backgroundColor: 'rgba(0,0,0,.75)',
         borderWidth: 1,
         borderBottomColor: 'black',
     },
     text: {
-        fontSize: 22,
+        fontSize: scale(22),
     }
 });
 

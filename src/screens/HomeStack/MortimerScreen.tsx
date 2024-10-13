@@ -1,17 +1,17 @@
 import React, {useEffect, useState} from 'react';
 import { View, Text, Button, FlatList, Image, StyleSheet } from 'react-native';
-import CustomSpinner from '../components/CustomSpinner';
-import KaotikaText from '../components/KaotikaText';
-import { useSocket } from '../context/SocketContext';
-import KaotikaBackground from '../components/KaotikaBackground';
+import CustomSpinner from '../../components/CustomSpinner';
+import KaotikaText from '../../components/KaotikaText';
+import { useSocket } from '../../context/SocketContext';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import { scale } from '../../utils/scaling';
 
 // -- IMAGES -- //
 
-const backgroundImage = require('../assets/img/backgrounds/MortimerBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/MortimerBackground.png');
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
-const defaultAcolyteImage = require('../assets/img/Acolyte.png');
-
+const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
 const getAcolyteList = async (setAcolytes, setLoading) => {
 
@@ -146,25 +146,25 @@ const styles = StyleSheet.create({
     view: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 10,
+        marginBottom: scale(10),
     },
     image: {
-        width: 50, 
-        height: 50, 
-        borderRadius: 25, 
-        marginRight: 10, 
-        borderWidth: 2,
+        width: scale(50), 
+        height: scale(50), 
+        borderRadius: scale(25), 
+        marginRight: scale(10), 
+        borderWidth: scale(2),
     },
     text: {
-        fontSize: 25,
+        fontSize: scale(25),
         flexShrink: 1,
     },
     flatList: {
         backgroundColor: 'rgba(0,0,0,.4)',
         alignSelf: 'center', // Centra el FlatList horizontalmente
         maxHeight: '75%',
-        padding: 20,
+        padding: scale(20),
         borderBlockColor: 'black',
-        borderWidth: 2,
+        borderWidth: scale(2),
     },
 });

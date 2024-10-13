@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Alert, StyleSheet } from 'react-native';
-import { usePlayerData } from '../context/PlayerDataContext';
-import KaotikaBackground from '../components/KaotikaBackground';
-import LaboratoryQR from '../components/LaboratoryQR';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import LaboratoryQR from '../../components/LaboratoryQR';
+import { scale } from '../../utils/scaling';
 
 // -- IMAGES -- //
-const backgroundImage = require('../assets/img/backgrounds/QRBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/QRBackground.png');
 
 function QRScreen() {
   
@@ -27,8 +27,8 @@ const styles = StyleSheet.create({
   },
   qrContainer: {
     backgroundColor: 'rgba(0, 0, 0, 0.8)',  // Black background for contrast
-    padding: 0,               // Padding around QR code
-    borderRadius: 50,          // Optional: Rounded corners
+    padding: scale(10),               // Padding around QR code
+    borderRadius: scale(50),          // Optional: Rounded corners
   },
 });
 

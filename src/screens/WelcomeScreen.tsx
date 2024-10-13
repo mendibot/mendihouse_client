@@ -9,8 +9,6 @@ import { WEB_CLIENT_ID } from '@env'
 import ImageButton from '../components/ImageButton';
 
 import KaotikaBackground from '../components/KaotikaBackground';
-import { usePlayerData } from '../context/PlayerDataContext';
-import { useWindowDimensions } from 'react-native';
 
 // -- CONTEXT -- //
 import { useAuth } from '../context/AuthContext';
@@ -19,10 +17,9 @@ import { useLoading } from '../context/LoadingContext';
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
 
-// -- CUSTOM HOOKS -- //
-import useOrientation from '../hooks/useOrientation';
+function autoLogin(setAuthUser)
+{
 
-function autoLogin(setAuthUser) {
     setAuthUser({
         name: 'JULEN IZETA BALENTZIAGA',
         picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
@@ -45,10 +42,10 @@ function autoLogin(setAuthUser) {
 
 function WelcomeScreen() {
 
-    const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
+    const { setAuthUser } = useAuth();
     const { loading, setLoading } = useLoading();
-    const { isPortrait } = useOrientation();
-    const { playerData } = usePlayerData();
+
+
     const handleSignIn = async () => {
         setLoading(true);
         try {

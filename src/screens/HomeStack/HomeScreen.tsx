@@ -1,82 +1,78 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Text, View, StyleSheet } from 'react-native';
-import PlayerData from '../components/PlayerData';
-import CustomSpinner from '../components/CustomSpinner';
-import KaotikaText from '../components/KaotikaText';
+import PlayerData from '../../components/PlayerData';
+import CustomSpinner from '../../components/CustomSpinner';
+import KaotikaText from '../../components/KaotikaText';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { io } from 'socket.io-client';
 
 // -- CONTEXT -- //
-import {useAuth} from '../context/AuthContext';
-import {usePlayerData} from '../context/PlayerDataContext';
-import { useSocket } from '../context/SocketContext';
-import KaotikaBackground from '../components/KaotikaBackground';
-import { useLoading } from '../context/LoadingContext';
+import {useAuth} from '../../context/AuthContext';
+import {usePlayerData} from '../../context/PlayerDataContext';
+import { useSocket } from '../../context/SocketContext';
+import KaotikaBackground from '../../components/KaotikaBackground';
+import { useLoading } from '../../context/LoadingContext';
+
 
 // -- IMAGES -- //
-const backgroundImage = require('../assets/img/backgrounds/HomeBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/HomeBackground.png');
 
 
 function HomeScreen() {
 
-// ------------ //
-// -  STATES  - //
-// ------------ //
-const { authUser, setAuthUser, isLoggedIn, setIsLoggedIn } = useAuth();
-const {playerData, setPlayerData, role, setRole} = usePlayerData();
-const { socket, setSocket, socketId, setSocketId } = useSocket();
-const {loading,setLoading} = useLoading();
-const [error, setError] = useState(null);
+  // ------------ //
+  // -  STATES  - //
+  // ------------ //
+  const { authUser } = useAuth();
+  const {playerData, setPlayerData} = usePlayerData();
+  const { socket, setSocket, socketId, setSocketId } = useSocket();
+  const {loading,setLoading} = useLoading();
+  const [error, setError] = useState(null);
 
-
-    // ---------------- //
-    // -  Socket.io  - //
-    // ---------------- //
-
-// ---------------- //
-// -  useEffects  - //
-// ---------------- //
-useEffect(() => {
-  
-  const fetchData = async () => {
-
-    await getPlayerData();
-
-    if (!socket) {
-      const newSocket = io('http://127.0.0.1:3000');
-      setSocket(newSocket);
-
-      newSocket.on('connection', () => {
-        setSocketId(newSocket.id);
-        console.log("Connected with socket ID: ", newSocket.id);
-
-        let emailSocketId = {
-          socketId: newSocket.id,
-          email: authUser.email,
-        };
-
-        newSocket.emit('updateSocketId', emailSocketId);
-      });
-
-      return () => {
-        newSocket.disconnect();
-      };
-    }
-  };
-
-  fetchData();
-}, [setSocket, setSocketId]);
- 
+  // ---------------- //
+  // -  useEffects  - //
+  // ---------------- //
 
   useEffect(() => {
-    if (socketId) {
-      console.log("\n  ======== socketId update on the state ======== ");
-      console.log("The new socket id ---> " + socketId + "\n");
-    }
+    
+    const fetchData = async () => {
+      await getPlayerData();
+
+      if (!socket) {
+        const newSocket = io('http://127.0.0.1:3000');
+        setSocket(newSocket);
+
+        newSocket.on('connection', () => {
+          setSocketId(newSocket.id);
+          console.log("Connected with socket ID: ", newSocket.id);
+
+          let emailSocketId = {
+            socketId: newSocket.id,
+            email: authUser.email,
+          };
+
+          newSocket.emit('updateSocketId', emailSocketId);
+        });
+
+        return () => {
+          newSocket.disconnect();
+        };
+      }
+    };
+
+    fetchData();
+  }, [setSocket, setSocketId]);
   
-}, [socketId]);
+
+    useEffect(() => {
+      if (socketId) {
+        console.log("\n  ======== socketId update on the state ======== ");
+        console.log("The new socket id ---> " + socketId + "\n");
+      }
+    
+  }, [socketId]);
 
     useEffect(() => {
       console.log("\n  ======== socketId update on the state ======== ");
@@ -99,8 +95,8 @@ useEffect(() => {
   // Spinner remove logic
   useEffect(() => {
     // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
-    setLoading(!(playerData && role) || error);
-  }, [playerData, role, error]);
+    setLoading(!(playerData && playerData?.role) || error);
+  }, [playerData, playerData?.role, error]);
 
   // -------------------------------- //
   // -  Fetch player data from API  - //
@@ -205,7 +201,6 @@ useEffect(() => {
 
     try {
       await AsyncStorage.setItem('playerRole', playerRole);
-      setRole(playerRole);
     }
     catch(error) {
       setError(error.message);
