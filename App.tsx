@@ -31,6 +31,7 @@ import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
+import MapScreen from './src/screens/HomeStack/MapScreen';
 
 // Player Profile Stack
 import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
@@ -50,6 +51,7 @@ const headerImage = require('./src/assets/img/RockHeader.png');
 
 const Stack = createNativeStackNavigator();
 const Tab = createMaterialTopTabNavigator();
+const MapStackNavigator = createNativeStackNavigator();
 
 export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
@@ -106,7 +108,7 @@ function HomeStack({navigation, route}) {
       {/* ACOLYTE (QR Image) */}
       { role === 'ACOLYTE' && (
         <>
-          <Tab.Screen name="Laboratory Entrance" component={QRScreen} />
+         <Tab.Screen name="MAP" component={MapStack} />
           <Tab.Screen
             name="Player Profile"
             component={PlayerProfileStack}
@@ -123,6 +125,32 @@ function HomeStack({navigation, route}) {
       <Tab.Screen name="Settings" component={SettingsScreen} />
       
     </Tab.Navigator>
+  );
+}
+
+function MapStack() {
+  return (
+    <MapStackNavigator.Navigator
+      screenOptions={{
+        ...headerStyles,
+      }}
+    >
+      <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+      <MapStackNavigator.Screen 
+      name="QRScreen" 
+      component={QRScreen} 
+      options={{
+        headerShown: true, 
+        headerStyle: {
+          backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+        },
+        headerTintColor: '#FFFFFF', 
+        headerTitleStyle: {
+          color: '#FFFFFF', 
+        },
+      }}
+      />
+    </MapStackNavigator.Navigator>
   );
 }
 

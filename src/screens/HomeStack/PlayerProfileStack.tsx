@@ -23,12 +23,10 @@ const PlayerProfileStack = () => {
 
 	return (
 		<>
-      <TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
-
+      		<TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
 			{selectedTab === SCREENS_OPTIONS.Attributes && <PlayerAttributes />}
 			{selectedTab === SCREENS_OPTIONS.Equipment && <PlayerEquipment />}
 			{selectedTab === SCREENS_OPTIONS.Inventory && <PlayerInventory />}
-			
 		</>
 
 	);
