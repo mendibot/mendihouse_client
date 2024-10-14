@@ -6,7 +6,7 @@ import { usePlayerData } from "../../../context/PlayerDataContext";
 import styled from "styled-components";
 import KaotikaItemSlot from "../../../components/PlayerProfileStack/KaotikaItemSlot.tsx";
 import ProfileInfo from "../../../components/PlayerProfileStack/ProfileInfo.tsx";
-import { CONTAINER_TYPES } from '../../../constants/PlayerProfileConstants.tsx';
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../../constants/PlayerProfileConstants.tsx';
 
 const backgroundImage = require('../../../assets/img/backgrounds/PlayerEquipmentBackground.png');
 
@@ -41,7 +41,7 @@ const PlayerEquipment = () => {
 											  {container: CONTAINER_TYPES.potion, itemData: equipment.enhancer_potion}];
 		
 		const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
-										 {container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
+										 {container: CONTAINER_TYPES.info, itemData: {value: 'to do', label: 'Next Level'}},
 										 {container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
 
 		setEquipment({leftColumn, middleColumn, rightColumn, potionsRow, infoRow});
@@ -131,7 +131,7 @@ const MainContainer = styled.View`
 	align-items:center;
 	gap: 30px;
 	padding: 20px;
-	border: 1px solid rgb(205 168 130);
+	border: 1px solid ${MAIN_BORDER_COLOR};
 	margin: 10px;
 	background: rgba(0,0,0,.5);
 `

@@ -4,3 +4,5 @@ export const CONTAINER_TYPES = {
 	"circle": "circle",
 	"potion": "potion"
 }
+
+export const MAIN_BORDER_COLOR = "rgb(205 168 130)";
