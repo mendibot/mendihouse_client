@@ -11,7 +11,7 @@ import PlayerAttributes from "./PlayerProfileStack/PlayerAttributes";
 import PlayerEquipment from "./PlayerProfileStack/PlayerEquipment";
 import PlayerInventory from "./PlayerProfileStack/PlayerInventory";
 
-const SCREENS_OPTIONS = {
+const PLAYER_STACK_TABS = {
 	"Attributes": "Attributes",
 	"Equipment": "Equipment",
 	"Inventory": "Inventory",
@@ -19,14 +19,14 @@ const SCREENS_OPTIONS = {
 
 const PlayerProfileStack = () => { 
 
-	const [selectedTab, setSelectedTab] = useState(SCREENS_OPTIONS.Attributes);
+	const [selectedTab, setSelectedTab] = useState(PLAYER_STACK_TABS.Equipment);
 
 	return (
 		<>
       		<TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
-			{selectedTab === SCREENS_OPTIONS.Attributes && <PlayerAttributes />}
-			{selectedTab === SCREENS_OPTIONS.Equipment && <PlayerEquipment />}
-			{selectedTab === SCREENS_OPTIONS.Inventory && <PlayerInventory />}
+			{selectedTab === PLAYER_STACK_TABS.Attributes && <PlayerAttributes />}
+			{selectedTab === PLAYER_STACK_TABS.Equipment && <PlayerEquipment />}
+			{selectedTab === PLAYER_STACK_TABS.Inventory && <PlayerInventory />}
 		</>
 
 	);
@@ -35,13 +35,13 @@ const PlayerProfileStack = () => {
 const TabSelection = ({selectedTab, setSelectedTab}) => {
 	return (
 			<TabContainer>
-				<TabButton isSelected={selectedTab===SCREENS_OPTIONS.Attributes} onPress={() => setSelectedTab(SCREENS_OPTIONS.Attributes)}>
+				<TabButton isSelected={selectedTab===PLAYER_STACK_TABS.Attributes} onPress={() => setSelectedTab(PLAYER_STACK_TABS.Attributes)}>
 					<KaotikaText>Attributes</KaotikaText>
 				</TabButton>
-				<TabButton isSelected={selectedTab===SCREENS_OPTIONS.Equipment} onPress={() => setSelectedTab(SCREENS_OPTIONS.Equipment)}>
+				<TabButton isSelected={selectedTab===PLAYER_STACK_TABS.Equipment} onPress={() => setSelectedTab(PLAYER_STACK_TABS.Equipment)}>
 					<KaotikaText>Equipment</KaotikaText>
 				</TabButton>
-				<TabButton isSelected={selectedTab===SCREENS_OPTIONS.Inventory} onPress={() => setSelectedTab(SCREENS_OPTIONS.Inventory)}>
+				<TabButton isSelected={selectedTab===PLAYER_STACK_TABS.Inventory} onPress={() => setSelectedTab(PLAYER_STACK_TABS.Inventory)}>
 					<KaotikaText>Inventory</KaotikaText>
 					</TabButton>
 			</TabContainer>

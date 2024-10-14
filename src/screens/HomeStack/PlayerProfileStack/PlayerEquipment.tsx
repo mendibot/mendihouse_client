@@ -4,7 +4,9 @@ import KaotikaText from "../../../components/KaotikaText";
 import KaotikaBackground from "../../../components/KaotikaBackground";
 import { usePlayerData } from "../../../context/PlayerDataContext";
 import styled from "styled-components";
-import KaotikaItemSlot from "../../../components/KaotikaItemSlot";
+import KaotikaItemSlot from "../../../components/PlayerProfileStack/KaotikaItemSlot.tsx";
+import ProfileInfo from "../../../components/PlayerProfileStack/ProfileInfo.tsx";
+import { CONTAINER_TYPES } from '../../../constants/PlayerProfileConstants.tsx';
 
 const backgroundImage = require('../../../assets/img/backgrounds/PlayerEquipmentBackground.png');
 
@@ -19,28 +21,28 @@ const PlayerEquipment = () => {
 		const equipment = playerData.equipment;
 		
 		// Separate data into columns distribute them in the interface.
-		const leftColumn = [playerData.profile.name,
-												equipment.artifact,
-												equipment.weapon,
-											  equipment.shield,
-												equipment.ring
+		const leftColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.profile.name, label: 'Profile'}},
+												{container: CONTAINER_TYPES.circle, itemData: equipment.weapon},
+											  {container: CONTAINER_TYPES.circle, itemData: equipment.artifact},
 											];
 
-		const middleColumn = [equipment.helmet,	
-													equipment.armor,
-													equipment.boot
+		const middleColumn = [{container: CONTAINER_TYPES.square, itemData: equipment.helmet},	
+													{container: CONTAINER_TYPES.square, itemData: equipment.armor},
+													{container: CONTAINER_TYPES.square, itemData: equipment.boot}
 												];
 
-		const rightColumn = [equipment.helmet,
-												equipment.armor,
-												equipment.boot
+		const rightColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.level, label: 'Level'}},
+												{container: CONTAINER_TYPES.circle, itemData: equipment.shield},	
+												{container: CONTAINER_TYPES.circle, itemData: equipment.ring},
 											];
 
-		const potionsRow = [equipment.antidote_potion, equipment.healing_potion, equipment.enhancer_potion];
-		const infoRow = [playerData.experience, playerData.experience, playerData.gold]
-
-		console.log("   ---   EQUIPMENT ---- ");
-		console.log(leftColumn, middleColumn, rightColumn, potionsRow, infoRow);
+		const potionsRow = [{container: CONTAINER_TYPES.potion, itemData: equipment.antidote_potion},
+												{container: CONTAINER_TYPES.potion, itemData: equipment.healing_potion},
+											  {container: CONTAINER_TYPES.potion, itemData: equipment.enhancer_potion}];
+		
+		const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
+										 {container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
+										 {container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
 
 		setEquipment({leftColumn, middleColumn, rightColumn, potionsRow, infoRow});
 	}
@@ -53,48 +55,66 @@ const PlayerEquipment = () => {
 		parseEquipment();
 	}, [playerData.equipment]);
 
-	const Item = ({itemData}) => {
+	const Item = ({item}) => {
 
-			console.log(" == ITEM ==");
-			console.log(itemData);
+			const {container, itemData} = item;
 
-			// Desestructure data
-			const {name, image, type} = itemData;
-			
-			// Calculate URL
-			const itemImage = BASE_IMAGE_URL + image;
+			if (container == CONTAINER_TYPES.info)
+			{
+				let {value, label} = itemData;
 
-			// Evaluate if it is a potion. (Potions are in circular slot)
-			const potionTypes = ["antidote", "healing", "enhancer"]
-			const isPotion = potionTypes.includes(type);
+				return (
+					<ProfileInfo info={value} label={label}/>
+				)
+				
+			} else 
+			{
+				// Desestructure data
+				const {name, image, type} = itemData;
+				
+				// Calculate URL
+				const itemImage = BASE_IMAGE_URL + image;
+				
+				return (
+					<KaotikaItemSlot itemImage={itemImage} container={container} />
+				)
+			}
 
-			console.log("type");
-			console.log(potionTypes.includes(type));
-
-			return (
-					<KaotikaItemSlot itemImage={itemImage} circular={isPotion} />
-			)
 	}
 
 	return (
 		<KaotikaBackground source={backgroundImage}>
 			{!loading && equipment ? 
 				<MainContainer>
-					{/* <Column 
-						data={equipment.clothes}
-						renderItem={({item}) => <PlayerItem itemData={item} />}
-						keyExtractor={item => item._id}
-						contentContainerStyle={styles.column}
-					/>  */}
+					<ColumnContainer>
+						<Column 
+							data={equipment.leftColumn}
+							renderItem={({item}) => <Item item={item} />}
+							keyExtractor={item => item._id}
+							contentContainerStyle={styles.column}
+							/> 
+						<Column 
+							data={equipment.middleColumn}
+							renderItem={({item}) => <Item item={item} />}
+							keyExtractor={item => item._id}
+							contentContainerStyle={styles.column}
+							/> 
+						<Column 
+							data={equipment.rightColumn}
+							renderItem={({item}) => <Item item={item} />}
+							keyExtractor={item => item._id}
+							contentContainerStyle={styles.column}
+							/> 
+					</ColumnContainer>
 					<Row 
 						data={equipment.potionsRow}
-						renderItem={({item}) => <Item itemData={item} />}
+						renderItem={({item}) => <Item item={item} />}
 						keyExtractor={item => item._id}
 						contentContainerStyle={styles.row}
 					/> 
 					<Row 
 						data={equipment.infoRow}
-						renderItem={({item}) => <Item itemData={item} />}
+						renderItem={({item}) => <Item item={item} />}
 						keyExtractor={item => item._id}
 						contentContainerStyle={styles.row}
 					/> 
@@ -107,18 +127,24 @@ const PlayerEquipment = () => {
 }
 
 const MainContainer = styled.View`
-	background:blue;
 	justify-content:space-between;
 	align-items:center;
+	gap: 30px;
+	padding: 20px;
+	border: 1px solid rgb(205 168 130);
+	margin: 10px;
+	background: rgba(0,0,0,.5);
+`
+
+const ColumnContainer = styled.View`
+	flex-direction: row;
 `
 
 const Column = styled.FlatList`
-	background: orange;
 	height: fit-content;
 `
 
 const Row = styled.FlatList`
-	background: red;
 `
 
 const styles = StyleSheet.create({
