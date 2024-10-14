@@ -18,6 +18,7 @@ import { useLayoutEffect } from 'react';
 import {AuthProvider, useAuth} from './src/context/AuthContext';
 import {SocketProvider} from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
+import LoadingProvider from './src/context/LoadingContext';
 
 // -- SCREENS -- // 
 // Other screens
@@ -42,7 +43,7 @@ import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
-     
+ 
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
 
@@ -57,12 +58,15 @@ export default function App() {
   // We use GestureHandlerRootView because, without it, the PlayerProfile stack cannot swipe to any other page in the HomeStack.
 
   return (
+
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <NavigationContainer theme={NavigationTheme}>
           <PlayerDataProvider>
             <SocketProvider>
+            <LoadingProvider>
               <AppContent />
+              </LoadingProvider> 
             </SocketProvider>
           </PlayerDataProvider>
         </NavigationContainer>

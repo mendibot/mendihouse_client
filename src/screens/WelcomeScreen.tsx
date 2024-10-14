@@ -11,13 +11,15 @@ import ImageButton from '../components/ImageButton';
 import KaotikaBackground from '../components/KaotikaBackground';
 
 // -- CONTEXT -- //
-import {useAuth} from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
+import { useLoading } from '../context/LoadingContext';
 
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
 
 function autoLogin(setAuthUser)
 {
+
     setAuthUser({
         name: 'JULEN IZETA BALENTZIAGA',
         picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
@@ -41,33 +43,39 @@ function autoLogin(setAuthUser)
 function WelcomeScreen() {
 
     const { setAuthUser } = useAuth();
-    const [loading, setLoading] = useState(false);
+    const { loading, setLoading , setLoadingMessage} = useLoading();
+    
+
 
     const handleSignIn = async () => {
+        setLoadingMessage('Verifying login data...');
         setLoading(true);
         try {
             await signInWithGoogle(setAuthUser);
         } catch (error) {
             console.error('Error on logging in:', error);
         } finally {
-            // The spinner will be removed after receiving data from the API.
+            //setLoading(false);
         }
     };
 
     useEffect(() => {
-        
+
         GoogleSignin.configure({
-            webClientId:  WEB_CLIENT_ID,
+            webClientId: WEB_CLIENT_ID,
         });
         // autoLogin(setAuthUser);
-  
+
     }, []);
+
+    if (loading) {
+        return <CustomSpinner loading={loading} />;
+      }
 
     return (
         <KaotikaBackground source={backgroundImage}>
             <View style={styles.view}>
                 <ImageButton title="ENTER" onPress={handleSignIn} />
-                <CustomSpinner loading={loading} />
             </View>
         </KaotikaBackground>
     );
@@ -78,7 +86,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
 
-    }, 
+    },
 });
 
 export default WelcomeScreen;

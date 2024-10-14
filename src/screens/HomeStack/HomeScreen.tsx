@@ -13,6 +13,8 @@ import {useAuth} from '../../context/AuthContext';
 import {usePlayerData} from '../../context/PlayerDataContext';
 import { useSocket } from '../../context/SocketContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
+import { useLoading } from '../../context/LoadingContext';
+
 
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/HomeBackground.png');
@@ -26,7 +28,7 @@ function HomeScreen() {
   const { authUser } = useAuth();
   const {playerData, setPlayerData} = usePlayerData();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
-  const [loading, setLoading] = useState(true);
+  const {loading,setLoading ,setLoadingMessage} = useLoading();
   const [error, setError] = useState(null);
 
   // ---------------- //
@@ -92,8 +94,8 @@ function HomeScreen() {
 
   // Spinner remove logic
   useEffect(() => {
-    // If there is data to show, the role has been saved correctly or there is an error we remove the spinner.
     setLoading(!(playerData && playerData?.role) || error);
+    // setLoadingMessage('');
   }, [playerData, playerData?.role, error]);
 
   // -------------------------------- //
@@ -101,6 +103,10 @@ function HomeScreen() {
   // -------------------------------- //
 
   async function getPlayerData() {
+
+    setLoadingMessage('Geting player data...');
+
+    setLoading(true);
 
     console.log(`Fetching player data from KAOTIKA players API... Email: ${authUser.email}`);
 
@@ -132,12 +138,15 @@ function HomeScreen() {
 
         // We pass playerData as an argument instead of using the 'playerData' state because
         // the state change is not instantaneous and there would be data consistency issues.
-        createOrUpdatePlayer(kaotikaData.data);
+        await createOrUpdatePlayer(kaotikaData.data);
       }
+      setLoading(false);
 
     } catch (error) {
       console.error('Request failed:', error);
       setError(error.message);
+
+      setLoading(false);
     }
   }
 
@@ -201,6 +210,9 @@ function HomeScreen() {
   // ----------------------- //
   // -  Render components  - //
   // ----------------------- //
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
+  }
 
   if (error) {
     return (
@@ -210,11 +222,6 @@ function HomeScreen() {
       </View>
     </KaotikaBackground>
     );
-  }
-
-  if (loading) {
-    
-    return <CustomSpinner loading={loading} />;
   }
 
   return (
