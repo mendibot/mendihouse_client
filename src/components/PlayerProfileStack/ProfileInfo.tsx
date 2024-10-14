@@ -24,7 +24,6 @@ const Container = styled.View`
     border-radius: 5px;
     justify-content:center;
     align-items:center;
-    padding: 5px;
 `
 
 // 🡇 ADJUST THE FONT SIZES TO BE RESPONSIVE!  

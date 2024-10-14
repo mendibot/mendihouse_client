@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { FlatList, View, Button, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import KaotikaText from "../../../components/KaotikaText";
 import KaotikaBackground from "../../../components/KaotikaBackground";
-import { usePlayerData } from "../../../context/PlayerDataContext";
 import styled from "styled-components";
 import KaotikaItemSlot from "../../../components/PlayerProfileStack/KaotikaItemSlot.tsx";
 import ProfileInfo from "../../../components/PlayerProfileStack/ProfileInfo.tsx";
@@ -10,117 +9,73 @@ import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../../constants/constants
 
 const backgroundImage = require('../../../assets/img/backgrounds/PlayerEquipmentBackground.png');
 
-const PlayerEquipment = () => {
+const PlayerEquipment = ({equipment}) => {
 	const [loading, setLoading] = useState(false);
-	const {playerData, setPlayerData} = usePlayerData();
-	const [equipment, setEquipment] = useState(null);
 
 	const BASE_IMAGE_URL = 'https://kaotika.vercel.app';	
 
-	const parseEquipment = () => {
-		const equipment = playerData.equipment;
-		
-		// Separate data into columns distribute them in the interface.
-		const leftColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.profile.name, label: 'Profile'}},
-							{container: CONTAINER_TYPES.circle, itemData: equipment.weapon},
-							{container: CONTAINER_TYPES.circle, itemData: equipment.artifact},
-		];
-
-		const middleColumn = [{container: CONTAINER_TYPES.square, itemData: equipment.helmet},	
-							{container: CONTAINER_TYPES.square, itemData: equipment.armor},
-							{container: CONTAINER_TYPES.square, itemData: equipment.boot}
-		];
-
-		const rightColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.level, label: 'Level'}},
-							{container: CONTAINER_TYPES.circle, itemData: equipment.shield},	
-							{container: CONTAINER_TYPES.circle, itemData: equipment.ring},
-		];
-
-		const potionsRow = [{container: CONTAINER_TYPES.potion, itemData: equipment.antidote_potion},
-							{container: CONTAINER_TYPES.potion, itemData: equipment.healing_potion},
-							{container: CONTAINER_TYPES.potion, itemData: equipment.enhancer_potion
-		}];
-		
-		const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
-						{container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
-
-		setEquipment({leftColumn, middleColumn, rightColumn, potionsRow, infoRow});
-	}
-
-	useEffect(() => {
-		parseEquipment();
-	}, []);
-
-	useEffect(() => {
-		parseEquipment();
-	}, [playerData.equipment]);
-
 	const Item = ({item}) => {
 
-			const {container, itemData} = item;
+		const {container, itemData} = item;
 
-			if (container == CONTAINER_TYPES.info)
-			{
-				let {value, label} = itemData;
+		if (container == CONTAINER_TYPES.info)
+		{
+			let {value, label} = itemData;
 
-				return (
-					<ProfileInfo info={value} label={label}/>
-				)
-				
-			} else 
-			{
-				// Desestructure data
-				const {name, image, type} = itemData;
-				
-				// Calculate URL
-				const itemImage = BASE_IMAGE_URL + image;
-				
-				return (
-					<KaotikaItemSlot itemImage={itemImage} container={container} />
-				)
-			}
-
+			return <ProfileInfo info={value} label={label}/>;
+			
+		} else 
+		{
+			// Desestructure data
+			const {name, image, type} = itemData;
+			
+			// Calculate URL
+			const itemImage = BASE_IMAGE_URL + image;
+			
+			return <KaotikaItemSlot itemImage={itemImage} container={container} />;
+		}
 	}
 
 	return (
 		<KaotikaBackground source={backgroundImage}>
-			{!loading && equipment ? 
+			{!loading && equipment 
+				? 
 				<MainContainer>
 					<ColumnContainer>
 						<Column 
 							data={equipment.leftColumn}
 							renderItem={({item}) => <Item item={item} />}
-							keyExtractor={item => item._id}
+							keyExtractor={(item, index) => 'Col1' + index}
 							contentContainerStyle={styles.column}
 							/> 
 						<Column 
 							data={equipment.middleColumn}
 							renderItem={({item}) => <Item item={item} />}
-							keyExtractor={item => item._id}
+							keyExtractor={(item, index) => 'Col2' + index}
 							contentContainerStyle={styles.column}
 							/> 
 						<Column 
 							data={equipment.rightColumn}
 							renderItem={({item}) => <Item item={item} />}
-							keyExtractor={item => item._id}
+							keyExtractor={(item, index) => 'Col3' + index}
 							contentContainerStyle={styles.column}
 							/> 
 					</ColumnContainer>
 					<Row 
 						data={equipment.potionsRow}
 						renderItem={({item}) => <Item item={item} />}
-						keyExtractor={item => item._id}
+						keyExtractor={(item, index) => 'Row1' + index}
 						contentContainerStyle={styles.row}
 					/> 
 					<Row 
 						data={equipment.infoRow}
 						renderItem={({item}) => <Item item={item} />}
-						keyExtractor={item => item._id}
+						keyExtractor={(item, index) => 'Row2' + index}
 						contentContainerStyle={styles.row}
 					/> 
 				</MainContainer>
 				:
-				<KaotikaText>Loading Data</KaotikaText>
+				<KaotikaText>Loading Data...</KaotikaText>
 			}
 		</KaotikaBackground>
 	)
