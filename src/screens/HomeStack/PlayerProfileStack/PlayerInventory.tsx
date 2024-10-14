@@ -18,12 +18,12 @@ const PlayerInventory = () => {
     const [inventoryItems, setInventoryItems] = useState([]);
     const BASE_IMAGE_URL = 'https://kaotika.vercel.app';
 
-    const itemSize = (windowWidth - 65) / numColumns;
+    const itemSize = (windowWidth - 95) / numColumns;
 
     // Función para parsear y extraer los elementos del inventario
     const parseInventory = () => {
         const inventory = playerData.inventory;
-        console.log(inventory);
+
 
         const items = [];
 
@@ -100,7 +100,6 @@ const PlayerInventory = () => {
     return (
         <ImageBackground source={backgroundImage} style={styles.background}>
             <View style={styles.overlay}>
-                <KaotikaText style={styles.title}>Player Inventory</KaotikaText>
 
                 <FlatList
                     data={inventoryItems}

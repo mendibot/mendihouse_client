@@ -10,8 +10,6 @@ const backgroundImage = require('../../../assets/img/backgrounds/HomeBackground.
 const PlayerAttributes = () => {
 
   const {playerData} = usePlayerData();
-    
-  console.log(playerData);
 
     const playerAttributtes = playerData.attributes
     return (
