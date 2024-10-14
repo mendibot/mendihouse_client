@@ -6,7 +6,7 @@ import { usePlayerData } from "../../../context/PlayerDataContext";
 import styled from "styled-components";
 import KaotikaItemSlot from "../../../components/PlayerProfileStack/KaotikaItemSlot.tsx";
 import ProfileInfo from "../../../components/PlayerProfileStack/ProfileInfo.tsx";
-import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../../constants/PlayerProfileConstants.tsx';
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../../constants/constants.tsx';
 
 const backgroundImage = require('../../../assets/img/backgrounds/PlayerEquipmentBackground.png');
 
@@ -22,27 +22,27 @@ const PlayerEquipment = () => {
 		
 		// Separate data into columns distribute them in the interface.
 		const leftColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.profile.name, label: 'Profile'}},
-												{container: CONTAINER_TYPES.circle, itemData: equipment.weapon},
-											  {container: CONTAINER_TYPES.circle, itemData: equipment.artifact},
-											];
+							{container: CONTAINER_TYPES.circle, itemData: equipment.weapon},
+							{container: CONTAINER_TYPES.circle, itemData: equipment.artifact},
+		];
 
 		const middleColumn = [{container: CONTAINER_TYPES.square, itemData: equipment.helmet},	
-													{container: CONTAINER_TYPES.square, itemData: equipment.armor},
-													{container: CONTAINER_TYPES.square, itemData: equipment.boot}
-												];
+							{container: CONTAINER_TYPES.square, itemData: equipment.armor},
+							{container: CONTAINER_TYPES.square, itemData: equipment.boot}
+		];
 
 		const rightColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.level, label: 'Level'}},
-												{container: CONTAINER_TYPES.circle, itemData: equipment.shield},	
-												{container: CONTAINER_TYPES.circle, itemData: equipment.ring},
-											];
+							{container: CONTAINER_TYPES.circle, itemData: equipment.shield},	
+							{container: CONTAINER_TYPES.circle, itemData: equipment.ring},
+		];
 
 		const potionsRow = [{container: CONTAINER_TYPES.potion, itemData: equipment.antidote_potion},
-												{container: CONTAINER_TYPES.potion, itemData: equipment.healing_potion},
-											  {container: CONTAINER_TYPES.potion, itemData: equipment.enhancer_potion}];
+							{container: CONTAINER_TYPES.potion, itemData: equipment.healing_potion},
+							{container: CONTAINER_TYPES.potion, itemData: equipment.enhancer_potion
+		}];
 		
 		const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
-										 {container: CONTAINER_TYPES.info, itemData: {value: 'to do', label: 'Next Level'}},
-										 {container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
+						{container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
 
 		setEquipment({leftColumn, middleColumn, rightColumn, potionsRow, infoRow});
 	}

@@ -1,7 +1,7 @@
 import { isValidElement, useEffect, useState } from "react";
 import styled from "styled-components"
 import {useWindowDimensions} from 'react-native';
-import { CONTAINER_TYPES } from '../../constants/PlayerProfileConstants.tsx';
+import { CONTAINER_TYPES } from '../../constants/constants.tsx';
 
 export default function KaotikaItemSlot({itemImage, container}) {
 

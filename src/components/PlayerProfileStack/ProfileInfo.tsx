@@ -3,7 +3,7 @@ import styled from "styled-components"
 import { ImageBackground, Image, StyleSheet } from "react-native"
 import {useWindowDimensions} from 'react-native';
 import KaotikaText from "../KaotikaText.tsx";
-import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../constants/PlayerProfileConstants.tsx';
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../constants/constants.tsx';
 
 export default function ProfileInfo({info, label}) {
 
@@ -15,7 +15,6 @@ export default function ProfileInfo({info, label}) {
             <KaotikaText style={styles.info}>{info}</KaotikaText> 
         </Container>
     );
-
 }
 
 const Container = styled.View`

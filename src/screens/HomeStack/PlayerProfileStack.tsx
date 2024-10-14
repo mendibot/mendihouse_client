@@ -5,7 +5,7 @@ import PlayerData from "../../components/PlayerData";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import styled from "styled-components";
 import KaotikaText from "../../components/KaotikaText";
-import { MAIN_BORDER_COLOR } from "../../constants/PlayerProfileConstants";
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../constants/constants.tsx';
 
 // Tabs
 import PlayerAttributes from "./PlayerProfileStack/PlayerAttributes";
