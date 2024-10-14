@@ -19,7 +19,7 @@ const SCREENS_OPTIONS = {
 
 const PlayerProfileStack = () => { 
 
-	const [selectedTab, setSelectedTab] = useState(SCREENS_OPTIONS.Equipment);
+	const [selectedTab, setSelectedTab] = useState(SCREENS_OPTIONS.Attributes);
 
 	return (
 		<>
