@@ -20,7 +20,7 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
 
     try {
 
-        const response = await fetch('http://127.0.0.1:3000/api/players/acolytes');
+        const response = await fetch('https://mendihouse-server.onrender.com/api/players/acolytes');
 
         // console.log('====== RESPONSE =======');
         // console.log( response);

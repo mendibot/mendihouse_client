@@ -1,5 +1,3 @@
-
-
 const API_URL = `https://kaotika-server.fly.dev/ingredients`
 
 export const getIngredients = async () => {
@@ -13,7 +11,7 @@ export const getIngredients = async () => {
             description,
             value,
             effects,
-            image,
+            image: require('./src/assets/img/ingredient.png'),
             type
         }));
         return { success: true, data: ingredients }; // Return success response with ingredients
