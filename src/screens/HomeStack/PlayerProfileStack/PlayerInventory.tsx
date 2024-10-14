@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet, FlatList, ImageBackground, Text, Dimensions } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet, FlatList, ImageBackground, Image, Dimensions } from 'react-native';
 import KaotikaText from '../../../components/KaotikaText';
 import { usePlayerData } from '../../../context/PlayerDataContext';
 
@@ -7,24 +7,95 @@ import { usePlayerData } from '../../../context/PlayerDataContext';
 const backgroundImage = require('../../../assets/img/backgrounds/Inventory.png');
 
 const numColumns = 4;
-const numRows = 7;
-const totalItems = numColumns * numRows;
+const totalRows = 7; 
+const totalCells = numColumns * totalRows;
 
 // Obtener las dimensiones de la pantalla
 const windowWidth = Dimensions.get('window').width;
 
 const PlayerInventory = () => {
+    const { playerData } = usePlayerData();
+    const [inventoryItems, setInventoryItems] = useState([]);
+    const BASE_IMAGE_URL = 'https://kaotika.vercel.app';
 
-    const {playerData} = usePlayerData();
+    const itemSize = (windowWidth - 65) / numColumns;
 
-    console.log(playerData.inventory.armors);
-    
+    // Función para parsear y extraer los elementos del inventario
+    const parseInventory = () => {
+        const inventory = playerData.inventory;
+        console.log(inventory);
 
-    const gridData = Array.from({ length: totalItems }, (_, index) => ({
-        key: `${index + 1}`,
-    }));
- 
-    const itemSize = (windowWidth - 65) / numColumns; 
+        const items = [];
+
+        if (inventory) {
+            if (inventory.armors && inventory.armors.length) {
+                items.push(...inventory.armors);
+            }
+            if (inventory.antidote_potions && inventory.antidote_potions.length) {
+                items.push(...inventory.antidote_potions);
+            }
+            if (inventory.enhancer_potions && inventory.enhancer_potions.length) {
+                items.push(...inventory.enhancer_potions);
+            }
+            if (inventory.healing_potions && inventory.healing_potions.length) {
+                items.push(...inventory.healing_potions);
+            }
+            if (inventory.helmets && inventory.helmets.length) {
+                items.push(...inventory.helmets);
+            }
+            if (inventory.rings && inventory.rings.length) {
+                items.push(...inventory.rings);
+            }
+            if (inventory.weapons && inventory.weapons.length) {
+                items.push(...inventory.weapons);
+            }
+            if (inventory.boots && inventory.boots.length) {
+                items.push(...inventory.boots);
+            }
+            if (inventory.shields && inventory.shields.length) {
+                items.push(...inventory.shields);
+            }
+            if (inventory.artifacts && inventory.artifacts.length) {
+                items.push(...inventory.artifacts);
+            }
+        }
+
+        const numEmptyCells = totalCells - items.length;
+
+        for (let i = 0; i < numEmptyCells; i++) {
+            items.push({ empty: true });
+        }
+
+        setInventoryItems(items);
+    };
+
+    // Actualiza los datos del inventario cuando playerData cambia
+    useEffect(() => {
+        if (playerData.inventory) {
+            parseInventory();
+        }
+    }, [playerData.inventory]);
+
+    // Renderiza cada ítem del grid
+    const Item = ({ itemData }: any) => {
+        if (itemData.empty) {
+            return (
+                <View style={[styles.gridItem, { width: itemSize, height: itemSize }]}>
+                </View>
+            );
+        }
+
+        // Desestructuramos los datos del ítem
+        const { name, image } = itemData;
+
+        const itemImage = `${BASE_IMAGE_URL}${image}`;
+
+        return (
+            <View style={[styles.gridItem, { width: itemSize, height: itemSize }]}>
+                <Image source={{ uri: itemImage }} style={styles.itemImage} />
+            </View>
+        );
+    };
 
     return (
         <ImageBackground source={backgroundImage} style={styles.background}>
@@ -32,14 +103,10 @@ const PlayerInventory = () => {
                 <KaotikaText style={styles.title}>Player Inventory</KaotikaText>
 
                 <FlatList
-                    data={gridData}
-                    keyExtractor={(item) => item.key}
+                    data={inventoryItems}
+                    keyExtractor={(item, index) => `${index}`}
                     numColumns={numColumns}
-                    renderItem={({ item }) => (
-                        <View style={[styles.gridItem, { width: itemSize, height: itemSize }]}>
-                            <Text style={styles.gridText}></Text>
-                        </View>
-                    )}
+                    renderItem={({ item }) => <Item itemData={item} />}
                     contentContainerStyle={styles.grid}
                 />
             </View>
@@ -75,13 +142,17 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderColor: '#fff',
     },
-    gridText: {
-        fontSize: 16,
-        color: '#000',
+    itemImage: {
+        width: '80%',
+        height: '80%',
+        resizeMode: 'contain',
     },
 });
 
 export default PlayerInventory;
+
+
+
 
 
 
