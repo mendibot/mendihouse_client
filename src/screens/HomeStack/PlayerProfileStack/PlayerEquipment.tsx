@@ -13,7 +13,7 @@ const PlayerEquipment = () => {
 	const {playerData, setPlayerData} = usePlayerData();
 	const [equipment, setEquipment] = useState(null);
 
-	const BASE_IMAGE_URL = 'https://kaotika.vercel.app';
+	const BASE_IMAGE_URL = 'https://kaotika.vercel.app';	
 
 	const parseEquipment = () => {
 		const equipment = playerData.equipment;
