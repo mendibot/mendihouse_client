@@ -19,16 +19,14 @@ const SCREENS_OPTIONS = {
 
 const PlayerProfileStack = () => { 
 
-	const [selectedTab, setSelectedTab] = useState(SCREENS_OPTIONS.Attributes);
+	const [selectedTab, setSelectedTab] = useState(SCREENS_OPTIONS.Equipment);
 
 	return (
 		<>
-      <TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
-
+      		<TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
 			{selectedTab === SCREENS_OPTIONS.Attributes && <PlayerAttributes />}
 			{selectedTab === SCREENS_OPTIONS.Equipment && <PlayerEquipment />}
 			{selectedTab === SCREENS_OPTIONS.Inventory && <PlayerInventory />}
-			
 		</>
 
 	);
