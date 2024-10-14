@@ -13,7 +13,7 @@ const MapScreen = () => {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.roundButton} onPress={handlePress} activeOpacity={0.7}>
-        <Text style={styles.buttonText}>+</Text>
+        <Text style={styles.buttonText}>Laboratory</Text>
       </TouchableOpacity>
     </View>
   );
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff', 
-    fontSize: 24, // 
+    fontSize: 16, 
     fontWeight: 'bold', 
   },
 });
