@@ -20,7 +20,7 @@ const PLAYER_STACK_TABS = {
 
 const PlayerProfileStack = () => { 
 
-	const [selectedTab, setSelectedTab] = useState(PLAYER_STACK_TABS.Equipment);
+	const [selectedTab, setSelectedTab] = useState(PLAYER_STACK_TABS.Attributes);
 
 	return (
 		<>
