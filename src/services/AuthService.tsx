@@ -1,6 +1,7 @@
 
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
+import { SERVER_URL } from '@env';
 
 export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 
@@ -17,14 +18,10 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
         const { idToken } = data;
         console.log("Received ID TOKEN");
         
-        
-
         // Create a Google credential with the token
         const googleCredential = auth.GoogleAuthProvider.credential(idToken);
         console.log("Received GOOGLECREDENTIAL");
         
-        
-
         // Log in to Firebase with the credential
         const userCredential = await auth().signInWithCredential(googleCredential);
         console.log("Received USERCREDENTIAL");
@@ -39,7 +36,7 @@ export async function signInWithGoogle(setAuthUser: (user: any) => void) {
 
           // console.log("Before response")
 
-          const response = await fetch('http://127.0.0.1:3000/api/token', {
+          const response = await fetch(`${SERVER_URL}:3000/api/token`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
