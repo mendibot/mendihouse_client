@@ -1,10 +1,29 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import { View, StyleSheet } from 'react-native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
+import { getIngredients } from '../../../api';
 
 function LaboratoryScreen() {
+  const [ingredients, setIngredients] = useState([]);
+  const [loaded, setLoaded] = useState(false)
+
+  // Fetch movies data
+  useEffect(() => {
+    const fetchData = async () => {
+      const data =  await getIngredients();
+      if (data.success) { // Check if the request was successful
+        // console.log("Fetched ingredients:", JSON.stringify(data.data, null, 2));
+        //console.log(data.data[0])
+        setIngredients(data.data);
+        setLoaded(true);
+    } else {
+        console.error("Error fetching ingredients:", data.error);
+    }
+};
+fetchData();
+}, []);
 
   return (
       <KaotikaBackground
