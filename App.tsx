@@ -44,6 +44,7 @@ import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
+import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
  
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
@@ -108,7 +109,7 @@ function HomeStack({navigation, route}) {
       {/* ACOLYTE (QR Image) */}
       { role === 'ACOLYTE' && (
         <>
-         <Tab.Screen name="MAP" component={MapStack} />
+         <Tab.Screen name="Map" component={MapStack} />
           <Tab.Screen
             name="Player Profile"
             component={PlayerProfileStack}
@@ -137,20 +138,21 @@ function MapStack() {
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
       <MapStackNavigator.Screen 
-      name="QRScreen" 
-      component={QRScreen} 
-      options={{
-        headerShown: true, 
-        headerStyle: {
-          backgroundColor: 'rgba(0, 0, 0, 0.5)', 
-        },
-        headerTintColor: '#FFFFFF', 
-        headerTitleStyle: {
-          color: '#FFFFFF', 
-        },
-      }}
-      />
-    </MapStackNavigator.Navigator>
+        name="QRScreen" 
+        component={QRScreen} 
+        options={{
+          headerShown: true, 
+          headerStyle: {
+            backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+          },
+          headerTintColor: '#FFFFFF', 
+          headerTitleStyle: {
+            color: '#FFFFFF', 
+          },
+          headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+        }}
+        />
+      </MapStackNavigator.Navigator>
   );
 }
 
@@ -237,17 +239,16 @@ function AppContent() {
 
 function TabBar({ state, descriptors, navigation }) {
   return (
-    <View style={styles.containerTest}>
+    <View style={styles.tabBarMainContainer}>
       <View style={styles.tabBarContainer}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          const label =
-          options.tabBarLabel !== undefined
-          ? options.tabBarLabel
-          : options.title !== undefined
-          ? options.title
-          : route.name;
-          
+          const label = options.tabBarLabel !== undefined
+                        ? options.tabBarLabel
+                        : options.title !== undefined
+                        ? options.title
+                        : route.name;
+
           const isFocused = state.index === index;
           
           const onPress = () => {
@@ -297,10 +298,11 @@ const getTabImage = (tabName) => {
     'Home': require('./src/assets/icons/HouseIcon.png'),
     'Settings': require('./src/assets/icons/SettingsIcon.png'),
     'Laboratory Key': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Laboratory Acolytes List': require('./src/assets/icons/MortimerListIcon.png'),
+    'Laboratory Acolytes List': require('./src/assets/icons/PlayerIcon.png'),
     'Laboratory': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Exit': require('./src/assets/icons/HouseIcon.png'),
+    'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
+    'Map': require('./src/assets/icons/MapIcon.png'),
     
   };
   return icons[tabName];
@@ -308,9 +310,6 @@ const getTabImage = (tabName) => {
 
 function Header(props) {
   
-  // console.log('======= PROPS =======');
-  // console.log(props.route);
-
   const {options} = props;
 
   const pageTitle = options?.headerTitle ??  '';
@@ -334,22 +333,10 @@ const NavigationTheme = {
   dark: false,
   colors: {
     ...DefaultTheme.colors,
-    // primary: 'dark-orange',
     background: 'gray',
-    // card: 'rgb(255, 255, 255)',
     text: 'black',
-    // border: 'rgb(199, 199, 204)',
-    // notification: 'rgb(255, 69, 58)',
   },
 };
-
-// primary (string): The primary color of the app used to tint various elements. Usually you'll want to use your brand color for this.
-// background (string): The color of various backgrounds, such as background color for the screens.
-// card (string): The background color of card-like elements, such as headers, tab bars etc.
-// text (string): The text color of various elements.
-// border (string): The color of borders, e.g. header border, tab bar border etc.
-// notification (string): The color of Tab Navigator badge.
-
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -385,9 +372,9 @@ const styles = StyleSheet.create({
   focusedIcon: {
     opacity: 1,
   },
-  containerTest: {
+  tabBarMainContainer: {
+    backgroundColor: '#232428',
     width:'100%',
-    
   },
   tabBarContainer: {
     borderWidth: scale(2),

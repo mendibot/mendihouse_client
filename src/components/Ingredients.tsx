@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from 'react-native';
 import styled from 'styled-components/native';
-import * as CONSTANTS from '../constants/constants.js';
+import * as CONSTANTS from '../constants/constants.tsx';
 
 const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     const { _id, name, description, value, effects, image } = ingredient;

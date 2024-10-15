@@ -3,6 +3,7 @@ import { Button, Text, View, StyleSheet } from 'react-native';
 import PlayerData from '../../components/PlayerData';
 import CustomSpinner from '../../components/CustomSpinner';
 import KaotikaText from '../../components/KaotikaText';
+import { SERVER_URL } from '@env';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -41,7 +42,7 @@ function HomeScreen() {
       await getPlayerData();
 
       if (!socket) {
-        const newSocket = io('http://127.0.0.1:3000/');
+        const newSocket = io(`${SERVER_URL}`);
         setSocket(newSocket);
 
         newSocket.on('connection', () => {
@@ -162,7 +163,7 @@ function HomeScreen() {
     // console.log(player);
 
     try {
-      const newPlayerResponse = await fetch('http://127.0.0.1:3000//api/players', {
+      const newPlayerResponse = await fetch(`${SERVER_URL}/api/players`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

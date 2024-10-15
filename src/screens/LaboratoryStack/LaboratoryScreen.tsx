@@ -5,7 +5,7 @@ import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
-import * as CONSTANTS from '../../constants/constants.js';
+import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredients from '../../components/Ingredients';
 
 interface IngredientType {

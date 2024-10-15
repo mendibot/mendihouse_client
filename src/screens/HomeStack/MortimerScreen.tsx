@@ -5,6 +5,7 @@ import KaotikaText from '../../components/KaotikaText';
 import { useSocket } from '../../context/SocketContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
+import { SERVER_URL } from '@env'
 
 // -- IMAGES -- //
 
@@ -20,7 +21,7 @@ const getAcolyteList = async (setAcolytes, setLoading) => {
 
     try {
 
-        const response = await fetch('http://127.0.0.1:3000//api/players/acolytes');
+        const response = await fetch(`${SERVER_URL}/api/players/acolytes`);
 
         // console.log('====== RESPONSE =======');
         // console.log( response);
