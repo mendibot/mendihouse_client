@@ -7,6 +7,10 @@ import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredients from '../../components/Ingredients';
+import { Filter } from 'react-native-svg';
+import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
+
 
 interface IngredientType {
   key: string;
@@ -55,68 +59,123 @@ const LaboratoryScreen = () => {
     );
   }
 
-  const handleAdd = (ingredient: IngredientType) => {
-    console.log(`Added ingredient: ${ingredient.name}`);
-    // Logic to handle adding the ingredient to a list or cart
-  };
+  // -- MAIN CONTAINER -- //
+  const MainContainer = styled.View`
+    height: 95%
+  `
 
-  const handleRemove = (id: string) => {
-    console.log(`Removed ingredient with ID: ${id}`);
-    // Logic to handle removing the ingredient from a list or cart
-  };
+  // -- FILTERS -- //
+  const FilterContainer = styled.View`
+    width:100%;
+    height:12%;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 12px;
+    gap: 5px;
+  `
 
-  const handleMoreInfo = (id: string) => {
-    console.log(`More info for ingredient with ID: ${id}`);
-    // Logic to show more information about the ingredient
-  };
+  const FilterButton = styled.TouchableOpacity`
+    width: 50%;
+    height: 50px;
+    background: ${BLUE_BACKGROUND};
+    justify-content:center;
+    padding: 2%;
+    border: 1px solid ${MAIN_BORDER_COLOR};
+    border-radius: 3px;
+  `
+
+  // -- INGREDIENTS -- //
+  const IngredientsContainer = styled.View`
+    width:100%;
+    height:50%;
+  `
+
+  // -- SELECTED INGREDIENTS -- //
+  const SelectedIngredientsContainer = styled.View`
+    width:100%;
+    height:23%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10px;
+  `
+  // -- GENERATE BUTTON -- //
+  const CreateButtonContainer = styled.View`
+    width:100%;
+    height:15%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  `
+
+  const CreateButton = styled.TouchableOpacity`
+    background: ${BLUE_BACKGROUND};
+    justify-content:center;
+    padding: 4%;
+    border: 1px solid ${MAIN_BORDER_COLOR};
+    border-radius: 5px;
+  `
 
   return (
-    <KaotikaBackground
-      source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}
-    >
-      <Container>
-        <StatusBar />
-        <KaotikaText style={styles.titleText}>Inside Laboratory</KaotikaText>
-        <FlatList
-          showsHorizontalScrollIndicator={false}
-          data={ingredients}
-          keyExtractor={(item) => item.key}
-          horizontal
-          contentContainerStyle={{
-            alignItems: 'center'
-          }}
-          renderItem={({ item }) => {
-            return(
-              <IngredientContainer>
-                <IngredientPoster>
-                  <Ingredients
-                  ingredient={item}
-                  onAdd={handleAdd}
-                  onRemove={handleRemove}
-                  />
-                </IngredientPoster>
-              </IngredientContainer>
-            )  
-          }}
-        />
-      </Container>
+    <KaotikaBackground source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}>
+
+      <MainContainer>
+
+        <FilterContainer>
+          <FilterButton><KaotikaText>Filter</KaotikaText></FilterButton>
+          <FilterButton><KaotikaText>Clear</KaotikaText></FilterButton>
+        </FilterContainer>
+
+        <IngredientsContainer>
+            <FlatList
+              showsHorizontalScrollIndicator={false}
+              data={ingredients}
+              keyExtractor={(item) => item.key}
+              horizontal
+              contentContainerStyle={{
+                alignItems: 'center'
+              }}
+              renderItem={({ item }) => {
+                return(
+                  <IngredientContainer>
+                    <IngredientPoster>
+                      <Ingredients
+                        ingredient={item}
+                        />
+                    </IngredientPoster>
+                  </IngredientContainer>
+                )  
+              }}
+              />
+        </IngredientsContainer>
+
+        <SelectedIngredientsContainer>
+          <KaotikaItemSlot container={CONTAINER_TYPES.square} />
+          <KaotikaItemSlot container={CONTAINER_TYPES.square} />
+          <KaotikaItemSlot container={CONTAINER_TYPES.square} />
+          <KaotikaItemSlot container={CONTAINER_TYPES.square} />
+        </SelectedIngredientsContainer>
+
+        <CreateButtonContainer>
+          <CreateButton>
+            <KaotikaText>CREATE POTION</KaotikaText>
+          </CreateButton>
+        </CreateButtonContainer>
+
+        </MainContainer>
     </KaotikaBackground>
   );
+
 };
 
-// Styled components
-const Container = styled.View`
-  flex: 1;
-  justify-content: flex-start;
-  align-items: center;
-  padding: ${scale(20)}px; 
-  padding-top: ${scale(270)}px; /* Add padding to the top to push content down */
-`;
+
 
 const IngredientContainer = styled.View`
   width: ${CONSTANTS.ITEM_SIZE * 0.4}px; 
    margin-right: ${scale(10)}px;
 `;
+
 const IngredientPoster = styled.View`
   margin-horizontal: ${CONSTANTS.SPACING}px;
   padding: ${CONSTANTS.SPACING * 1.5}px;
@@ -126,48 +185,6 @@ const IngredientPoster = styled.View`
   
 `;
 
-const IngredientImage = styled.Image`
-  width: 100%;
-  height: ${CONSTANTS.ITEM_SIZE * 1.2}; 
-  resize-mode: cover;
-  border-radius: 16px;
-  margin: 0 10px 0;
-`;
-
-const TitleText = styled.Text`
-  color: white;
-  font-size: ${scale(40)}; 
-  margin-bottom: ${scale(20)}; 
-  text-shadow-color: black;
-  text-shadow-offset: ${scale(5)} ${scale(5)}; 
-  text-shadow-radius: ${scale(4)}; 
-`;
-
-const ScrollViewContent = styled.View`
-  align-items: center;
-  padding-bottom: ${scale(20)};
-`;
-
-const LoadingText = styled.Text`
-  color: white;
-  font-size: ${scale(20)}; 
-`;
-
-
-const styles = StyleSheet.create({
-  titleText: {
-    color: 'white',
-    fontSize: scale(40),
-    marginBottom: scale(20),
-    textShadowColor: 'black',
-    textShadowOffset: { width: scale(5), height: scale(5) },
-    textShadowRadius: scale(4),
-  },
-  scrollViewContent: {
-    alignItems: 'center',
-    paddingBottom: scale(20),
-  },
-});
 
 export default LaboratoryScreen;
 

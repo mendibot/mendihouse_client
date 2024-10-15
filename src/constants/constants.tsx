@@ -6,6 +6,7 @@ export const CONTAINER_TYPES = {
 }
 
 export const MAIN_BORDER_COLOR = "rgb(205 168 130)";
+export const BLUE_BACKGROUND = "#232428";
 
 import { Dimensions } from "react-native";
 const {width, height} = Dimensions.get('window')

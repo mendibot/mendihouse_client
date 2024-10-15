@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -58,23 +57,18 @@ export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
 
-  // We use GestureHandlerRootView because, without it, the PlayerProfile stack cannot swipe to any other page in the HomeStack.
-
   return (
-
-    <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <NavigationContainer theme={NavigationTheme}>
           <PlayerDataProvider>
             <SocketProvider>
-            <LoadingProvider>
-              <AppContent />
+              <LoadingProvider>
+                <AppContent />
               </LoadingProvider> 
             </SocketProvider>
           </PlayerDataProvider>
         </NavigationContainer>
       </AuthProvider>
-    </GestureHandlerRootView>
   );
 }
 
@@ -171,7 +165,9 @@ function LabStack({navigation, route}) {
         tabBarPosition="bottom"
         screenOptions={{
           ...headerStyles,
+          swipeEnabled: false,
         }}
+
       >
       {/* LABORATORY */}
       <Tab.Screen name="Laboratory" component={LaboratoryScreen} />
