@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Modal } from 'react-native';
 import styled from 'styled-components/native';
+import * as CONSTANTS from '../constants/constants.js';
 
-const Ingredient = ({ ingredient, onAdd, onRemove, onMoreInfo }) => {
+const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     const { _id, name, description, value, effects, image } = ingredient;
+    const [showModal, setShowModal] = useState(false);
 
     const handleAdd = () => {
         onAdd(ingredient);
@@ -15,30 +18,51 @@ const Ingredient = ({ ingredient, onAdd, onRemove, onMoreInfo }) => {
     };
 
     const handleMoreInfo = () => {
-        onMoreInfo(_id);
-        console.log(`More info for ingredient: ${name}`);
+        setShowModal(true);
+    };
+
+    const handleCloseModal = () => {
+        setShowModal(false);
     };
 
     return (
         <IngredientContainer>
-            <IngredientImage source={image } />
-            <IngredientInfo>
-                <IngredientName>{name}</IngredientName>
-                <IngredientDescription>{description}</IngredientDescription>
-                <IngredientValue>Value: {value}</IngredientValue>
-                <IngredientEffects>Effects: {effects.join(', ')}</IngredientEffects>
-            </IngredientInfo>
-            <ButtonContainer>
-                <ActionButton onPress={handleAdd}>
+
+            {/* Ingredient Name Above the Image */}
+            <IngredientToAttribute>Sanity --</IngredientToAttribute>
+
+            {/* Ingredient Image */}
+            <IngredientImage source={image} />
+
+            {/* Button Container for Add and Remove buttons */}
+            <ActionButtonContainer>
+                <AddButton onPress={handleAdd}>
                     <ButtonText>+</ButtonText>
-                </ActionButton>
-                <ActionButton onPress={handleRemove}>
+                </AddButton>
+                <RemoveButton onPress={handleRemove}>
                     <ButtonText>-</ButtonText>
-                </ActionButton>
-                <InfoButton onPress={handleMoreInfo}>
-                    <ButtonText>Info</ButtonText>
-                </InfoButton>
-            </ButtonContainer>
+                </RemoveButton>
+            </ActionButtonContainer>
+
+            {/* Info Button Positioned Below Action Buttons */}
+            <InfoButton onPress={handleMoreInfo}>
+                <ButtonText>Info</ButtonText>
+            </InfoButton>
+
+            {/* Modal for displaying detailed ingredient info */}
+            <Modal visible={showModal} animationType="slide" transparent={true}>
+                <ModalContainer>
+                    <ModalContent>
+                        <ModalTitle>{name}</ModalTitle>
+                        <ModalDescription>{description}</ModalDescription>
+                        <ModalValue>Value: {value}</ModalValue>
+                        <ModalEffects>Effects: {effects.join(', ')}</ModalEffects>
+                        <CloseButton onPress={handleCloseModal}>
+                            <ButtonText>Close</ButtonText>
+                        </CloseButton>
+                    </ModalContent>
+                </ModalContainer>
+            </Modal>
         </IngredientContainer>
     );
 };
@@ -51,66 +75,70 @@ const IngredientContainer = styled.View`
     padding: 16px;
     margin: 8px 0;
     border-radius: 8px;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column; /* Stack image above buttons */
+    align-items: center; /* Center the content horizontally */
+    justify-content: center;
     shadow-color: #000;
     shadow-opacity: 0.25;
     shadow-radius: 3.84px;
     elevation: 5;
+    width: ${CONSTANTS.ITEM_SIZE * 0.4}px; /* same as in laboratory poster container*/
+`;
+
+const IngredientToAttribute = styled.Text`
+    font-size: 14px; /* Adjust size according to your preference */
+    font-weight: bold; /* Bold text */
+    color: #333; /* Text color */
+    margin-bottom: 2px; /* Space between name and image */
+    text-align: center; /* Center the text */
+    width: 100%; /* Extend the width to fill the container */
+    overflow: hidden; /* Prevent text overflow */
 `;
 
 const IngredientImage = styled.Image`
     width: 80px;
     height: 80px;
     border-radius: 10px;
-    margin-right: 16px;
+    margin-bottom: 12px; /* Space between the image and the buttons */
 `;
 
-const IngredientInfo = styled.View`
-    flex: 1;
+const ActionButtonContainer = styled.View`
+    flex-direction: row; /* Keep buttons in a row */
+    justify-content: center; /* Center action buttons */
+    width: 100%;
+    align-items: center;
+    padding-horizontal: 0px;
+    margin-bottom: 8px; /* Space between action buttons and info button */
 `;
 
-const IngredientName = styled.Text`
-    font-size: 18px;
-    font-weight: bold;
-    color: #333;
-`;
-
-const IngredientDescription = styled.Text`
-    font-size: 14px;
-    color: #666;
-    margin-top: 4px;
-`;
-
-const IngredientValue = styled.Text`
-    font-size: 14px;
-    color: #333;
-    margin-top: 6px;
-`;
-
-const IngredientEffects = styled.Text`
-    font-size: 14px;
-    color: #888;
-    margin-top: 4px;
-`;
-
-const ButtonContainer = styled.View`
-    flex-direction: column;
-    align-items: flex-end;
-`;
-
-const ActionButton = styled.TouchableOpacity`
-    background-color: #4CAF50; 
+const AddButton = styled.TouchableOpacity`
+    background-color: #4CAF50; /* Green color for Add button */
     padding: 8px;
-    margin-top: 4px;
+    margin-horizontal: 4px; /* Space between action buttons */
     border-radius: 5px;
+    width: 40px;
+    justify-content: center;
+    align-items: center;
 `;
+
+const RemoveButton = styled.TouchableOpacity`
+    background-color: #FF5722; /* Red color for Remove button */
+    padding: 8px;
+    margin-horizontal: 4px; /* Space between action buttons */
+    border-radius: 5px;
+    width: 40px;
+    justify-content: center;
+    align-items: center;
+`;
+
 
 const InfoButton = styled.TouchableOpacity`
-    background-color: #2196F3;
+    background-color: #2196F3; 
     padding: 8px;
-    margin-top: 4px;
     border-radius: 5px;
+    width: 60px; 
+    justify-content: center;
+    align-items: center; 
 `;
 
 const ButtonText = styled.Text`
@@ -118,3 +146,52 @@ const ButtonText = styled.Text`
     font-size: 14px;
     text-align: center;
 `;
+
+// Modal Styles
+const ModalContainer = styled.View`
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+`;
+
+const ModalContent = styled.View`
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 80%;
+    align-items: center;
+`;
+
+const ModalTitle = styled.Text`
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: black;
+`;
+
+const ModalDescription = styled.Text`
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 5px;
+`;
+
+const ModalValue = styled.Text`
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 5px;
+`;
+
+const ModalEffects = styled.Text`
+    font-size: 16px;
+    color: #888;
+    margin-bottom: 15px;
+`;
+
+const CloseButton = styled.TouchableOpacity`
+    background-color: #FF5722;
+    padding: 8px 16px;
+    border-radius: 5px;
+`;
+
+
