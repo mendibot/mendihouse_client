@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, View, ImageBackground, Modal , Text} from 'react-native';
+import { StyleSheet, View, ImageBackground, Modal , Text, ActivityIndicator} from 'react-native';
 import Spinner from 'react-native-loading-spinner-overlay';
 import { useLoading } from '../context/LoadingContext';
+import KaotikaText from './KaotikaText';
 
 const CustomSpinner = () => {
   const { loading, loadingMessage } = useLoading();
@@ -17,11 +18,14 @@ const CustomSpinner = () => {
       visible={loading}
     >
       <ImageBackground 
-        source={require('../assets/img/backgrounds/Epic_Loading.png')} 
+        source={require('../assets/img/backgrounds/EpicLoading.png')} 
         style={styles.background}
       >
         <View style={styles.spinnerContainer}>
-          {loadingMessage ? <Text style={styles.spinnerText}>{loadingMessage}</Text> : null}
+          <ActivityIndicator size="large" color="white" />
+        </View>
+        <View style={styles.textContainer}>
+          {loadingMessage ? <KaotikaText>{loadingMessage}</KaotikaText> : null}
         </View>
       </ImageBackground>
     </Modal>
@@ -37,16 +41,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   spinnerContainer: {
-    flex: 1,
-    justifyContent: 'flex-end', 
+    height: '90%',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: 40, 
   },
-  spinnerText: {
-    color: '#FFFFFF',
-    fontFamily: 'kaotika-font-bold',
-    fontSize: 25,
-    marginTop: 20,
+  textContainer: {
+    height: '10%',
+    alignItems: 'center',
   },
 });
 
