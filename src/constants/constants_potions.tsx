@@ -95,3 +95,71 @@ export const Venom_Values_Insanity = {
         DURATION: 3,
     },
 }
+
+
+export const Antidote_Values = {
+    // INTELLIGENCE
+    LEAST_RESTORE_INTELLIGENCE: {
+        min: 1,
+        max: 5,
+        name: "least_restore_intelligence",
+    },
+    LESSER_RESTORE_INTELLIGENCE: {
+        min: 6,
+        max: 9,
+        name: "lesser_restore_intelligence",
+    },
+    RESTORE_INTELLIGENCE: {
+        min: 10,
+        max: 13,
+        name: "restore_intelligence",
+    },
+    GREATER_RESTORE_INTELLIGENCE: {
+        min: 14,
+        max: 15,
+        name: "greater_restore_intelligence",
+    },
+
+    // HIT POINTS
+    LEAST_RESTORE_HIT_POINTS: {
+        min: 20,
+        max: 35,
+        name: "least_restore_hit_points",
+    },
+    LESSER_RESTORE_HIT_POINTS: {
+        min: 40,
+        max: 50,
+        name: "lesser_restore_hit_points",
+    },
+    RESTORE_HIT_POINTS: {
+        min: 50,
+        max: 65,
+        name: "restore_hit_points",
+    },
+    GREATER_RESTORE_HIT_POINTS: {
+        min: 65,
+        name: "greater_restore_hit_points",
+    },
+    
+    // INSANITY
+    LEAST_RESTORE_INSANITY: {
+        min: 1,
+        max: 5,
+        name: "least_restore_insanity",
+    },
+    LESSER_RESTORE_INSANITY: {
+        min: 6,
+        max: 12,
+        name: "lesser_restore_insanity",
+    },
+    RESTORE_INSANITY: {
+        min: 13,
+        max: 20,
+        name: "restore_insanity",
+    },
+    GREATER_RESTORE_INSANITY: {
+        min: 21,
+        max: 25,
+        name: "greater_restore_insanity",
+    },
+}
