@@ -15,10 +15,12 @@ export default class Venom extends Potion {
     }
 
     static create(ingredients, attribute: string) {
-
    
+        // Se obtiene el menor nivel de modificador entre todos los ingredientes
+        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients, attribute);
+
         // Se crea el String completo del nombre de la pocion
-        const name =  " Venom";
+        const name = capitalizeFirstLetter(ingredientModifier) + capitalizeFirstLetter(attribute) +" Venom";
 
         // Calcular el valor que se va a reducir del atributo
         const decreaseValue = 0;
@@ -39,4 +41,30 @@ export default class Venom extends Potion {
 
         return (new Venom(name, modifiers, duration));
     }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Funcion que convierte la primera letra de un string en mayuscula
+function capitalizeFirstLetter(string: string): string{
+    return string.charAt(0).toUpperCase() + string.slice(1);
 }

@@ -25,7 +25,7 @@ export default class Elixir extends Potion {
         // Se crea el String completo del nombre de la pocion
         const name = capitalizeFirstLetter(ingredientModifier) + capitalizeFirstLetter(attribute) + " Elixir";
 
-        // Calcular el valor que se va a incrementar de hitpoints
+        // Calcular el valor que se va a incrementar del atributo
         const increaseValue = calculateIncreasePoints(ingredients, attribute);
 
         // Calcular la duracion de la pocion
