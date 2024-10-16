@@ -14,7 +14,7 @@ export default class Potion {
     }
 
     // Clase estatica para crear las pociones
-    static createPotion(name:string, modifier:object){
+    static create(name:string, modifier:object){
         return( new Potion(name, modifier))
     }
 }
