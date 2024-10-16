@@ -56,7 +56,7 @@ function calculateDecreasePoints(ingredients: [], attribute: string) :number {
             const effect = ingredient.effects[i];
 
             // Si el efecto es de tipo 'increase' y afecta al atributo 'hit_points'
-            if (effect.attribute === attribute) {
+            if ((effect.attribute === attribute) && ((effect.effect === "frenzy") || (effect.effect === "setback"))) {
 
                 // Comprobar si el atributo es insanity o no
                 if (attribute === "insanity") {
@@ -106,7 +106,7 @@ function calculatePotionDuration(ingredients: [], attribute: string): number {
             const effect = ingredient.effects[i];
 
             // Comprobar si el efecto es afecta al atributo que queremos
-            if (effect.attribute === attribute) {
+            if ((effect.attribute === attribute) && ((effect.effect === "frenzy") || (effect.effect === "setback"))) {
 
                 // Comprobar si el atributo es insanity o no
                 if (attribute === "insanity") {
