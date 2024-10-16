@@ -20,10 +20,10 @@ export default class Elixir extends Potion {
     static create(ingredients, attribute: string) {
 
         // Se obtiene el menor nivel de modificador entre todos los ingredientes
-        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients);
+        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients, attribute);
 
         // Se crea el String completo del nombre de la pocion
-        const name = capitalizeFirstLetter(ingredientModifier) + "Elixir";
+        const name = capitalizeFirstLetter(ingredientModifier) + capitalizeFirstLetter(attribute) + " Elixir";
 
         // Calcular el valor que se va a incrementar de hitpoints
         const increaseValue = calculateIncreasePoints(ingredients, attribute);
@@ -86,6 +86,8 @@ function calculateIncreasePoints(ingredients: [], attribute: string) {
     // Devolver el valor medio redondeado al multiplo de 5 inferior
     return (Math.floor(value/5)*5);
 }
+
+
 
 // Funcion que añade el valor al atributo correcto
 function createModifierObjectWithTheCorrectValues(attribute: string, value: number) {

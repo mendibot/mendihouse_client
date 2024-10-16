@@ -20,7 +20,7 @@ export default class Potion {
     }
 
     // Metodo para conseguir el valor minimo del modificador 
-    static getTheMinModifierFromAllTheIngredients(ingredients:[]) {
+    static getTheMinModifierFromAllTheIngredients(ingredients:[], attribute:string) {
     
         let ingredientModifier = "greater";
 
@@ -30,33 +30,35 @@ export default class Potion {
             for (let i = 0; i < ingredient.effects.length; i++) {
                 const effect = ingredient.effects[i];
                 
-                switch (ingredientModifier) {
-
-                    case "greater":
-
-                        if ((effect.modifier === "lesser") ||  (effect.modifier === "least") ||  (effect.modifier === "nada")) {
-                            ingredientModifier = effect.modifier;
-                        }
-
-                        break;
-
-                    case "nada":
-                        if ((effect.modifier === "lesser") ||  (effect.modifier === "least")) {
-                            ingredientModifier = effect.modifier;
-                        }
-
-                        break;
-
-                    case "lesser":
-
-                        if (effect.modifier === "least") {
-                            ingredientModifier = effect.modifier;
-                        }
-                        
-                        break;
-                
-                    default:
-                        break;
+                if (effect.attribute === attribute) {
+                    switch (ingredientModifier) {
+    
+                        case "greater":
+    
+                            if ((effect.modifier === "lesser") ||  (effect.modifier === "least") ||  (effect.modifier === "nada")) {
+                                ingredientModifier = effect.modifier;
+                            }
+    
+                            break;
+    
+                        case "nada":
+                            if ((effect.modifier === "lesser") ||  (effect.modifier === "least")) {
+                                ingredientModifier = effect.modifier;
+                            }
+    
+                            break;
+    
+                        case "lesser":
+    
+                            if (effect.modifier === "least") {
+                                ingredientModifier = effect.modifier;
+                            }
+                            
+                            break;
+                    
+                        default:
+                            break;
+                    }
                 }
             }
             

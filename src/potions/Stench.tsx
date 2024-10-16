@@ -15,7 +15,7 @@ export default class Stench extends Potion {
     static create(ingredients: []) {
 
         // Se obtiene el menor nivel de modificador entre todos los ingredientes
-        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients);
+        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients, "hit_points");
 
 
         // Se crea el String completo del nombre de la pocion
