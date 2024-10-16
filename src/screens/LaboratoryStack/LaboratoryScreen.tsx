@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator, StatusBar } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, StyleSheet, FlatList, Animated, ActivityIndicator, StatusBar } from 'react-native';
 import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
@@ -29,6 +29,7 @@ const LaboratoryScreen = () => {
   const [ingredients, setIngredients] = useState<IngredientType[]>([]);
   const [displayedIngredients, setDisplayedIngredients] = useState(ingredients);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const scrollX = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
 
@@ -41,8 +42,17 @@ const LaboratoryScreen = () => {
         const data = await getIngredients();
         if (isMounted && data.success) {
           console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
-          setIngredients(data.data);
-          setDisplayedIngredients(data.data);
+          setIngredients([
+            { key: 'left-spacer' }, // Left spacer
+            ...data.data, // Original movie data
+            { key: 'right-spacer' } // Right spacer
+          ]);
+          setDisplayedIngredients([ // Update this line
+            { key: 'left-spacer' }, // Left spacer
+            ...data.data, // Original ingredient data
+            { key: 'right-spacer' } // Right spacer
+        ]);
+          
           setLoading(false);
         }
       } catch (error) {
@@ -80,18 +90,44 @@ const LaboratoryScreen = () => {
         </FilterContainer>
 
         <IngredientsContainer>
-            <FlatList
+            <Animated.FlatList
               showsHorizontalScrollIndicator={false}
               data={displayedIngredients}
               keyExtractor={(item) => item.key}
               horizontal
+              snapToInterval={CONSTANTS.ITEM_SIZE}
+              decelerationRate={0}
+              scrollEventThrottle={16}
               contentContainerStyle={{
                 alignItems: 'center'
               }}
-              renderItem={({ item }) => {
+              onScroll={Animated.event(
+                [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+                { useNativeDriver: true } // Use native driver for better performance
+            )}
+              renderItem={({ item, index }) => {
+                const inputRange = [
+                  (index - 2) * CONSTANTS.ITEM_SIZE,
+                  (index - 1)  * CONSTANTS.ITEM_SIZE,
+                   index   * CONSTANTS.ITEM_SIZE,
+              ];
+
+              const translateY = scrollX.interpolate({
+                inputRange,
+                outputRange: [0, -50, 0],
+                extrapolate: 'clamp',
+            });
+
+            if (!item || !item.name) {
+              return <DummyContainer />; // Render DummyContainer if there's no title
+            }
+
+            // if (item.key === 'left-spacer' || item.key === 'right-spacer') {
+            // return <DummyContainer />; // Render the DummyContainer for spacers
+            // }
                 return(
                   <IngredientContainer>
-                    <IngredientPoster>
+                    <IngredientPoster as={Animated.View} style={{transform: [{translateY}]}}>
                       <Ingredients
                         ingredient={item}
                         />
@@ -152,7 +188,6 @@ const IngredientsContainer = styled.View`
   width:100%;
   height:50%;
 `
-
 // -- SELECTED INGREDIENTS -- //
 const SelectedIngredientsContainer = styled.View`
   width:100%;
@@ -182,8 +217,7 @@ const MainButton = styled.TouchableOpacity`
 
 // -- FlatList (Ingredients List) -- //
 const IngredientContainer = styled.View`
-  width: ${CONSTANTS.ITEM_SIZE * 0.4}px; 
-   margin-right: ${scale(10)}px;
+  width: ${CONSTANTS.ITEM_SIZE}px; 
 `;
 
 const IngredientPoster = styled.View`
@@ -194,6 +228,10 @@ const IngredientPoster = styled.View`
   border-radius: 10px;
   
 `;
+
+const DummyContainer = styled.View`
+  width: ${CONSTANTS.SPACER_ITEM_SIZE}px;
+`
 
 export default LaboratoryScreen;
 
