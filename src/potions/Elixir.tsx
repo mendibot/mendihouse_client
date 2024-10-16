@@ -39,7 +39,7 @@ export default class Elixir extends Potion {
 }
 
 
-// Funcion que calcula los puntos del atributo 'hit_points' que se van a incrementar
+// Funcion que calcula los puntos del atributo que se van a incrementar
 function calculateIncreasePoints(ingredients: [], attribute: string) :number {
 
     let value: number = 0;
@@ -173,7 +173,6 @@ function createModifierObjectWithTheCorrectValues(attribute: string, value: numb
             default:
                 break;
         }
-
 
         return modifiers;
 }
