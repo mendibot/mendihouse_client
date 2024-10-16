@@ -27,7 +27,7 @@ export default class Venom extends Potion {
         const decreaseValue = calculateDecreasePoints(ingredients, attribute);
 
         // Calcular la duracion de la pocion
-        const duration: number = 0;
+        const duration: number = calculatePotionDuration(ingredients, attribute);
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
         const modifiers: Modifiers = createModifierObjectWithTheCorrectValues(attribute, decreaseValue);
@@ -87,7 +87,55 @@ function calculateDecreasePoints(ingredients: [], attribute: string) :number {
 }
 
 
+// Funcion para calcular la duracion de los efectos de la pocion en base a los ingredientes
+function calculatePotionDuration(ingredients: [], attribute: string): number {
+    
+    let duration: number = 0;
 
+    const ingredientsQuantity: number = ingredients.length;
+
+    // Se recorre el array de ingredientes
+    for (let i = 0; i < ingredientsQuantity; i++) {
+        // Se obtiene el ingrediente del array de la posicion i
+        const ingredient = ingredients[i];
+
+        // Se recorre el array de efectos del ingrediente
+        for (let i = 0; i < ingredient.effects.length; i++) {
+
+            // Se obtiene el efecto del array de la posicion i
+            const effect = ingredient.effects[i];
+
+            // Comprobar si el efecto es afecta al atributo que queremos
+            if (effect.attribute === attribute) {
+
+                // Comprobar si el atributo es insanity o no
+                if (attribute === "insanity") {
+                    // Dependiendo del modificador sumar la duracion correspondiente
+                    duration += (effect.modifier === "greater") ? Venom_Values_Insanity.GREATER.DURATION :
+                        (effect.modifier === "nada") ? Venom_Values_Insanity.NADA.DURATION :
+                            (effect.modifier === "lesser") ? Venom_Values_Insanity.LESSER.DURATION :
+                                (effect.modifier === "least") ? Venom_Values_Insanity.LEAST.DURATION :
+                                    0;
+                }else {
+                    // Dependiendo del modificador sumar la duracion correspondiente
+                    duration += (effect.modifier === "greater") ? Venom_Values.GREATER.DURATION :
+                        (effect.modifier === "nada") ? Venom_Values.NADA.DURATION :
+                            (effect.modifier === "lesser") ? Venom_Values.LESSER.DURATION :
+                                (effect.modifier === "least") ? Venom_Values.LEAST.DURATION :
+                                    0;
+                }
+            }
+        }
+    }
+
+    // Calcular la media de la suma de la 'duracion' de todos los ingredientes
+    duration = (duration/ingredientsQuantity);
+
+
+    // Devolver el valor medio redondeado al multiplo de 5 inferior
+    return (Math.floor(duration));
+
+}
 
 // Funcion que añade el valor al atributo correcto
 function createModifierObjectWithTheCorrectValues(attribute: string, value: number) {
