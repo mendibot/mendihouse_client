@@ -35,23 +35,20 @@ class Ingredient {
         return this.effects.some(candidate => effect.attribute === candidate.attribute);
     }
 
-    findTwoCommonAtributeEffects(otherIngredient) {
-        return this.effects.filter(effect =>
-            otherIngredient.effects.some(otherEffect => effect.attribute === otherEffect.attribute)
-        );
-    }
-    findThreeCommonAtributeEffects(ingredient2, ingredient3) {
-        return this.effects.filter(effect =>
-            ingredient2.effects.some(e2 => e2.attribute === effect.attribute) &&
-            ingredient3.effects.some(e3 => e3.attribute === effect.attribute)
-        );
-    }
-    findFourCommonAtributeEffects4(ingredient2, ingredient3, ingredient4) {
-        return this.effects.filter(effect =>
-            ingredient2.effects.some(e2 => e2.attribute === effect.attribute) &&
-            ingredient3.effects.some(e3 => e3.attribute === effect.attribute) &&
-            ingredient4.effects.some(e4 => e4.attribute === effect.attribute)
-        );
+    findCommonAttributeEffectsMultipleSet(...otherIngredients) {
+        if (otherIngredients.length === 0) {
+            return [];
+        }
+        let commonAttributes = new Set(this.effects.map(effect => effect.attribute));
+
+        for (let ingredient of otherIngredients) {
+            const attributes = new Set(ingredient.effects.map(effect => effect.attribute));
+            commonAttributes = new Set([...commonAttributes].filter(attr => attributes.has(attr)));
+            if (commonAttributes.size === 0) {
+                break; 
+            }
+        }
+        return this.effects.filter(effect => commonAttributes.has(effect.attribute));
     }
 
 

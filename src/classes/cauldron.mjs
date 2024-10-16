@@ -9,29 +9,33 @@ class Cauldron {
 
     createPotion(ingredients) {
 
-        console.log(ingredients);
+        console.log("Ingredientes proporcionados:", ingredients);
         
-       
-        if (ingredients.length !== 2) {
-            throw new Error('Se requieren exactamente dos ingredientes para crear una poción.');
+        const numIngredients = ingredients.length;
+        if (numIngredients < 2 || numIngredients > 4) {
+            throw new Error('Se requieren dos, tres o cuatro ingredientes para crear una poción.');
         }
 
-        const [ingredient1, ingredient2] = ingredients;
+        const [ingredient1, ...restIngredients] = ingredients;
 
-        // Encontrar efectos comunes basados en el atributo
-        const commonTwoAttributeEffects = ingredient1.findTwoCommonAtributeEffects(ingredient2);
+        // Find common effects based on the attribute
+        const commonAttributeEffects = ingredient1.findCommonAttributeEffectsMultipleSet(...restIngredients);
     
-        console.log('commonAtributeEffects:', commonTwoAttributeEffects);
+        console.log('Efectos comunes basados en el atributo:', commonAttributeEffects);
 
-        const potion = this.commonTwoAtributePotion(commonTwoAttributeEffects);
+        if (commonAttributeEffects.length > 0) {
+            const potion = this.createPotionType(commonAttributeEffects);
+            console.log("Resultado de la creación de la poción:", potion);
+            return potion;
+        }
 
-        return potion;
+        return "Potion failed";
     }
 
-    commonTwoAtributePotion(commonTwoAttributeEffects) {
+    createPotionType(commonAttributeEffects) {
          //In the case of having two equal attributes
-         if (commonTwoAttributeEffects.length > 0) {
-            for (let effect of commonTwoAttributeEffects) {
+         if (commonAttributeEffects.length > 0) {
+            for (let effect of commonAttributeEffects) {
 
            //Creation of Essence/Stench     
             if(effect.attribute === 'hit_points'){
@@ -65,7 +69,7 @@ class Cauldron {
             }
         }
 
-        return "Potion.failed()";
+        return "Potion failed";
     }
     
     

@@ -9,8 +9,6 @@ import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredients from '../../components/Ingredients.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
-import Effect from '../../classes/effects.mjs';
-import Ingredient from '../../classes/ingredient.mjs';
 
 interface IngredientType {
   key: string;
@@ -28,7 +26,7 @@ const LaboratoryScreen = () => {
 
 
   useEffect(() => {
-    let isMounted = true; // flag to track if component is mounted
+    let isMounted = true; 
 
     const fetchData = async () => {
       try {
@@ -39,29 +37,26 @@ const LaboratoryScreen = () => {
           ////Create the ingredients
           const ingredientss = PotionIngredients.load(data.data);
 
-          // for (let i = 0; i < ingredientss.ingredients.length; i++) {
-          //   const element = ingredientss.ingredients[i].effects;
-          //   console.log(element);
-          // }
 
+          // Create the cauldron with the ingredient instances
+          const cauldron = new Cauldron(ingredientss);
+          const ingredients = cauldron.ingredients.ingredients;
 
-          const prueba = [
-            { "effects": [{ "attribute": "hit_points", "effect": "increase", "fullName": "greater_increase_hit_points", "modifier": "greater" }], "image": 14, "name": "Voidleaf", "value": 5 }
-            ,
-            { "effects": [{ "attribute": "hit_points", "effect": "increase", "fullName": "least_increase_hit_points", "modifier": "least" }], "image": 14, "name": "Voidleaf", "value": 5 }
+               
+         //Pruebas
+          const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
+          console.log("-----Potion result 1 (2 ingredientes)-----");
+          console.log(potionResult1); 
+       
+          const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
+          console.log("-----Potion result 2 (3 ingredientes)-----");
+          console.log(potionResult2); 
 
-          ];
+          const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
+          console.log("-----Potion result 3 (4 ingredientes)-----");
+          console.log(potionResult3); 
 
-
-          const ingredientInstances = prueba.map(item => Ingredient.from(item));
-
-          // Crear el caldero con las instancias de ingredientes
-          const cauldron = new Cauldron(ingredientInstances);
-
-          // Crear la poción con los ingredientes
-          const potionResult = cauldron.createPotion([ingredientInstances[0], ingredientInstances[1]]);
-          console.log(potionResult);
-
+    
 
           if (isMounted && data.success) {
             //console.log("Datos procesados:", JSON.stringify(data.data[0], null, 2));
