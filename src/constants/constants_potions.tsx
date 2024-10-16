@@ -96,8 +96,9 @@ export const Venom_Values_Insanity = {
     },
 }
 
-
+// Constantes para el rango a la hora de calcular el valor del antidoto de la enfermedad
 export const Antidote_Values = {
+    
     // INTELLIGENCE
     LEAST_RESTORE_INTELLIGENCE: {
         min: 1,
@@ -140,7 +141,7 @@ export const Antidote_Values = {
         min: 65,
         name: "greater_restore_hit_points",
     },
-    
+
     // INSANITY
     LEAST_RESTORE_INSANITY: {
         min: 1,
