@@ -106,10 +106,10 @@ function calculateRandomValueForAttributes(disiase: Disiase, attribute: string):
 
         // Si el atributo a calcular es 'insanity'
         case "insanity":
-            value = (modifier === "least") ? Math.floor(Math.random() * Antidote_Values.LEAST_RESTORE_INSANITY.max - Antidote_Values.LEAST_RESTORE_INSANITY.min) + Antidote_Values.LEAST_RESTORE_INSANITY.min :
-                (modifier === "lesser") ? Math.floor(Math.random() * Antidote_Values.LESSER_RESTORE_INSANITY.max - Antidote_Values.LESSER_RESTORE_INSANITY.min) + Antidote_Values.LESSER_RESTORE_INSANITY.min :
-                    (modifier === "nada") ? Math.floor(Math.random() * Antidote_Values.RESTORE_INSANITY.max - Antidote_Values.RESTORE_INSANITY.min) + Antidote_Values.RESTORE_INSANITY.min :
-                        (modifier === "greater") ? Math.floor(Math.random() * Antidote_Values.GREATER_RESTORE_INSANITY.max - Antidote_Values.GREATER_RESTORE_INSANITY.min) + Antidote_Values.GREATER_RESTORE_INSANITY.min :
+            value = (modifier === "least") ? - (Math.floor(Math.random() * Antidote_Values.LEAST_RESTORE_INSANITY.max - Antidote_Values.LEAST_RESTORE_INSANITY.min) + Antidote_Values.LEAST_RESTORE_INSANITY.min) :
+                (modifier === "lesser") ? - (Math.floor(Math.random() * Antidote_Values.LESSER_RESTORE_INSANITY.max - Antidote_Values.LESSER_RESTORE_INSANITY.min) + Antidote_Values.LESSER_RESTORE_INSANITY.min) :
+                    (modifier === "nada") ? - (Math.floor(Math.random() * Antidote_Values.RESTORE_INSANITY.max - Antidote_Values.RESTORE_INSANITY.min) + Antidote_Values.RESTORE_INSANITY.min) :
+                        (modifier === "greater") ? - (Math.floor(Math.random() * Antidote_Values.GREATER_RESTORE_INSANITY.max - Antidote_Values.GREATER_RESTORE_INSANITY.min) + Antidote_Values.GREATER_RESTORE_INSANITY.min ):
                             0;
             break;
 
