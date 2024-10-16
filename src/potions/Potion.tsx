@@ -6,7 +6,7 @@ export default class Potion {
 
     // Elementos que contiene la clase potion
     name: string;
-    modifier: object;
+    modifier: Modifiers;
 
     // Constructor de la clase Potion
     constructor(name:string, modifier:Modifiers) {
@@ -16,7 +16,7 @@ export default class Potion {
 
     // Clase estatica para crear las pociones
     static create(name:string, modifier:Modifiers){
-        return( new Potion(name, modifier))
+        return( new Potion(name, modifier));
     }
 
     // Metodo para conseguir el valor minimo del modificador 
