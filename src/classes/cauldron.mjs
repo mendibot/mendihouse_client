@@ -1,34 +1,74 @@
 import Ingredients from "./ingredients.mjs";
 
 
+
 class Cauldron {
     constructor(ingredients) {
         this.ingredients = ingredients;
     }
 
     createPotion(ingredients) {
-        if (!Array.isArray(ingredients) || ingredients.length < 2 || ingredients.length > 4) {
-            throw new Error("Debes proporcionar entre 2 y 4 ingredientes.");
+
+        console.log(ingredients);
+        
+       
+        if (ingredients.length !== 2) {
+            throw new Error('Se requieren exactamente dos ingredientes para crear una poción.');
         }
 
-        const selectedIngredients = ingredients.map(name => this.ingredients.find(name));
+        const [ingredient1, ingredient2] = ingredients;
 
-        if (selectedIngredients.includes(undefined)) {
-            throw new Error("Uno o más ingredientes no fueron encontrados.");
-        }
+        // Encontrar efectos comunes basados en el atributo
+        const commonTwoAttributeEffects = ingredient1.findTwoCommonAtributeEffects(ingredient2);
+    
+        console.log('commonAtributeEffects:', commonTwoAttributeEffects);
 
-         // Encuentra los efectos comunes utilizando findCommonEffects
-         let commonEffects = selectedIngredients[0].effects;
+        const potion = this.commonTwoAtributePotion(commonTwoAttributeEffects);
 
-         for (let i = 1; i < selectedIngredients.length; i++) {
-             commonEffects = selectedIngredients[i - 1].findCommonAtributeEffects(selectedIngredients[i]);
- 
-             if (commonEffects.length === 0) {
-                return Potion.failed();
-             }
-
-       }
+        return potion;
     }
+
+    commonTwoAtributePotion(commonTwoAttributeEffects) {
+         //In the case of having two equal attributes
+         if (commonTwoAttributeEffects.length > 0) {
+            for (let effect of commonTwoAttributeEffects) {
+
+           //Creation of Essence/Stench     
+            if(effect.attribute === 'hit_points'){
+                if (effect.effect === 'increase' ) {
+                    const potion ="create EssencePotion";
+                    return potion;
+                } else if (effect.effect === 'decrease') {
+                    const potion = "create StenchPotion";
+                    return potion;
+                }
+            }
+             //Creation of Venom/Elixir
+             if (effect.attribute === 'insanity') {
+                if (effect.effect === 'calm') {
+                    const potion = "create ElixirPotion";
+                    return potion;
+                } else if (effect.effect === 'frenzy') {
+                    const potion = "create VenomPotion";
+                    return potion;
+                }
+            }else{
+                if (effect.effect === 'boost') {
+                    const potion = "create ElixirPotion";
+                    return potion;
+                } else if (effect.effect === 'setback') {
+                    const potion = "create VenomPotion";
+                    return potion;
+                }
+            }
+
+            }
+        }
+
+        return "Potion.failed()";
+    }
+    
+    
 }
 
 export default Cauldron;

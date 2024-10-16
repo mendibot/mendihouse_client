@@ -10,6 +10,7 @@ import Ingredients from '../../components/Ingredients.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
 import Effect from '../../classes/effects.mjs';
+import Ingredient from '../../classes/ingredient.mjs';
 
 interface IngredientType {
   key: string;
@@ -24,7 +25,7 @@ interface IngredientType {
 const LaboratoryScreen = () => {
   const [ingredients, setIngredients] = useState<IngredientType[]>([]);
   const [loaded, setLoaded] = useState(false);
-  
+
 
   useEffect(() => {
     let isMounted = true; // flag to track if component is mounted
@@ -32,26 +33,42 @@ const LaboratoryScreen = () => {
     const fetchData = async () => {
       try {
         const data = await getIngredients();
-        
+
         if (data && data.data && Array.isArray(data.data)) {
 
           ////Create the ingredients
           const ingredientss = PotionIngredients.load(data.data);
 
-          for (let i = 0; i < ingredientss.ingredients.length; i++) {
-            const element = ingredientss.ingredients[i].effects;
-            console.log(element);
-          }        
+          // for (let i = 0; i < ingredientss.ingredients.length; i++) {
+          //   const element = ingredientss.ingredients[i].effects;
+          //   console.log(element);
+          // }
 
-          //Create the cauldron of potions
-          const cauldron = new Cauldron(ingredientss);
+
+          const prueba = [
+            { "effects": [{ "attribute": "hit_points", "effect": "increase", "fullName": "greater_increase_hit_points", "modifier": "greater" }], "image": 14, "name": "Voidleaf", "value": 5 }
+            ,
+            { "effects": [{ "attribute": "hit_points", "effect": "increase", "fullName": "least_increase_hit_points", "modifier": "least" }], "image": 14, "name": "Voidleaf", "value": 5 }
+
+          ];
+
+
+          const ingredientInstances = prueba.map(item => Ingredient.from(item));
+
+          // Crear el caldero con las instancias de ingredientes
+          const cauldron = new Cauldron(ingredientInstances);
+
+          // Crear la poción con los ingredientes
+          const potionResult = cauldron.createPotion([ingredientInstances[0], ingredientInstances[1]]);
+          console.log(potionResult);
+
 
           if (isMounted && data.success) {
-            console.log("Datos procesados:", JSON.stringify(data.data[0], null, 2));
+            //console.log("Datos procesados:", JSON.stringify(data.data[0], null, 2));
             setIngredients(data.data); // Usa los datos directamente
             setLoaded(true);
-          } 
           }
+        }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
         // Handle error here if needed, e.g., show a message to the user
@@ -60,8 +77,8 @@ const LaboratoryScreen = () => {
 
     fetchData();
 
- 
-    
+
+
 
     return () => {
       isMounted = false; // cleanup on unmount
@@ -108,17 +125,17 @@ const LaboratoryScreen = () => {
             alignItems: 'center'
           }}
           renderItem={({ item }) => {
-            return(
+            return (
               <IngredientContainer>
                 <IngredientPoster>
                   <Ingredients
-                  ingredient={item}
-                  onAdd={handleAdd}
-                  onRemove={handleRemove}
+                    ingredient={item}
+                    onAdd={handleAdd}
+                    onRemove={handleRemove}
                   />
                 </IngredientPoster>
               </IngredientContainer>
-            )  
+            )
           }}
         />
       </Container>
