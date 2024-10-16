@@ -40,9 +40,11 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
             {/* Button Container for Add and Remove buttons */}
             <ActionButtonContainer>
-                <AddButton onPress={handleAdd}>
-                    <ButtonText>+</ButtonText>
-                </AddButton>
+                {onAdd && (
+                    <AddButton onPress={handleAdd}>
+                        <ButtonText>+</ButtonText>
+                    </AddButton>
+                )}
             </ActionButtonContainer>
 
             
