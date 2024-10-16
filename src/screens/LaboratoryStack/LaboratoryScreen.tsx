@@ -6,7 +6,10 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
-import Ingredients from '../../components/Ingredients';
+import Ingredients from '../../components/Ingredients.tsx';
+import PotionIngredients from '../../classes/ingredients.mjs';
+import Cauldron from '../../classes/cauldron.mjs';
+import Effect from '../../classes/effects.mjs';
 
 interface IngredientType {
   key: string;
@@ -21,6 +24,7 @@ interface IngredientType {
 const LaboratoryScreen = () => {
   const [ingredients, setIngredients] = useState<IngredientType[]>([]);
   const [loaded, setLoaded] = useState(false);
+  
 
   useEffect(() => {
     let isMounted = true; // flag to track if component is mounted
@@ -28,11 +32,26 @@ const LaboratoryScreen = () => {
     const fetchData = async () => {
       try {
         const data = await getIngredients();
-        if (isMounted && data.success) {
-          console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
-          setIngredients(data.data);
-          setLoaded(true);
-        }
+        
+        if (data && data.data && Array.isArray(data.data)) {
+
+          ////Create the ingredients
+          const ingredientss = PotionIngredients.load(data.data);
+
+          for (let i = 0; i < ingredientss.ingredients.length; i++) {
+            const element = ingredientss.ingredients[i].effects;
+            console.log(element);
+          }        
+
+          //Create the cauldron of potions
+          const cauldron = new Cauldron(ingredientss);
+
+          if (isMounted && data.success) {
+            console.log("Datos procesados:", JSON.stringify(data.data[0], null, 2));
+            setIngredients(data.data); // Usa los datos directamente
+            setLoaded(true);
+          } 
+          }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
         // Handle error here if needed, e.g., show a message to the user
@@ -40,6 +59,9 @@ const LaboratoryScreen = () => {
     };
 
     fetchData();
+
+ 
+    
 
     return () => {
       isMounted = false; // cleanup on unmount
