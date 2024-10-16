@@ -5,7 +5,7 @@ import Potion from "./Potion";
 
 export default class Stench extends Potion {
 
-    // Constructor de la clase Essence que hereda de Potion
+    // Constructor de la clase Stench que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
@@ -13,9 +13,12 @@ export default class Stench extends Potion {
 
     static create(ingredients: []) {
 
+        // Se obtiene el menor nivel de modificador entre todos los ingredientes
+        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients);
+
 
         // Se crea el String completo del nombre de la pocion
-        const name = "Stench of " + "" + "heal";
+        const name = "Stench of " + ingredientModifier + "damage";
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
         const modifiers: Modifiers = {
