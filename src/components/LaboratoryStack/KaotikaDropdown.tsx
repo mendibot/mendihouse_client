@@ -6,8 +6,6 @@ import DropDown from 'react-native-dropdown-picker';
 
 export default function KaotikaDropdown({property, value, setValue, items, setItems, dropDownDirection = 'BOTTOM'}) {
 
-    // https://reactnative.dev/docs/animations
-
 	const [open, setOpen] = useState(false);
     const [zIndex, setZIndex] = useState(0);
 

@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { Animated, View, StyleSheet } from 'react-native';
 import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import KaotikaDropdown from './KaotikaDropdown.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
+import BackgroundImage from 'react-native-elements/dist/config/BackgroundImage';
+import FadeInView from '../animations/FadeInView.tsx';
 
-export default function IngredientFilterModal({ingredients, displayedIngredients, setDisplayedIngredients}) {
+
+export default function IngredientFilterModal({setShowModal, ingredients, displayedIngredients, setDisplayedIngredients}) {
 
 	// Attribute filter
 	const [filteredAttribute, setFilteredAttribute] = useState(null);
@@ -17,7 +20,7 @@ export default function IngredientFilterModal({ingredients, displayedIngredients
 		{label: 'Constitution', value: 'constitution'},
 		{label: 'Strength', value: 'strength'},
 		{label: 'Insanity', value: 'insanity'},
-		{label: '(no filter)', value: ''},
+		{label: 'Select an Attribute', value: ''},
 	]);
 
 	// Modifier filter
@@ -27,7 +30,7 @@ export default function IngredientFilterModal({ingredients, displayedIngredients
 		{label: 'Lesser', value: 'lesser'},
 		{label: 'Greater', value: 'greater'},
 		{label: 'No modifier', value: 'no-modifier'},
-		{label: '(no filter)', value: ''},
+		{label: 'Select an Modifier', value: ''},
 	]);
 
 	// Potion types filter
@@ -76,62 +79,72 @@ export default function IngredientFilterModal({ingredients, displayedIngredients
 		console.log("a")
 	}
 
+	const closeModal = () => {
+		console.log('close modal');
+		setShowModal(false);
+	}
+
 	return (
-
 		<ModalBackground>
-			<ModalContainer>
-				<KaotikaText>Ingredients Filter</KaotikaText>
+			<FadeInView style={{flex:1, justifyContent: 'center' }}>
+				<ModalContainer>
+					
+					<CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton>
 
-				<View style={styles.container}>
-					<KaotikaText style={styles.label}>Potion Type</KaotikaText>
+					<KaotikaText style={{paddingTop: 10}}>Ingredients Filter</KaotikaText>
 
-					{/* Potion Type */}
-					<Row> 
-						{playerData.role !== 'VILLANO' ?
-							<>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.antidote)} style={{backgroundColor: filteredPotionType === potionTypes.antidote ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Antidote</KaotikaText></PotionTypeFilter>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.elixir)} style={{backgroundColor: filteredPotionType === potionTypes.elixir ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Elixir</KaotikaText></PotionTypeFilter>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.essence)} style={{backgroundColor: filteredPotionType === potionTypes.essence ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Essence</KaotikaText></PotionTypeFilter>
-							</>
-							:
-							<>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.poison)} style={{backgroundColor: filteredPotionType === potionTypes.poison ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Poison</KaotikaText></PotionTypeFilter>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.venom)} style={{backgroundColor: filteredPotionType === potionTypes.venom ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Venom</KaotikaText></PotionTypeFilter>
-								<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.stench)} style={{backgroundColor: filteredPotionType === potionTypes.stench ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Stench</KaotikaText></PotionTypeFilter>
-							</>
-						}
+					<View style={styles.container}>
+						<KaotikaText style={styles.label}>Potion Type</KaotikaText>
+
+						{/* Potion Type */}
+						<Row> 
+							{playerData.role !== 'VILLANO' ?
+								<>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.antidote)} style={{backgroundColor: filteredPotionType === potionTypes.antidote ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Antidote</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.elixir)} style={{backgroundColor: filteredPotionType === potionTypes.elixir ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Elixir</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.essence)} style={{backgroundColor: filteredPotionType === potionTypes.essence ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Essence</KaotikaText></PotionTypeFilter>
+								</>
+								:
+								<>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.poison)} style={{backgroundColor: filteredPotionType === potionTypes.poison ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Poison</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.venom)} style={{backgroundColor: filteredPotionType === potionTypes.venom ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Venom</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.stench)} style={{backgroundColor: filteredPotionType === potionTypes.stench ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Stench</KaotikaText></PotionTypeFilter>
+								</>
+							}
+						</Row>
+					</View>
+
+					{/* Attribute Filter */}
+					<Row>
+						<KaotikaDropdown
+							property={"Attribute"}
+							value={filteredAttribute}
+							setValue={setFilteredAttribute}
+							items={attributes}
+							setItems={setAttributes}
+							/>
 					</Row>
-				</View>
 
-				{/* Attribute Filter */}
-				<Row>
-					<KaotikaDropdown
-						property={"Attribute"}
-						value={filteredAttribute}
-						setValue={setFilteredAttribute}
-						items={attributes}
-						setItems={setAttributes}
+					{/* Modifier Filter */}
+					<Row>
+						<KaotikaDropdown
+							property={"Modifier"}
+							value={filteredModifier}
+							setValue={setFilteredModifier}
+							items={modifiers}
+							setItems={setModifiers}
+							dropDownDirection='TOP'
 						/>
-				</Row>
+					</Row>
 
-				{/* Modifier Filter */}
-				<Row>
-					<KaotikaDropdown
-						property={"Modifier"}
-						value={filteredModifier}
-						setValue={setFilteredModifier}
-						items={modifiers}
-						setItems={setModifiers}
-						dropDownDirection='TOP'
-					/>
-				</Row>
+					<ButtonContainer>
+						<Button text={"Filter Ingredients"} onPress={calculateFilter} />
+						<Button text={"Clear Filter"} onPress={clearFilter} />
+					</ButtonContainer>
+				</ModalContainer>
+			</FadeInView>
+	</ModalBackground>
 
-				<ButtonContainer>
-					<Button text={"Filter Ingredients"} onPress={calculateFilter} />
-					<Button text={"Clear Filter"} onPress={clearFilter} />
-				</ButtonContainer>
-			</ModalContainer>
-		</ModalBackground>
 	);
 
 }
@@ -146,11 +159,24 @@ const Button = ({text, onPress}) => {
 
 // -- Styled Components -- //
 
+const CloseButton = styled.TouchableOpacity`
+	border-radius: 999px;
+	border: 1px solid ${MAIN_BORDER_COLOR};
+	position:absolute;
+	right: 5%;
+	top: 3%;
+	padding: 2% 3%;
+	text-align:center;
+	color: white;
+	z-index: 10;
+`
+
 const PotionTypeFilter = styled.TouchableOpacity`
 	border: 2px solid ${MAIN_BORDER_COLOR};
 	border-radius: 3px;
 	padding: 5px 10px;
-`
+
+	`
 const Row = styled.View`
 	flex-direction: row;
 	align-items:center;

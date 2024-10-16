@@ -12,7 +12,6 @@ import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../const
 import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFilterModal.tsx';
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
-import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 
 interface IngredientType {
   key: string;
@@ -29,6 +28,7 @@ const LaboratoryScreen = () => {
   const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
   const [ingredients, setIngredients] = useState<IngredientType[]>([]);
   const [displayedIngredients, setDisplayedIngredients] = useState(ingredients);
+  const [showFilterModal, setShowFilterModal] = useState(false);
 
   useEffect(() => {
 
@@ -42,6 +42,7 @@ const LaboratoryScreen = () => {
         if (isMounted && data.success) {
           console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
           setIngredients(data.data);
+          setDisplayedIngredients(data.data);
           setLoading(false);
         }
       } catch (error) {
@@ -57,6 +58,11 @@ const LaboratoryScreen = () => {
     };
   }, []);
 
+
+  const handleFilterButton = () => {
+    setShowFilterModal(true);
+  }
+
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
@@ -64,19 +70,19 @@ const LaboratoryScreen = () => {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}>
 
-      {/* <IngredientFilterModal ingredients={ingredients} displayedIngredients={displayedIngredients} setDisplayedIngredients={setDisplayedIngredients} /> */}
+      {showFilterModal && <IngredientFilterModal setShowModal={setShowFilterModal} ingredients={ingredients} displayedIngredients={displayedIngredients} setDisplayedIngredients={setDisplayedIngredients} />}
       
       <MainContainer>
 
         <FilterContainer>
-          <FilterButton><KaotikaText>Filter</KaotikaText></FilterButton>
-          <FilterButton><KaotikaText>Clear</KaotikaText></FilterButton>
+          <FilterButton onPress={handleFilterButton}><KaotikaText>Filter</KaotikaText></FilterButton>
+          <FilterButton><KaotikaText>Clear Filter</KaotikaText></FilterButton>
         </FilterContainer>
 
         <IngredientsContainer>
             <FlatList
               showsHorizontalScrollIndicator={false}
-              data={ingredients}
+              data={displayedIngredients}
               keyExtractor={(item) => item.key}
               horizontal
               contentContainerStyle={{
