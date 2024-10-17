@@ -7,10 +7,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     const { _id, name, description, value, effects, image } = ingredient;
     const [showModal, setShowModal] = useState(false);
 
-    const handleAdd = () => {
-        onAdd(ingredient);
-        console.log(`Added ingredient: ${name}`);
-    };
+
 
     const handleRemove = () => {
         onRemove(_id);
@@ -40,9 +37,11 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
             {/* Button Container for Add and Remove buttons */}
             <ActionButtonContainer>
-                <AddButton onPress={handleAdd}>
-                    <ButtonText>+</ButtonText>
-                </AddButton>
+                {onAdd && (
+                    <AddButton onPress={() => { onAdd(ingredient); }}>
+                        <ButtonText>+</ButtonText>
+                    </AddButton>
+                )}
             </ActionButtonContainer>
 
             

@@ -7,11 +7,13 @@ import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredients from '../../components/Ingredients';
+import SelectedIngredients from '../../components/SelectedIngredients.tsx';
 import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
 import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFilterModal.tsx';
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
+import { Alert } from 'react-native';
 
 interface IngredientType {
   key: string;
@@ -29,7 +31,11 @@ const LaboratoryScreen = () => {
   const [ingredients, setIngredients] = useState<IngredientType[]>([]);
   const [displayedIngredients, setDisplayedIngredients] = useState(ingredients);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
+
+  //console.log(selectedIngredients);
 
   useEffect(() => {
 
@@ -41,12 +47,12 @@ const LaboratoryScreen = () => {
       try {
         const data = await getIngredients();
         if (isMounted && data.success) {
-          console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
-          setIngredients([
-            { key: 'left-spacer' }, // Left spacer
-            ...data.data, // Original movie data
-            { key: 'right-spacer' } // Right spacer
-          ]);
+          //console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
+          setIngredients(
+            
+            data.data, // Original movie data
+            
+          );
           setDisplayedIngredients([ // Update this line
             { key: 'left-spacer' }, // Left spacer
             ...data.data, // Original ingredient data
@@ -68,14 +74,63 @@ const LaboratoryScreen = () => {
     };
   }, []);
 
+    // This is the function to handle adding ingredients
+      const handleAdd = (ingredient) => {
+        // Check if the maximum number of ingredients (4) has been reached
+        if (selectedIngredients.length >= 4) {
+        Alert.alert('Too Many Ingredients', 'You can only add a maximum of 4 ingredients.');
+        return; // Stop the function execution if the limit is reached
+        }
+        const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
+        setSelectedIngredients(prev => [...prev, newIngredient]); // Add the ingredient to the selected list
+        //console.log(`Adding ingredient: ${ingredient.name}`);
+      
+    };
+
+      const handleRemove = (ingredientKey) => {
+      // Remove the ingredient by filtering out the one with the specified key
+      setSelectedIngredients((prevIngredients) =>
+        prevIngredients.filter((ingredient) => ingredient.key !== ingredientKey)
+      );
+      //console.log(`Removed ingredient with key: ${ingredientKey}`);
+    };
+
 
   const handleFilterButton = () => {
     setShowFilterModal(true);
   }
 
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+    {
+      useNativeDriver: true,
+      listener: (event) => {
+        const contentOffsetX = event.nativeEvent.contentOffset.x;
+  
+        // Calculate the center position
+        const centerPosition = contentOffsetX + (CONSTANTS.ITEM_SIZE / 2); // Half the item width added to offset
+        // Calculate the index of the ingredient closest to the center
+        const index = Math.floor(centerPosition / CONSTANTS.ITEM_SIZE) + 1;
+  
+        // Check if the index is within bounds
+        if (index >= 0 && index < displayedIngredients.length) {
+          setHighestIngredientIndex(index); // Update the highest ingredient index
+        }
+      }
+    }
+  );
+  
+
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
+
+  ////faster loading animation
+  const getItemLayout = (data, index) => ({
+    length: CONSTANTS.ITEM_SIZE,
+    offset: CONSTANTS.ITEM_SIZE * index,
+    index,
+  });
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}>
@@ -96,15 +151,13 @@ const LaboratoryScreen = () => {
               keyExtractor={(item) => item.key}
               horizontal
               snapToInterval={CONSTANTS.ITEM_SIZE}
+              getItemLayout={getItemLayout}
               decelerationRate={0}
-              scrollEventThrottle={16}
+              scrollEventThrottle={1}
               contentContainerStyle={{
                 alignItems: 'center'
               }}
-              onScroll={Animated.event(
-                [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-                { useNativeDriver: true } // Use native driver for better performance
-            )}
+              onScroll= {handleScroll}
               renderItem={({ item, index }) => {
                 const inputRange = [
                   (index - 2) * CONSTANTS.ITEM_SIZE,
@@ -115,8 +168,19 @@ const LaboratoryScreen = () => {
               const translateY = scrollX.interpolate({
                 inputRange,
                 outputRange: [0, -50, 0],
-                extrapolate: 'clamp',
+                //extrapolate: 'clamp',
+                
             });
+
+            // Scale effect to make the highlighted ingredient larger
+            const scale = highestIngredientIndex === index ? 1.1 : 1;
+
+            // Highlight background style
+            const backgroundColor = highestIngredientIndex === index ? 'rgba(0, 0, 0, 0.3)' : 'transparent';
+
+            // Setting zIndex to make the middle poster appear above the others
+            const zIndex = highestIngredientIndex === index ? 2 : 1;
+
 
             if (!item || !item.name) {
               return <DummyContainer />; // Render DummyContainer if there's no title
@@ -126,10 +190,13 @@ const LaboratoryScreen = () => {
             // return <DummyContainer />; // Render the DummyContainer for spacers
             // }
                 return(
-                  <IngredientContainer>
-                    <IngredientPoster as={Animated.View} style={{transform: [{translateY}]}}>
+                  <IngredientContainer as={Animated.View} style={{ transform: [{ scale }] }}>
+                    <IngredientPoster as={Animated.View} style={{transform: [{translateY}], backgroundColor: backgroundColor,}}>
                       <Ingredients
                         ingredient={item}
+                        // Conditionally pass the onAdd function only for the middle ingredient
+                        onAdd={highestIngredientIndex === index ? handleAdd : null} // Show button only for the highest elevated item
+                        onRemove={() => handleRemove(selectedIngredients[index].key)} // Pass removal function here
                         />
                     </IngredientPoster>
                   </IngredientContainer>
@@ -138,12 +205,31 @@ const LaboratoryScreen = () => {
               />
         </IngredientsContainer>
 
+        {/* Adjusted Selected Ingredients Container for Four Squares */}
         <SelectedIngredientsContainer>
+          {Array.from({ length: 4 }, (_, index) => (
+            <SelectedIngredientPoster key={index}>
+              {selectedIngredients[index] ? (
+                <SelectedIngredients
+                  ingredient={selectedIngredients[index]}
+                  onRemove={() => handleRemove(selectedIngredients[index].key)} // Pass removal function
+                  onInfo={() => {/* Handle info action */}} // Info action if needed
+                  showDetails={false} // Hide extra details
+                />
+                ) : (
+              <EmptySlot /> // Render an empty slot if no ingredient is available
+            )}
+          </SelectedIngredientPoster>
+        ))}
+      </SelectedIngredientsContainer>
+
+
+        {/* <SelectedIngredientsContainer>
           <KaotikaItemSlot container={CONTAINER_TYPES.square} />
           <KaotikaItemSlot container={CONTAINER_TYPES.square} />
           <KaotikaItemSlot container={CONTAINER_TYPES.square} />
           <KaotikaItemSlot container={CONTAINER_TYPES.square} />
-        </SelectedIngredientsContainer>
+        </SelectedIngredientsContainer> */}
 
         <ButtonContainer>
           <MainButton>
@@ -160,7 +246,8 @@ const LaboratoryScreen = () => {
 // -- Styled Components -- //
 
 const MainContainer = styled.View`
-  height: 95%
+  height: 95%;
+  justify-content: space-between;
 `
 
 // -- FILTERS -- //
@@ -186,18 +273,43 @@ const FilterButton = styled.TouchableOpacity`
 // -- INGREDIENTS -- //
 const IngredientsContainer = styled.View`
   width:100%;
-  height:50%;
+  height:65%;
+  margin-top: 0px;
 `
+
+// Assuming your square container has a defined size in your constants
+const SQUARE_ITEM_SIZE = CONSTANTS.ITEM_SIZE; // Use the same size for consistency
+
 // -- SELECTED INGREDIENTS -- //
 const SelectedIngredientsContainer = styled.View`
-  width:100%;
-  height:23%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-around;
+  width: 70%;
+  flex: 0.15;
+  height: ${SQUARE_ITEM_SIZE}px; 
+  flex-direction: row; 
+  justify-content: space-around; 
+  align-items: center; 
   padding: 10px;
-`
+`;
+
+const SelectedIngredientPoster = styled.View`
+  width: ${SQUARE_ITEM_SIZE / 1.5}px; 
+  height: ${SQUARE_ITEM_SIZE}px; 
+  margin-horizontal: ${CONSTANTS.SPACING / 2}px; 
+  padding: ${CONSTANTS.SPACING / 2}px;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  justify-content: center; 
+`;
+
+const EmptySlot = styled.View`
+  width: ${SQUARE_ITEM_SIZE / 1.5}px; 
+  height: ${SQUARE_ITEM_SIZE}px; 
+  background-color: rgba(255, 255, 255, 0.1); 
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+`;
 // -- GENERATE BUTTON -- //
 const ButtonContainer = styled.View`
   width:100%;
@@ -213,6 +325,7 @@ const MainButton = styled.TouchableOpacity`
   padding: 4%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
+  top: 40px;
 `
 
 // -- FlatList (Ingredients List) -- //
