@@ -30,7 +30,7 @@ class Effect {
         attribute = parts.join('_');
 
         if (!attribute) {
-            attribute = 'nada';
+            attribute = 'insanity';
         }
 
         return new Effect(

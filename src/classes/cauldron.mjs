@@ -1,5 +1,7 @@
+import Elixir from "../potions/Elixir";
 import Essence from "../potions/Essence";
 import Stench from "../potions/Stench";
+import Venom from "../potions/Venom";
 import Ingredients from "./ingredients.mjs";
 
 
@@ -68,18 +70,25 @@ class Cauldron {
                 //Creation of Venom/Elixir
                 if (effect.attribute === 'insanity') {
                     if (effect.effect === 'calm') {
-                        const potion = "create ElixirPotion";
+                        console.log("create ElixirPotion");
+                        const potion = Elixir.create(this.ingredients.ingredients, "insanity");
                         return potion;
                     } else if (effect.effect === 'frenzy') {
-                        const potion = "create VenomPotion";
+                        console.log("create VenomPotion");
+                        const potion = Venom.create(this.ingredients.ingredients, "insanity");
                         return potion;
                     }
                 } else {
                     if (effect.effect === 'boost') {
-                        const potion = "create ElixirPotion";
+                        console.log("create ElixirPotion");                        
+                        const potion = Elixir.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
                     } else if (effect.effect === 'setback') {
-                        const potion = "create VenomPotion";
+                        console.log("create VenomPotion");
+                        console.log("line88 cauldron");
+                        
+                        console.log(this.ingredients.ingredients[0]);
+                        const potion = Venom.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
                     }
                 }

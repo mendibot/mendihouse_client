@@ -16,18 +16,22 @@ export default class Venom extends Potion {
     }
 
     static create(ingredients, attribute: string) {
-   
-        // Se obtiene el menor nivel de modificador entre todos los ingredientes
-        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients, attribute);
-
-        // Se crea el String completo del nombre de la pocion
-        const name = capitalizeFirstLetter(ingredientModifier) + capitalizeFirstLetter(attribute) +" Venom";
 
         // Calcular el valor que se va a incrementar del atributo
         const decreaseValue = calculateDecreasePoints(ingredients, attribute);
 
         // Calcular la duracion de la pocion
         const duration: number = calculatePotionDuration(ingredients, attribute);
+
+        // Se obtiene el menor nivel de modificador entre todos los ingredientes
+        const ingredientModifier = (Math.abs(decreaseValue) === 20) ? "Greater " :
+            (Math.abs(decreaseValue) === 15) ? "" :
+                (Math.abs(decreaseValue) === 10) ? "Lesser " :
+                    (Math.abs(decreaseValue) === 5) ? "Least " : "";
+
+        // Se crea el String completo del nombre de la pocion
+        const name = ingredientModifier + capitalizeFirstLetter(attribute) +" Venom";
+
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
         const modifiers: Modifiers = createModifierObjectWithTheCorrectValues(attribute, decreaseValue);
