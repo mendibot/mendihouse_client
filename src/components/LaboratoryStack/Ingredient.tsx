@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Modal } from 'react-native';
+import { Modal, Animated } from 'react-native';
 import styled from 'styled-components/native';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 import LinearGradient from 'react-native-linear-gradient';
 
-const Ingredient = ({ ingredient, onAdd, onRemove }) => {
+const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnabled }) => {
     const { _id, name, description, value, effects, image } = ingredient;
     let effect = effects[0];
 
@@ -25,9 +25,14 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
             {/* Button Container for Add and Remove buttons */}
             <ActionButtonContainer>
                 {onAdd && (
-                    <AddButton onPress={() => { onAdd(ingredient); }}>
-                        <ButtonText>ADD</ButtonText>
-                    </AddButton>
+                     <Animated.View style={{ opacity: addButtonOpacity }}>
+                     <AddButton 
+                     onPress={() => { onAdd(ingredient); }}
+                     disabled={!isButtonEnabled}  // Disable the button if not centered
+                     >
+                         <ButtonText>ADD</ButtonText>
+                     </AddButton>
+                 </Animated.View>
                 )}
             </ActionButtonContainer>
             
@@ -97,7 +102,7 @@ const ActionButtonContainer = styled.View`
 const AddButton = styled.TouchableOpacity`
     padding: 8px;
     border-radius: 5px;
-    width: 80%;
+    width: 100%;
     border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
     background: rgba(0,0,0,.2);
 `;
@@ -105,7 +110,7 @@ const AddButton = styled.TouchableOpacity`
 const ButtonText = styled.Text`
     color: ${CONSTANTS.MAIN_BORDER_COLOR}; 
     font-family: kaotika-font-bold;
-    font-size: 14px;
+    font-size: 18px;
     text-align: center;
 `;
 

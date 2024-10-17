@@ -59,6 +59,9 @@ const LaboratoryScreen = () => {
   const [filteredAttribute, setFilteredAttribute] = useState<string | null>(null);
   const [filteredModifier, setFilteredModifier] = useState<string | null>(null);
 
+  // -- Track centered index -- //
+  const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
+
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
   // --------------------------- //
@@ -233,7 +236,18 @@ const LaboratoryScreen = () => {
   };
 
 
-  const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true });
+  // Handle scroll to calculate the index of the centered item
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+    {
+      useNativeDriver: true,
+      listener: (event) => {
+        const contentOffsetX = event.nativeEvent.contentOffset.x;
+        const index = Math.round(contentOffsetX / CONSTANTS.ITEM_SIZE) +1; // Calculate centered item index
+        setCenteredIndex(index); // Set the centered index
+      },
+    }
+  );
 
   // Faster loading animation
   const getItemLayout = (data, index) => ({
@@ -271,6 +285,20 @@ const LaboratoryScreen = () => {
       extrapolate: 'clamp',
     });
 
+    const opacity = scrollX.interpolate({
+      inputRange,
+      outputRange: [1, 1, 1],  // Fully visible only when centered
+      extrapolate: 'clamp',
+    });
+     // Opacity specifically for the "Add" button (make it disappear near edges)
+      const addButtonOpacity = scrollX.interpolate({
+      inputRange,
+      outputRange: [0, 1, 0], // Fully visible in the center, invisible on the sides
+      extrapolate: 'clamp',
+      });
+     // Check if the item is centered (index should be equal to the centered index)
+     const isButtonEnabled = centeredIndex === index;
+
     if (!item || !item.name) {
       return <DummyContainer />; // Render DummyContainer if there's no title
     }
@@ -282,12 +310,15 @@ const LaboratoryScreen = () => {
             transform: [{ scale }, { translateY }],
             zIndex, 
             elevation: zIndex,
+            opacity: 1,
           }}
         >
           <Ingredient
             ingredient={item}
             onAdd={handleAdd} // Muestra el botón para agregar
             onRemove={handleRemove} // Asegúrate de pasar esto al componente Ingredient también
+            addButtonOpacity={addButtonOpacity} // Pass the animated opacity to Ingredient component
+            isButtonEnabled={isButtonEnabled} // Enable Add button only if centered
           />
         </Animated.View>
       </IngredientCard>
@@ -355,6 +386,8 @@ const LaboratoryScreen = () => {
             horizontal
             snapToInterval={CONSTANTS.ITEM_SIZE}
             getItemLayout={getItemLayout}
+            initialNumToRender={3}  // Set the number of items to render initially
+            windowSize={3}  // Number of items FlatList keeps in memory outside of the visible window
             decelerationRate={0}
             scrollEventThrottle={16}
             contentContainerStyle={{
