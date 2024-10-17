@@ -42,8 +42,6 @@ const LaboratoryScreen = () => {
   const { playerData } = usePlayerData();
   const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
-  const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [potionDetails, setPotionDetails] = useState(null);
   const scrollX = useRef(new Animated.Value(0)).current
   
@@ -79,19 +77,20 @@ const LaboratoryScreen = () => {
         console.log("-------INGREDIENTS--------");     
         console.log(ingredientsData);
 
-        console.log("-------DISEASES--------");     
+        console.log("-------DISEASES--------");  
+        console.log(diseasesData)   
         console.log(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
-          ////Create the ingredients
+          // Create the ingredients
           const ingredientss = PotionIngredients.load(ingredientsData.data);
 
           // Create the cauldron with the ingredient instances
           const cauldron = new Cauldron(ingredientss,diseasesData.data);
           const ingredients = cauldron.ingredients.ingredients;
            
-         //Pruebas
+          // Tests
           const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
           console.log("-----Potion result 1 (2 ingredientes)-----");
           console.log(potionResult1); 
@@ -119,9 +118,6 @@ const LaboratoryScreen = () => {
 
     fetchData();
 
-
-
-
     return () => {
       isMounted = false; // cleanup on unmount
     };
@@ -141,7 +137,6 @@ const LaboratoryScreen = () => {
   }, [roleIngredients]);
 
   
-
   // ------------------------------- //
   // -----   LOGIC FUNCTIONS   ----- //
   // ------------------------------- //
