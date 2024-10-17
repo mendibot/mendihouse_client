@@ -1,5 +1,7 @@
+import Antidote from "../potions/Antidote";
 import Elixir from "../potions/Elixir";
 import Essence from "../potions/Essence";
+import Poison from "../potions/Poison";
 import Stench from "../potions/Stench";
 import Venom from "../potions/Venom";
 import Ingredients from "./ingredients.mjs";
@@ -112,7 +114,9 @@ class Cauldron {
             });
 
             if (matchingIngredients.length === requiredEffects.length) {
-                const potion = "AntidotePotion";
+                console.log("create antidotePotion");
+                
+                const potion = Antidote.create(disease);
                 return potion;
             }
         }
@@ -133,7 +137,9 @@ class Cauldron {
             });
 
             if (matchingIngredients.length === requiredEffects.length) {
-                const potion = "PoisonPotion";
+                console.log("create poisonPotion");
+                
+                const potion = Poison.create(disease);
                 return potion;
             }
         }
