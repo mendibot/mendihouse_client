@@ -3,6 +3,8 @@ import { Modal, StyleSheet, Text } from 'react-native';
 import styled from 'styled-components/native';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants';
 import { scale } from '../../utils/scaling';
+import { capitalizeFirstLetter } from '../../utils/utils';
+import { ModifierAttribute } from './Ingredient';
 
 const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
@@ -29,7 +31,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 					<ModalContent>
 						<ModalTitle>{name}</ModalTitle>
 						<ModalValue>Value: {value}</ModalValue>
-						<ModalEffects>Effects: {effects.join(', ')}</ModalEffects>
+						<ModifierAttribute effect={effects[0]} />
 						<CloseButton onPress={handleCloseModal}>
 								<ButtonText>Close</ButtonText>
 						</CloseButton>
@@ -89,6 +91,7 @@ const RemoveButton = styled.TouchableOpacity`
 `;
 
 const CloseButton = styled.TouchableOpacity`
+	margin-top:15px;
 	background-color: ${MAIN_BORDER_COLOR};
 	padding: 8px 16px;
 	border-radius: 5px;
@@ -129,17 +132,11 @@ const ModalTitle = styled.Text`
 `;
 
 const ModalValue = styled.Text`
+	opacity: .8;
 	font-size: 25px;
-	color: #333;
-	margin-bottom: 5px;
+	color: ${MAIN_BORDER_COLOR};
 	font-family: kaotika-font-bold;
-`;
-
-const ModalEffects = styled.Text`
-	font-size: 20px;
-	color: #888;
 	margin-bottom: 15px;
-	font-family: kaotika-font-bold;
 `;
 
 const ButtonText = styled.Text`

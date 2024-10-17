@@ -37,7 +37,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
 export default Ingredient;
 
-const ModifierAttribute = ({effect}) => {
+export const ModifierAttribute = ({effect}) => {
 
     const MODIFIERS = ['least', 'lesser', 'greater'];
     const ATTRIBUTES = ['intelligence', 'dexterity', 'charisma', 'constitution', 'strength', 'insanity', 'hit_points'];
