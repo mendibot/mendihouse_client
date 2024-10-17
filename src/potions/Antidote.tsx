@@ -48,12 +48,32 @@ function createModifierObjectWithTheCorrectValues(disease: Disease) {
 
 
     // Los atributos que tienen rango para crear un valor aleatorio
+
+    // Calcular el valor para el atributa para asignar a charisma
+    const valueCharisma = calculateRandomValueForAttributes(disease, "charisma");
+    modifiers.charisma = valueCharisma;
+
+    // Calcular el valor para el atributa para asignar a dexterity
+    const valueDexterity = calculateRandomValueForAttributes(disease, "dexterity");
+    modifiers.dexterity = valueDexterity;
+
+    // Calcular el valor para el atributa para asignar a constitution
+    const valueConstitution = calculateRandomValueForAttributes(disease, "constitution");
+    modifiers.constitution = valueConstitution;
+
+    // Calcular el valor para el atributa para asignar a strength
+    const valueStrength = calculateRandomValueForAttributes(disease, "strength");
+    modifiers.strength = valueStrength;
+
+    // Calcular el valor para el atributa para asignar a hit_points
     const valueHitPoints = calculateRandomValueForAttributes(disease, "hit_points");
     modifiers.hit_points = valueHitPoints;
 
+    // Calcular el valor para el atributa para asignar a intelligence
     const valueIntelligence = calculateRandomValueForAttributes(disease, "intelligence");
     modifiers.intelligence = valueIntelligence;
 
+    // Calcular el valor para el atributa para asignar a insanity
     const valueInsanity = calculateRandomValueForAttributes(disease, "insanity");
     modifiers.insanity = valueInsanity;
 
@@ -95,15 +115,7 @@ function calculateRandomValueForAttributes(disease: Disease, attribute: string):
                             0;
             break;
 
-        // Si el atributo a calcular es 'intelligence'
-        case "intelligence":
-            value = (modifier === "least") ? Math.floor(Math.random() * (Antidote_Values.LEAST_RESTORE_INTELLIGENCE.max - Antidote_Values.LEAST_RESTORE_INTELLIGENCE.min)) + Antidote_Values.LEAST_RESTORE_INTELLIGENCE.min :
-                (modifier === "lesser") ? Math.floor(Math.random() * (Antidote_Values.LESSER_RESTORE_INTELLIGENCE.max - Antidote_Values.LESSER_RESTORE_INTELLIGENCE.min)) + Antidote_Values.LESSER_RESTORE_INTELLIGENCE.min :
-                    (modifier === "nada") ? Math.floor(Math.random() * (Antidote_Values.RESTORE_INTELLIGENCE.max - Antidote_Values.RESTORE_INTELLIGENCE.min)) + Antidote_Values.RESTORE_INTELLIGENCE.min :
-                        (modifier === "greater") ? Math.floor(Math.random() * (Antidote_Values.GREATER_RESTORE_INTELLIGENCE.max - Antidote_Values.GREATER_RESTORE_INTELLIGENCE.min)) + Antidote_Values.GREATER_RESTORE_INTELLIGENCE.min :
-                            0;
-            break;
-
+       
         // Si el atributo a calcular es 'insanity'
         case "insanity":
             value = (modifier === "least") ? - (Math.floor(Math.random() * (Antidote_Values.LEAST_RESTORE_INSANITY.max - Antidote_Values.LEAST_RESTORE_INSANITY.min)) + Antidote_Values.LEAST_RESTORE_INSANITY.min) :
@@ -113,7 +125,15 @@ function calculateRandomValueForAttributes(disease: Disease, attribute: string):
                             0;
             break;
 
+             
+        // Si el atributo a calcular es 'intelligence'
+    
         default:
+            value = (modifier === "least") ? Math.floor(Math.random() * (Antidote_Values.LEAST_RESTORE.max - Antidote_Values.LEAST_RESTORE.min)) + Antidote_Values.LEAST_RESTORE.min :
+                (modifier === "lesser") ? Math.floor(Math.random() * (Antidote_Values.LESSER_RESTORE.max - Antidote_Values.LESSER_RESTORE.min)) + Antidote_Values.LESSER_RESTORE.min :
+                    (modifier === "nada") ? Math.floor(Math.random() * (Antidote_Values.RESTORE.max - Antidote_Values.RESTORE.min)) + Antidote_Values.RESTORE.min :
+                        (modifier === "greater") ? Math.floor(Math.random() * (Antidote_Values.GREATER_RESTORE.max - Antidote_Values.GREATER_RESTORE.min)) + Antidote_Values.GREATER_RESTORE.min :
+                            0;
             break;
     }
 
