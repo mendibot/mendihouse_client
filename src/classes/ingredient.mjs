@@ -50,6 +50,21 @@ class Ingredient {
         }
         return this.effects.filter(effect => commonAttributes.has(effect.attribute));
     }
+    findCommonEffectsMultipleSet(...otherIngredients) {
+        if (otherIngredients.length === 0) {
+            return [];
+        }
+        let commonEffects = new Set(this.effects.map(effect => effect.effect));
+
+        for (let ingredient of otherIngredients) {
+            const effects = new Set(ingredient.effects.map(effect => effect.effect));
+            commonEffects = new Set([...commonEffects].filter(eff => effects.has(eff)));
+            if (commonEffects.size === 0) {
+                break; 
+            }
+        }
+        return this.effects.filter(effect => commonEffects.has(effect.effect));
+    }
 
 
     hasEffect(effect){
