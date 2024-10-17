@@ -66,17 +66,15 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			setFilteredPotionType(null);
 			return
 		}
-		
 		setFilteredPotionType(pressedPotionType);
 	}
 
 	// -- Filter / Clear filter logistic. -- //
 
-	// Executed after tapping "Filter Ingredients" button.
-	const handleFilterButton = () => {
+	// Executed after changing any filter.
+	useEffect(() => {
 		calculateFilter();
-		closeModal();
-	}
+	}, [filteredPotionType, filteredAttribute, filteredModifier]);
 	
 	const calculateFilter = () => {
 		console.log(" ==== calculateFilter ===");
@@ -137,7 +135,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			<FadeInView style={{flex:1, justifyContent: 'center' }}>
 				<ModalContainer>
 					
-					{/* <CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton> */}
+					<CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton>
 
 					<KaotikaText style={{paddingTop: 10}}>Ingredients Filter</KaotikaText>
 
@@ -186,7 +184,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 					</Row>
 
 					<ButtonContainer>
-						<Button text={"Filter Ingredients"} onPress={handleFilterButton} />
+						{/* <Button text={"Filter Ingredients"} onPress={handleFilterButton} /> */}
 						<Button text={"Clear Filter"} onPress={handleClearFilter} />
 					</ButtonContainer>
 				</ModalContainer>
@@ -255,7 +253,7 @@ const POTION_TYPES_ATTRIBUTES = [
 const Button = ({text, onPress}) => {
 	return (
 		<CustomButton onPress={onPress}>
-			<KaotikaText>{text}</KaotikaText>
+			<ButtonText>{text}</ButtonText>
 		</CustomButton>
 	);
 }
@@ -322,11 +320,14 @@ const ButtonContainer = styled.View`
 `
 
 const CustomButton = styled.TouchableOpacity`
-	background: ${BLUE_BACKGROUND};
+	background: ${MAIN_BORDER_COLOR};
 	justify-content:center;
 	padding: 2%;
-	border: 1px solid ${MAIN_BORDER_COLOR};
 	border-radius: 5px;
+`
+const ButtonText = styled.Text`
+	font-family: kaotika-font-bold;
+	font-size: 25px;
 `
 
 const styles = StyleSheet.create({

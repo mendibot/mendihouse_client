@@ -67,7 +67,6 @@ const LaboratoryScreen = () => {
 
     setLoadingMessage('Getting ingredients for laboratory');
     let isMounted = true; // flag to track if component is mounted
-    setLoading(true);
     
     const fetchData = async () => {
       try {
@@ -166,6 +165,7 @@ const LaboratoryScreen = () => {
     setFilteredAttribute(null);
     setFilteredModifier(null);
     setDisplayedIngredients(roleIngredients);
+    setShowFilterModal(false);
   };
 
 
