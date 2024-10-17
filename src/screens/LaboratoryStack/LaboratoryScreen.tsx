@@ -43,9 +43,10 @@ const LaboratoryScreen = () => {
   const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [potionDetails, setPotionDetails] = useState(null);
+  const [diseases, setDiseases] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
-  
+
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
   const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>(null);
@@ -61,7 +62,7 @@ const LaboratoryScreen = () => {
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
   // --------------------------- //
-  
+
   useEffect(() => {
 
 
@@ -75,34 +76,14 @@ const LaboratoryScreen = () => {
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
 
-        console.log("-------INGREDIENTS--------");     
-        console.log(ingredientsData);
 
-        console.log("-------DISEASES--------");  
-        console.log(diseasesData.data);
+        setDiseases(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
-          // Create the ingredients
-          const ingredientss = PotionIngredients.load(ingredientsData.data);
+          // ////Create the ingredients
+          // const ingredientss = PotionIngredients.load(ingredientsData.data);
 
-          // Create the cauldron with the ingredient instances
-          const cauldron = new Cauldron(ingredientss,diseasesData.data);
-          const ingredients = cauldron.ingredients.ingredients;
-           
-          // Tests
-          const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
-          console.log("-----Potion result 1 (2 ingredientes)-----");
-          console.log(potionResult1); 
-       
-          const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
-          console.log("-----Potion result 2 (3 ingredientes)-----");
-          console.log(potionResult2); 
-
-          const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
-          console.log("-----Potion result 3 (4 ingredientes)-----");
-          console.log(potionResult3); 
-    
           if (isMounted && ingredientsData.success) {
             setAllIngredients(ingredientsData.data);
             setLoading(false);
@@ -133,7 +114,7 @@ const LaboratoryScreen = () => {
     setDisplayedIngredients(roleIngredients);
   }, [roleIngredients]);
 
-  
+
   // ------------------------------- //
   // -----   LOGIC FUNCTIONS   ----- //
   // ------------------------------- //
@@ -152,7 +133,7 @@ const LaboratoryScreen = () => {
     console.log(`Adding ingredient: ${ingredient.name}`);
   };
 
-  
+
   // Remove the ingredient by filtering out the one with the specified key
   const handleRemove = (ingredientKey) => {
     setSelectedIngredients((prevIngredients) =>
@@ -175,7 +156,7 @@ const LaboratoryScreen = () => {
   // Executed after clicking "Clear Filter" button
   const handleClearFilter = () => {
     // If has a filter reset the scroll, otherwise keep the scroll as it is.
-    if (filteredPotionType || filteredAttribute || filteredModifier ) {
+    if (filteredPotionType || filteredAttribute || filteredModifier) {
       scrollToStart();
     }
     setFilteredPotionType(null);
@@ -228,16 +209,16 @@ const LaboratoryScreen = () => {
     }
 
     // Create the cauldron with the selected ingredients
-    // const cauldron = new Cauldron(selectedIngredients);
-    // const potionResult = cauldron.createPotion(selectedIngredients);
+    ////Create the ingredients
+    const ingredientss = PotionIngredients.load(selectedIngredients);
 
-    const potionResult = {
-      name: "Mordor Potion",
-      modifiers: {
-        insanity: 0,
-        hp: 20
-      }
-    }
+    // Create the cauldron with the ingredient instances
+    const cauldron = new Cauldron(ingredientss, diseases);
+    const ingredients = cauldron.ingredients.ingredients;
+
+    const potionResult = cauldron.createPotion(ingredients);
+
+    console.log(potionResult);
 
     setPotionDetails(potionResult);
 
@@ -249,8 +230,8 @@ const LaboratoryScreen = () => {
   };
 
 
-  const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {useNativeDriver: true});
-  
+  const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true });
+
   // Faster loading animation
   const getItemLayout = (data, index) => ({
     length: CONSTANTS.ITEM_SIZE,
@@ -267,8 +248,8 @@ const LaboratoryScreen = () => {
 
     const inputRange = [
       (index - 2) * CONSTANTS.ITEM_SIZE,
-      (index - 1)  * CONSTANTS.ITEM_SIZE,
-       index   * CONSTANTS.ITEM_SIZE,
+      (index - 1) * CONSTANTS.ITEM_SIZE,
+      index * CONSTANTS.ITEM_SIZE,
     ];
 
     const translateY = scrollX.interpolate({
@@ -291,7 +272,7 @@ const LaboratoryScreen = () => {
       return <DummyContainer />; // Render DummyContainer if there's no title
     }
 
-    return(
+    return (
       <IngredientCard>
         <Animated.View
           style={{
@@ -306,8 +287,8 @@ const LaboratoryScreen = () => {
             onRemove={handleRemove} // Asegúrate de pasar esto al componente Ingredient también
           />
         </Animated.View>
-    </IngredientCard>
-    )  
+      </IngredientCard>
+    )
   }
 
   if (loading) {
@@ -340,7 +321,7 @@ const LaboratoryScreen = () => {
 
         {/* FILTER BUTTONS ROW */}
         <FilterContainer>
-            <Row>
+          <Row>
             <FilterButton onPress={handleFilterButton}>
               <KaotikaText>Filter</KaotikaText>
             </FilterButton>
@@ -357,29 +338,29 @@ const LaboratoryScreen = () => {
 
         {/* INGREDIENTS WHEEL */}
         <IngredientsContainer>
-            <Animated.FlatList
-              ref={flatListRef}
-              showsHorizontalScrollIndicator={false}
-              data={[ 
-                { key: 'left-spacer' }, 
-                ...displayedIngredients,
-                { key: 'right-spacer' }
-              ]}
-              keyExtractor={(item) => item.key}
-              horizontal
-              snapToInterval={CONSTANTS.ITEM_SIZE}
-              getItemLayout={getItemLayout}
-              decelerationRate={0}
-              scrollEventThrottle={16}
-              contentContainerStyle={{
-                alignItems: 'center'
-              }}
-              onScroll={handleScroll}
-              renderItem={({ item, index }) => renderItem(item,index)}
+          <Animated.FlatList
+            ref={flatListRef}
+            showsHorizontalScrollIndicator={false}
+            data={[
+              { key: 'left-spacer' },
+              ...displayedIngredients,
+              { key: 'right-spacer' }
+            ]}
+            keyExtractor={(item) => item.key}
+            horizontal
+            snapToInterval={CONSTANTS.ITEM_SIZE}
+            getItemLayout={getItemLayout}
+            decelerationRate={0}
+            scrollEventThrottle={16}
+            contentContainerStyle={{
+              alignItems: 'center'
+            }}
+            onScroll={handleScroll}
+            renderItem={({ item, index }) => renderItem(item, index)}
           />
         </IngredientsContainer>
 
-        
+
         {/* SELECTED INGREDIENTS ROW */}
         <SelectedIngredientsContainer>
           {Array.from({ length: 4 }, (_, index) => (
@@ -388,19 +369,19 @@ const LaboratoryScreen = () => {
                 <SelectedIngredients
                   ingredient={selectedIngredients[index]}
                   onRemove={() => handleRemove(selectedIngredients[index].key)} // Pass removal function
-                  onInfo={() => {/* Handle info action */}} // Info action if needed
+                  onInfo={() => {/* Handle info action */ }} // Info action if needed
                   showDetails={false} // Hide extra details
                 />
-                ) : (
-              <EmptySlot /> // Render an empty slot if no ingredient is available
-            )}
+              ) : (
+                <EmptySlot /> // Render an empty slot if no ingredient is available
+              )}
             </SelectedIngredientPoster>
-         ))}
+          ))}
         </SelectedIngredientsContainer>
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-          <CreatePotionButton potionDetails = {potionDetails} handleCreatePotion={handleCreatePotion} />
+          <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
         </ButtonContainer>
 
       </MainContainer>
@@ -443,7 +424,7 @@ const FilterButton = styled.TouchableOpacity`
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 3px;
 `;
- 
+
 // -- INGREDIENTS WHEEL -- //
 const IngredientsContainer = styled.View`
   height: 50%;  

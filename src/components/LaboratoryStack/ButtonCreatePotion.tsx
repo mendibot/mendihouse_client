@@ -30,7 +30,7 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
               onRequestClose={closeModal}
             >
               <ModalContainer>
-                <ModalContent>
+                {/* <ModalContent>
                   <KaotikaText style={styles.modalTitle}>Potion Created!</KaotikaText>
                   <>
                     <Text style={styles.potionName}>Name: {potionDetails.name}</Text>
@@ -44,7 +44,7 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
                   <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
                     <Text style={styles.closeButtonText}>Close</Text>
                   </TouchableOpacity>
-                </ModalContent>
+                </ModalContent> */}
               </ModalContainer>
             </Modal>
           )}

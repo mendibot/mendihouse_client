@@ -3,7 +3,7 @@ import Ingredients from "./ingredients.mjs";
 
 
 class Cauldron {
-    constructor(ingredients,diseases) {
+    constructor(ingredients, diseases) {
         this.ingredients = ingredients;
         this.diseases = diseases;
     }
@@ -23,6 +23,7 @@ class Cauldron {
         const commonEffects = ingredient1.findCommonEffectsMultipleSet(...restIngredients);
 
         console.log('Efectos comunes basados en el atributo:', commonAttributeEffects);
+        console.log('Efectos comunes basados en el atributo:', commonEffects);
 
         //Create Essence/Stench/Venom/Elixir
         if (commonAttributeEffects.length > 0) {
@@ -85,42 +86,47 @@ class Cauldron {
         return "Potion failed";
     }
 
-    createAntidote(selectedIngredients, disease) {
-        console.log(`Creando antídoto para la enfermedad: ${disease.name}`);
+    createAntidote(selectedIngredients, diseases) {
 
-        const requiredEffects = disease.antidote_effects; 
+        for (let i = 0; i < diseases.length; i++) {
+            const disease = diseases[i];
 
-        const matchingIngredients = selectedIngredients.filter(ingredient =>
-            ingredient.effects.some(effect => requiredEffects.includes(effect))
-        );
+            const requiredEffects = disease.antidote_effects;
 
-        console.log("Ingredientes que contienen los efectos necesarios para el antídoto:", matchingIngredients);
+            const matchingIngredients = selectedIngredients.filter(ingredient => {
+                const effects = ingredient.effects.map(effect => effect.fullName);
+                return effects.some(effect => requiredEffects.includes(effect));
+            });
 
-        if (matchingIngredients.length === requiredEffects.length) {
-            const potion = "AntidotePotion";
-            return potion;
+            if (matchingIngredients.length === requiredEffects.length) {
+                const potion = "AntidotePotion";
+                return potion;
+            }
         }
 
         return "Failed Potion";
     }
 
-    createPoison(selectedIngredients, disease) {
-        console.log(`Creando veneno para la enfermedad: ${disease.name}`);
+    createPoison(selectedIngredients, diseases) {
 
-        const requiredEffects = disease.poison_effects; 
+        for (let i = 0; i < diseases.length; i++) {
+            const disease = diseases[i];
 
-        const matchingIngredients = selectedIngredients.filter(ingredient =>
-            ingredient.effects.some(effect => requiredEffects.includes(effect))
-        );
+            const requiredEffects = disease.poison_effects;
 
-        console.log("Ingredientes que contienen los efectos necesarios para el veneno:", matchingIngredients);
+            const matchingIngredients = selectedIngredients.filter(ingredient => {
+                const effects = ingredient.effects.map(effect => effect.fullName);
+                return effects.some(effect => requiredEffects.includes(effect));
+            });
 
-        if (matchingIngredients.length === requiredEffects.length) {
-            const potion = "PoisonPotion";
-            return potion;
+            if (matchingIngredients.length === requiredEffects.length) {
+                const potion = "PoisonPotion";
+                return potion;
+            }
         }
 
-        return "Failed potion";
+        return "Failed Potion";
+
     }
 
 }
