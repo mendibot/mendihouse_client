@@ -1,0 +1,151 @@
+import React, { useState } from 'react';
+import { Modal } from 'react-native';
+import styled from 'styled-components/native';
+import * as CONSTANTS from '../../constants/constants.tsx';
+import { capitalizeFirstLetter } from '../../utils/utils.js';
+import LinearGradient from 'react-native-linear-gradient';
+
+const Ingredient = ({ ingredient, onAdd, onRemove }) => {
+    const { _id, name, description, value, effects, image } = ingredient;
+    let effect = effects[0];
+
+    return (
+
+        <Card>
+            {/* Ingredient Image */}
+            <Image source={image} />
+
+            {/*ATTRIBUTES */}
+            <Content>
+                <Name numberOfLines={1}>{name}</Name>
+                <Value>{value}</Value>
+                <ModifierAttribute effect={effect} />
+            </Content>
+
+            {/* Button Container for Add and Remove buttons */}
+            <ActionButtonContainer>
+                {onAdd && (
+                    <AddButton onPress={() => { onAdd(ingredient); }}>
+                        <ButtonText>ADD</ButtonText>
+                    </AddButton>
+                )}
+            </ActionButtonContainer>
+            
+        </Card>
+    );
+};
+
+export default Ingredient;
+
+const ModifierAttribute = ({effect}) => {
+
+    const MODIFIERS = ['least', 'lesser', 'greater'];
+    const ATTRIBUTES = ['intelligence', 'dexterity', 'charisma', 'constitution', 'strength', 'insanity', 'hit_points'];
+         
+    let modifier = MODIFIERS.find(modifier => effect.includes(modifier));
+    modifier = capitalizeFirstLetter(modifier);
+    
+    let attribute = ATTRIBUTES.find(attribute => effect.includes(attribute));
+    attribute = attribute?.split('_')
+                         .map((word) => capitalizeFirstLetter(word))
+                         .join(' ');
+
+    return (
+        <LabelContainer>
+            {modifier && <Label>{modifier}</Label>}
+            {attribute && <Label>{attribute}</Label>}
+        </LabelContainer>
+    )
+
+}
+
+const Card = styled(LinearGradient).attrs({
+    colors: [CONSTANTS.BLUE_BACKGROUND, '#16161a'], // Colors of the background gradient
+    start: { x: 0.5, y: 0 }, 
+    end: { x: 0.5, y: 1 }, 
+})`
+    padding: 5px;
+    border-radius: 8px;
+    flex-direction: column; /* Apila la imagen sobre los botones */
+    align-items: center; /* Centra el contenido horizontalmente */
+    justify-content: center;
+    shadow-color: #000;
+    shadow-opacity: 0.25;
+    shadow-radius: 3.84px;
+    elevation: 5;
+    width: ${CONSTANTS.ITEM_SIZE}px; /* Igual que en el contenedor del póster de laboratorio */
+    margin-right: ${CONSTANTS.SPACING}px;
+    border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
+`;
+
+const Image = styled.Image`
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    margin-bottom: 12px; /* Space between the image and the buttons */
+`;
+
+const ActionButtonContainer = styled.View`
+    flex-direction: row; /* Keep buttons in a row */
+    justify-content: center; /* Center action buttons */
+    width: 100%;
+    align-items: center;
+    padding-horizontal: 0px;
+    margin-bottom: 8px; /* Space between action buttons and info button */
+`;
+
+const AddButton = styled.TouchableOpacity`
+    padding: 8px;
+    border-radius: 5px;
+    width: 80%;
+    border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
+    background: rgba(0,0,0,.2);
+`;
+    
+const ButtonText = styled.Text`
+    color: ${CONSTANTS.MAIN_BORDER_COLOR}; 
+    font-family: kaotika-font-bold;
+    font-size: 14px;
+    text-align: center;
+`;
+
+const Content = styled.View`
+    align-items: center;
+    margin-bottom: 8px;
+`;
+
+const Name = styled.Text`
+	font-family: kaotika-font-bold;
+    color: ${CONSTANTS.MAIN_BORDER_COLOR}; 
+    font-size: 23px;
+    text-align: center;
+    margin-bottom: 4px;
+`;
+
+const Value = styled.Text`
+    font-family: kaotika-font-bold;
+    color: ${CONSTANTS.MAIN_BORDER_COLOR}; 
+    font-size: 20px;
+    opacity: .8;
+    margin-bottom: 4px;
+`;
+
+const LabelContainer = styled.View`
+    flex-direction:row;
+    justify-content: space-between;
+    gap: 10px;
+`
+
+const Label = styled.Text`
+    font-family: kaotika-font-bold;
+    opacity: .7;
+    color: ${CONSTANTS.MAIN_BORDER_COLOR};
+    border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
+    background: rgba(0,0,0,.4);
+    font-size: 15px;
+    text-align: center;
+    padding: 3px;
+    border-radius: 3px;
+`;
+
+

@@ -6,9 +6,9 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
-import Ingredient from '../../components/Ingredient.tsx';
-import SelectedIngredients from '../../components/SelectedIngredients.tsx';
-import CreatePotionButton from '../../components/ButtonCreatePotion.tsx';
+import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
+import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
+import CreatePotionButton from '../../components/LaboratoryStack/ButtonCreatePotion.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
 import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
@@ -273,13 +273,12 @@ const LaboratoryScreen = () => {
 
     const translateY = scrollX.interpolate({
       inputRange,
-      outputRange: [25, -25, 25],
-      //extrapolate: 'clamp',
+      outputRange: [35, -15, 35],
     });
 
     const scale = scrollX.interpolate({
       inputRange,
-      outputRange: [1, 1.2, 1],
+      outputRange: [0.95, 1.15, 0.95],
     });
 
     const zIndex = scrollX.interpolate({
@@ -287,7 +286,7 @@ const LaboratoryScreen = () => {
       outputRange: [0, 1, 0],
       extrapolate: 'clamp',
     });
-    
+
     if (!item || !item.name) {
       return <DummyContainer />; // Render DummyContainer if there's no title
     }
@@ -297,8 +296,8 @@ const LaboratoryScreen = () => {
         <Animated.View
           style={{
             transform: [{ scale }, { translateY }],
-            zIndex, // Asigna el zIndex interpolado
-            elevation: zIndex, // Para Android
+            zIndex, 
+            elevation: zIndex,
           }}
         >
           <Ingredient
@@ -454,16 +453,6 @@ const IngredientCard = styled.View`
   width: ${CONSTANTS.ITEM_SIZE}px; 
 `;
 
-
-const IngredientPoster = styled.View``
-
-// const IngredientPoster = styled.View`
-//   margin-horizontal: ${CONSTANTS.SPACING}px;
-//   padding: ${CONSTANTS.SPACING * 1.5}px;
-//   align-items: center;
-//   border-radius: 10px;
-// `;
-
 const DummyContainer = styled.View`
   width: ${CONSTANTS.SPACER_ITEM_SIZE}px;
 `
@@ -479,14 +468,13 @@ const SelectedIngredientsContainer = styled.View`
 
 // Ingredinets container
 const SelectedIngredientPoster = styled.View`
-  width: ${SQUARE_ITEM_SIZE / 1.5}px; 
+  width: ${CONSTANTS.SELECTED_INGREDIENT_WIDTH}px; 
   height: 100%; 
   align-items: center;
   justify-content: center; 
   border-radius: 10px;
   background-color: rgba(0, 0, 0, 0.4); 
   border: 1px solid ${MAIN_BORDER_COLOR};
-
 `;
 
 const EmptySlot = styled.View`

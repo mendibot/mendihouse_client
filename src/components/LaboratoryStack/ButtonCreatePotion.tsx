@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import styled from 'styled-components/native';
-import KaotikaText from '../components/KaotikaText';
-import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
+import KaotikaText from '../KaotikaText.tsx';
+import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 
 const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);

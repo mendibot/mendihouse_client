@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Modal, StyleSheet, Text } from 'react-native';
 import styled from 'styled-components/native';
-import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants';
-import { scale } from '../utils/scaling';
+import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants';
+import { scale } from '../../utils/scaling';
 
 const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
