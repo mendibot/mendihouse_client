@@ -9,7 +9,7 @@ import KaotikaText from '../../components/KaotikaText';
 import FadeInView from '../../animations/FadeInView.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 
-export default function IngredientFilterModal({handleClearFilter, filteredPotionType, setFilteredPotionType, filteredAttribute, setFilteredAttribute, filteredModifier, setFilteredModifier, setShowModal, roleIngredients, displayedIngredients, setDisplayedIngredients}) {
+export default function IngredientFilterModal({scrollToStart, handleClearFilter, filteredPotionType, setFilteredPotionType, filteredAttribute, setFilteredAttribute, filteredModifier, setFilteredModifier, setShowModal, roleIngredients, displayedIngredients, setDisplayedIngredients}) {
 
 	// ---------------------- //
 	// -----   STATES   ----- //
@@ -124,6 +124,7 @@ export default function IngredientFilterModal({handleClearFilter, filteredPotion
 		}
 	
 		// Update displayed ingredients state.
+		scrollToStart();
 		setDisplayedIngredients(filtered);
 	}
 

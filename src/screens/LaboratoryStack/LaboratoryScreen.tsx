@@ -44,6 +44,7 @@ const LaboratoryScreen = () => {
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [potionDetails, setPotionDetails] = useState(null);
   const scrollX = useRef(new Animated.Value(0)).current
+  const flatListRef = useRef<FlatList>(null);
   
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
@@ -78,7 +79,6 @@ const LaboratoryScreen = () => {
         console.log(ingredientsData);
 
         console.log("-------DISEASES--------");  
-        console.log(diseasesData)   
         console.log(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
@@ -102,17 +102,14 @@ const LaboratoryScreen = () => {
           const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
           console.log("-----Potion result 3 (4 ingredientes)-----");
           console.log(potionResult3); 
-
     
           if (isMounted && ingredientsData.success) {
-            console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
             setAllIngredients(ingredientsData.data);
             setLoading(false);
           }
         }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
-        // Handle error here if needed, e.g., show a message to the user
       }
     };
 
@@ -168,8 +165,19 @@ const LaboratoryScreen = () => {
     setShowFilterModal(true);
   }
 
+  const scrollToStart = () => {
+    if (flatListRef.current) {
+      flatListRef.current.scrollToOffset({ offset: 0, animated: true });
+    }
+  };
+
+
   // Executed after clicking "Clear Filter" button
   const handleClearFilter = () => {
+    // If has a filter reset the scroll, otherwise keep the scroll as it is.
+    if (filteredPotionType || filteredAttribute || filteredModifier ) {
+      scrollToStart();
+    }
     setFilteredPotionType(null);
     setFilteredAttribute(null);
     setFilteredModifier(null);
@@ -212,11 +220,6 @@ const LaboratoryScreen = () => {
 
     return `Filter: ${filter.join(', ')}`;
   };
-  
-
-  // ------------------------------- //
-  // -----   LOGIC FUNCTIONS   ----- //
-  // ------------------------------- //
 
   const handleCreatePotion = () => {
     if (selectedIngredients.length < 2) {
@@ -329,6 +332,7 @@ const LaboratoryScreen = () => {
           roleIngredients={roleIngredients}
           displayedIngredients={displayedIngredients}
           setDisplayedIngredients={setDisplayedIngredients}
+          scrollToStart={scrollToStart}
         />
       )}
 
@@ -355,6 +359,7 @@ const LaboratoryScreen = () => {
         {/* INGREDIENTS WHEEL */}
         <IngredientsContainer>
             <Animated.FlatList
+              ref={flatListRef}
               showsHorizontalScrollIndicator={false}
               data={[ 
                 { key: 'left-spacer' }, 
@@ -366,7 +371,7 @@ const LaboratoryScreen = () => {
               snapToInterval={CONSTANTS.ITEM_SIZE}
               getItemLayout={getItemLayout}
               decelerationRate={0}
-              scrollEventThrottle={1}
+              scrollEventThrottle={16}
               contentContainerStyle={{
                 alignItems: 'center'
               }}
@@ -396,7 +401,7 @@ const LaboratoryScreen = () => {
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-        <CreatePotionButton potionDetails = {potionDetails} handleCreatePotion={handleCreatePotion} />
+          <CreatePotionButton potionDetails = {potionDetails} handleCreatePotion={handleCreatePotion} />
         </ButtonContainer>
 
       </MainContainer>
@@ -479,7 +484,6 @@ const SelectedIngredientPoster = styled.View`
   align-items: center;
   justify-content: center; 
   border-radius: 10px;
-
   background-color: rgba(0, 0, 0, 0.4); 
   border: 1px solid ${MAIN_BORDER_COLOR};
 
