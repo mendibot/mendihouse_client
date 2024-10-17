@@ -46,18 +46,18 @@ const LaboratoryScreen = () => {
   const [diseases, setDiseases] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
-
+  
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
   const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>(null);
   const [displayedIngredients, setDisplayedIngredients] = useState(null);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
-
+  
   // -- Filter States -- //
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
   const [filteredPotionType, setFilteredPotionType] = useState<string | null>(null);
   const [filteredAttribute, setFilteredAttribute] = useState<string | null>(null);
   const [filteredModifier, setFilteredModifier] = useState<string | null>(null);
-
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -65,28 +65,24 @@ const LaboratoryScreen = () => {
 
   useEffect(() => {
 
-
     setLoadingMessage('Getting ingredients for laboratory');
-
     let isMounted = true; // flag to track if component is mounted
-
-
+    setLoading(true);
+    
     const fetchData = async () => {
       try {
+        
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
-
 
         setDiseases(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
-          // ////Create the ingredients
+          // Create the ingredients
           // const ingredientss = PotionIngredients.load(ingredientsData.data);
-
           if (isMounted && ingredientsData.success) {
             setAllIngredients(ingredientsData.data);
-            setLoading(false);
           }
         }
       } catch (error) {
@@ -115,6 +111,13 @@ const LaboratoryScreen = () => {
   }, [roleIngredients]);
 
 
+  // When any filter state is changed update isFilterApplied state.
+  useEffect(() => {
+    // '!!' is used to make sure the evaluation returned is a boolean.
+    setIsFilterApplied(!!(filteredPotionType || filteredAttribute || filteredModifier));
+  }, [filteredPotionType, filteredAttribute, filteredModifier]);
+
+  
   // ------------------------------- //
   // -----   LOGIC FUNCTIONS   ----- //
   // ------------------------------- //
@@ -156,7 +159,7 @@ const LaboratoryScreen = () => {
   // Executed after clicking "Clear Filter" button
   const handleClearFilter = () => {
     // If has a filter reset the scroll, otherwise keep the scroll as it is.
-    if (filteredPotionType || filteredAttribute || filteredModifier) {
+    if (isFilterApplied) {
       scrollToStart();
     }
     setFilteredPotionType(null);
@@ -325,11 +328,13 @@ const LaboratoryScreen = () => {
             <FilterButton onPress={handleFilterButton}>
               <KaotikaText>Filter</KaotikaText>
             </FilterButton>
+            {isFilterApplied && 
             <FilterButton onPress={handleClearFilter}>
               <KaotikaText>Clear Filter</KaotikaText>
             </FilterButton>
+            }
           </Row>
-          {filteredPotionType || filteredAttribute || filteredModifier ? (
+          {isFilterApplied ? (
             <Row>
               <KaotikaText style={{ padding: '2%' }}>{getFilterLabel()}</KaotikaText>
             </Row>
