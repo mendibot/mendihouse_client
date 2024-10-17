@@ -19,6 +19,7 @@ import { Alert } from 'react-native';
 import { getDiseases } from '../../../api';
 
 
+
 interface IngredientType {
   key: string;
   name: string;
@@ -84,8 +85,6 @@ const LaboratoryScreen = () => {
           console.log(potionResult3); 
 
     
-
-     
         if (isMounted && ingredientsData.success) {
           //console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
           setIngredients(
@@ -97,6 +96,7 @@ const LaboratoryScreen = () => {
             { key: 'left-spacer' }, 
             ...ingredientsData.data, 
             { key: 'right-spacer' } 
+
         ]);
           
           setLoading(false);
