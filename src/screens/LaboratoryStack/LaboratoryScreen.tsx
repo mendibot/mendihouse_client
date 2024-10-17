@@ -35,7 +35,7 @@ const LaboratoryScreen = () => {
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
 
-  console.log(selectedIngredients);
+  //console.log(selectedIngredients);
 
   useEffect(() => {
 
@@ -47,7 +47,7 @@ const LaboratoryScreen = () => {
       try {
         const data = await getIngredients();
         if (isMounted && data.success) {
-          console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
+          //console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
           setIngredients(
             
             data.data, // Original movie data
@@ -83,13 +83,16 @@ const LaboratoryScreen = () => {
         }
         const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
         setSelectedIngredients(prev => [...prev, newIngredient]); // Add the ingredient to the selected list
-        console.log(`Adding ingredient: ${ingredient.name}`);
+        //console.log(`Adding ingredient: ${ingredient.name}`);
       
     };
 
-    const handleRemove = (ingredientId) => {
-    // Logic for removing the ingredient
-    console.log(`Removed ingredient with ID: ${ingredientId}`);
+      const handleRemove = (ingredientKey) => {
+      // Remove the ingredient by filtering out the one with the specified key
+      setSelectedIngredients((prevIngredients) =>
+        prevIngredients.filter((ingredient) => ingredient.key !== ingredientKey)
+      );
+      //console.log(`Removed ingredient with key: ${ingredientKey}`);
     };
 
 
@@ -193,7 +196,7 @@ const LaboratoryScreen = () => {
                         ingredient={item}
                         // Conditionally pass the onAdd function only for the middle ingredient
                         onAdd={highestIngredientIndex === index ? handleAdd : null} // Show button only for the highest elevated item
-                        onRemove={handleRemove} // Make sure to pass this to the Ingredients component too
+                        onRemove={() => handleRemove(selectedIngredients[index].key)} // Pass removal function here
                         />
                     </IngredientPoster>
                   </IngredientContainer>

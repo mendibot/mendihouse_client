@@ -10,9 +10,8 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
 
     const handleRemove = () => {
-        onRemove(_id);
-        console.log(`Removed ingredient: ${name}`);
-    };
+        onRemove(ingredient.key); // Use the key to identify the ingredient to be removed
+      };
 
     const handleMoreInfo = () => {
         setShowModal(true);
