@@ -8,6 +8,9 @@ import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/Ingredient.tsx';
 import SelectedIngredients from '../../components/SelectedIngredients.tsx';
+import CreatePotionButton from '../../components/ButtonCreatePotion.tsx';
+import PotionIngredients from '../../classes/ingredients.mjs';
+import Cauldron from '../../classes/cauldron.mjs';
 import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
 import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND, SQUARE_ITEM_SIZE } from '../../constants/constants.tsx';
 import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFilterModal.tsx';
@@ -16,6 +19,9 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
+import { getDiseases } from '../../../api';
+
+
 
 interface IngredientType {
   key: string;
@@ -37,6 +43,8 @@ const LaboratoryScreen = () => {
   const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
+  const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [potionDetails, setPotionDetails] = useState(null);
   const scrollX = useRef(new Animated.Value(0)).current
   
   // -- Ingredients States -- //
@@ -57,17 +65,51 @@ const LaboratoryScreen = () => {
   
   useEffect(() => {
 
+
     setLoadingMessage('Getting ingredients for laboratory');
 
     let isMounted = true; // flag to track if component is mounted
 
+
     const fetchData = async () => {
       try {
-        const data = await getIngredients();
-        if (isMounted && data.success) {
-          console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
-          setAllIngredients(data.data);
-          setLoading(false);
+        const ingredientsData = await getIngredients();
+        const diseasesData = await getDiseases();
+
+        console.log("-------INGREDIENTS--------");     
+        console.log(ingredientsData);
+
+        console.log("-------DISEASES--------");     
+        console.log(diseasesData.data);
+
+        if (isMounted && ingredientsData.success && diseasesData.success) {
+
+          ////Create the ingredients
+          const ingredientss = PotionIngredients.load(ingredientsData.data);
+
+          // Create the cauldron with the ingredient instances
+          const cauldron = new Cauldron(ingredientss,diseasesData.data);
+          const ingredients = cauldron.ingredients.ingredients;
+           
+         //Pruebas
+          const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
+          console.log("-----Potion result 1 (2 ingredientes)-----");
+          console.log(potionResult1); 
+       
+          const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
+          console.log("-----Potion result 2 (3 ingredientes)-----");
+          console.log(potionResult2); 
+
+          const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
+          console.log("-----Potion result 3 (4 ingredientes)-----");
+          console.log(potionResult3); 
+
+    
+          if (isMounted && ingredientsData.success) {
+            console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
+            setAllIngredients(ingredientsData.data);
+            setLoading(false);
+          }
         }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
@@ -76,6 +118,9 @@ const LaboratoryScreen = () => {
     };
 
     fetchData();
+
+
+
 
     return () => {
       isMounted = false; // cleanup on unmount
@@ -177,6 +222,34 @@ const LaboratoryScreen = () => {
   // ------------------------------- //
   // -----   LOGIC FUNCTIONS   ----- //
   // ------------------------------- //
+
+  const handleCreatePotion = () => {
+    if (selectedIngredients.length < 2) {
+      ToastAndroid.show('Please select at least two ingredients to create a potion.', ToastAndroid.SHORT);
+      return;
+    }
+
+    // Create the cauldron with the selected ingredients
+    // const cauldron = new Cauldron(selectedIngredients);
+    // const potionResult = cauldron.createPotion(selectedIngredients);
+
+    const potionResult = {
+      name: "Mordor Potion",
+      modifiers: {
+        insanity: 0,
+        hp: 20
+      }
+    }
+
+    setPotionDetails(potionResult);
+
+    console.log('Cauldron created with ingredients:', selectedIngredients);
+    console.log('Potion Created:', potionResult);
+
+    // Here you can trigger any further actions required with the created potion
+    // Alert.alert('Potion Created', `Your potion has been successfully created with ingredients: ${selectedIngredients.map(ing => ing.name).join(', ')}`);
+  };
+
 
   const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {useNativeDriver: true});
   
@@ -328,9 +401,7 @@ const LaboratoryScreen = () => {
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-          <MainButton>
-            <KaotikaText>CREATE POTION</KaotikaText>
-          </MainButton>
+        <CreatePotionButton potionDetails = {potionDetails} handleCreatePotion={handleCreatePotion} />
         </ButtonContainer>
 
       </MainContainer>
