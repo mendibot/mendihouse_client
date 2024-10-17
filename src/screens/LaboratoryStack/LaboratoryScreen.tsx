@@ -7,6 +7,7 @@ import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import SelectedIngredients from '../../components/SelectedIngredients.tsx';
+import CreatePotionButton from '../../components/ButtonCreatePotion.tsx';
 import Ingredients from '../../components/Ingredients.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
@@ -17,6 +18,7 @@ import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { getDiseases } from '../../../api';
+import { ToastAndroid  } from 'react-native';
 
 
 
@@ -38,9 +40,16 @@ const LaboratoryScreen = () => {
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
   const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [potionDetails, setPotionDetails] = useState(null);
   const scrollX = useRef(new Animated.Value(0)).current
 
+    ////FAKE
+    useEffect(() => {
+      cauldron = {}
 
+    })
+    // Inside the useEffect where cauldron is created
+    // const cauldron = new Cauldron(selectedIngredients); // Ensure cauldron is in scope
 
   useEffect(() => {
 
@@ -123,7 +132,7 @@ const LaboratoryScreen = () => {
       const handleAdd = (ingredient) => {
         // Check if the maximum number of ingredients (4) has been reached
         if (selectedIngredients.length >= 4) {
-        Alert.alert('Too Many Ingredients', 'You can only add a maximum of 4 ingredients.');
+        ToastAndroid.show('Too Many Ingredients. You can only add a maximum of 4 ingredients.', ToastAndroid.SHORT);
         return; // Stop the function execution if the limit is reached
         }
         const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
@@ -164,6 +173,33 @@ const LaboratoryScreen = () => {
       }
     }
   );
+
+  const handleCreatePotion = () => {
+    if (selectedIngredients.length < 2) {
+      ToastAndroid.show('Please select at least two ingredients to create a potion.', ToastAndroid.SHORT);
+      return;
+    }
+
+    // Create the cauldron with the selected ingredients
+    // const cauldron = new Cauldron(selectedIngredients);
+    // const potionResult = cauldron.createPotion(selectedIngredients);
+
+    const potionResult = {
+      name: "Mordor Potion",
+      modifiers: {
+        insanity: 0,
+        hp: 20
+      }
+    }
+
+    setPotionDetails(potionResult);
+
+    console.log('Cauldron created with ingredients:', selectedIngredients);
+    console.log('Potion Created:', potionResult);
+
+    // Here you can trigger any further actions required with the created potion
+    // Alert.alert('Potion Created', `Your potion has been successfully created with ingredients: ${selectedIngredients.map(ing => ing.name).join(', ')}`);
+  };
   
 
   if (loading) {
@@ -277,9 +313,7 @@ const LaboratoryScreen = () => {
         </SelectedIngredientsContainer> */}
 
         <ButtonContainer>
-          <MainButton>
-            <KaotikaText>CREATE POTION</KaotikaText>
-          </MainButton>
+        <CreatePotionButton potionDetails = {potionDetails} handleCreatePotion={handleCreatePotion} />
         </ButtonContainer>
 
         </MainContainer>
