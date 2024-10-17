@@ -3,7 +3,7 @@ import { Modifiers } from "./Modifier"
 
 
 
-export interface Disiase {
+export interface Disease {
     modifiers: Modifiers,
     _id: string,
     name: string,

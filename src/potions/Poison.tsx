@@ -1,5 +1,5 @@
 import { Poison_Values } from "../constants/constants_potions";
-import { Disiase } from "../interfaces/potions/Disiase";
+import { Disease } from "../interfaces/potions/Disease";
 import { Modifiers } from "../interfaces/potions/Modifier";
 import Potion from "./Potion";
 
@@ -13,14 +13,14 @@ export default class Poison extends Potion {
     }
 
 
-    static create(disiase: Disiase) {
+    static create(disease: Disease) {
 
 
         // Se crea el String completo del nombre de la pocion
-        const name = "Posion of " + disiase.name;
+        const name = "Poison of " + disease.name;
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
-        const modifiers: Modifiers = createModifierObjectWithTheCorrectValues(disiase);
+        const modifiers: Modifiers = createModifierObjectWithTheCorrectValues(disease);
     
 
         return (new Poison(name, modifiers));
@@ -29,7 +29,7 @@ export default class Poison extends Potion {
 
 
 // Funcion que añade el valor al atributo correcto
-function createModifierObjectWithTheCorrectValues(disiase: Disiase) {
+function createModifierObjectWithTheCorrectValues(disease: Disease) {
     const modifiers: Modifiers = {
         "hit_points": 0,
         "intelligence": 0,
@@ -42,33 +42,33 @@ function createModifierObjectWithTheCorrectValues(disiase: Disiase) {
 
 
     // Los atributos que no tienen rango para crear un valor aleatorio
-    modifiers.charisma = disiase.modifiers.charisma;
-    modifiers.dexterity = disiase.modifiers.dexterity;
-    modifiers.constitution = disiase.modifiers.constitution;
-    modifiers.strength = disiase.modifiers.strength;
+    modifiers.charisma = disease.modifiers.charisma;
+    modifiers.dexterity = disease.modifiers.dexterity;
+    modifiers.constitution = disease.modifiers.constitution;
+    modifiers.strength = disease.modifiers.strength;
 
 
     // Los atributos que tienen rango para crear un valor aleatorio
-    const valueHitPoints = calculateRandomValueForAttributes(disiase, "hit_points");
+    const valueHitPoints = calculateRandomValueForAttributes(disease, "hit_points");
     modifiers.hit_points = valueHitPoints;
 
-    const valueIntelligence = calculateRandomValueForAttributes(disiase, "intelligence");
-    modifiers.hit_points = valueIntelligence;
+    const valueIntelligence = calculateRandomValueForAttributes(disease, "intelligence");
+    modifiers.intelligence = valueIntelligence;
 
-    const valueInsanity = calculateRandomValueForAttributes(disiase, "insanity");
-    modifiers.hit_points = valueInsanity;
+    const valueInsanity = calculateRandomValueForAttributes(disease, "insanity");
+    modifiers.insanity = valueInsanity;
 
 
     return modifiers;
 }
 
 // Funcion para calcular el valor aleatorio para los atributos que tienen un rango
-function calculateRandomValueForAttributes(disiase: Disiase, attribute: string): number {
+function calculateRandomValueForAttributes(disease: Disease, attribute: string): number {
 
     let value: number = 0;
     let modifier: string = "";
 
-    const poison_effects = disiase.poison_effects;
+    const poison_effects = disease.poison_effects;
 
     // Recorrer el Array de effectos de poison
     for (let i = 0; i < poison_effects.length; i++) {
@@ -89,28 +89,28 @@ function calculateRandomValueForAttributes(disiase: Disiase, attribute: string):
 
         // Si el atributo a calcular es 'hit_points'
         case "hit_points":
-            value = (modifier === "least") ? - (Math.floor(Math.random() * Poison_Values.LEAST_DAMAGE_HIT_POINTS.max - Poison_Values.LEAST_DAMAGE_HIT_POINTS.min) + Poison_Values.LEAST_DAMAGE_HIT_POINTS.min) :
-                (modifier === "lesser") ? - (Math.floor(Math.random() * Poison_Values.LESSER_DAMAGE_HIT_POINTS.max - Poison_Values.LESSER_DAMAGE_HIT_POINTS.min) + Poison_Values.LESSER_DAMAGE_HIT_POINTS.min ):
-                    (modifier === "nada") ? -  (Math.floor(Math.random() * Poison_Values.DAMAGE_HIT_POINTS.max - Poison_Values.DAMAGE_HIT_POINTS.min) + Poison_Values.DAMAGE_HIT_POINTS.min) :
-                        (modifier === "greater") ? - (Math.floor(Math.random() * 150 - Poison_Values.GREATER_DAMAGE_HIT_POINTS.min) + Poison_Values.GREATER_DAMAGE_HIT_POINTS.min) :
+            value = (modifier === "least") ? - (Math.floor(Math.random() * (Poison_Values.LEAST_DAMAGE_HIT_POINTS.max - Poison_Values.LEAST_DAMAGE_HIT_POINTS.min)) + Poison_Values.LEAST_DAMAGE_HIT_POINTS.min) :
+                (modifier === "lesser") ? - (Math.floor(Math.random() * (Poison_Values.LESSER_DAMAGE_HIT_POINTS.max - Poison_Values.LESSER_DAMAGE_HIT_POINTS.min)) + Poison_Values.LESSER_DAMAGE_HIT_POINTS.min ):
+                    (modifier === "nada") ? -  (Math.floor(Math.random() * (Poison_Values.DAMAGE_HIT_POINTS.max - Poison_Values.DAMAGE_HIT_POINTS.min)) + Poison_Values.DAMAGE_HIT_POINTS.min) :
+                        (modifier === "greater") ? - (Math.floor(Math.random() * (100 - Poison_Values.GREATER_DAMAGE_HIT_POINTS.min) ) + Poison_Values.GREATER_DAMAGE_HIT_POINTS.min) :
                             0;
             break;
 
         // Si el atributo a calcular es 'intelligence'
         case "intelligence":
-            value = (modifier === "least") ? - (Math.floor(Math.random() * Poison_Values.LEAST_DAMAGE_INTELLIGENCE.max - Poison_Values.LEAST_DAMAGE_INTELLIGENCE.min) + Poison_Values.LEAST_DAMAGE_INTELLIGENCE.min) :
-                (modifier === "lesser") ? - (Math.floor(Math.random() * Poison_Values.LESSER_DAMAGE_INTELLIGENCE.max - Poison_Values.LESSER_DAMAGE_INTELLIGENCE.min) + Poison_Values.LESSER_DAMAGE_INTELLIGENCE.min) :
-                    (modifier === "nada") ? - (Math.floor(Math.random() * Poison_Values.DAMAGE_INTELLIGENCE.max - Poison_Values.DAMAGE_INTELLIGENCE.min) + Poison_Values.DAMAGE_INTELLIGENCE.min) :
-                        (modifier === "greater") ? - (Math.floor(Math.random() * Poison_Values.GREATER_DAMAGE_INTELLIGENCE.max - Poison_Values.GREATER_DAMAGE_INTELLIGENCE.min) + Poison_Values.GREATER_DAMAGE_INTELLIGENCE.min) :
+            value = (modifier === "least") ? - (Math.floor(Math.random() * (Poison_Values.LEAST_DAMAGE_INTELLIGENCE.max - Poison_Values.LEAST_DAMAGE_INTELLIGENCE.min)) + Poison_Values.LEAST_DAMAGE_INTELLIGENCE.min) :
+                (modifier === "lesser") ? - (Math.floor(Math.random() * (Poison_Values.LESSER_DAMAGE_INTELLIGENCE.max - Poison_Values.LESSER_DAMAGE_INTELLIGENCE.min)) + Poison_Values.LESSER_DAMAGE_INTELLIGENCE.min) :
+                    (modifier === "nada") ? - (Math.floor(Math.random() * (Poison_Values.DAMAGE_INTELLIGENCE.max - Poison_Values.DAMAGE_INTELLIGENCE.min)) + Poison_Values.DAMAGE_INTELLIGENCE.min) :
+                        (modifier === "greater") ? - (Math.floor(Math.random() * (Poison_Values.GREATER_DAMAGE_INTELLIGENCE.max - Poison_Values.GREATER_DAMAGE_INTELLIGENCE.min)) + Poison_Values.GREATER_DAMAGE_INTELLIGENCE.min) :
                             0;
             break;
 
         // Si el atributo a calcular es 'insanity'
         case "insanity":
-            value = (modifier === "least") ? Math.floor(Math.random() * Poison_Values.LEAST_DAMAGE_INSANITY.max - Poison_Values.LEAST_DAMAGE_INSANITY.min) + Poison_Values.LEAST_DAMAGE_INSANITY.min :
-                (modifier === "lesser") ? Math.floor(Math.random() * Poison_Values.LESSER_DAMAGE_INSANITY.max - Poison_Values.LESSER_DAMAGE_INSANITY.min) + Poison_Values.LESSER_DAMAGE_INSANITY.min :
-                    (modifier === "nada") ? Math.floor(Math.random() * Poison_Values.DAMAGE_INSANITY.max - Poison_Values.DAMAGE_INSANITY.min) + Poison_Values.DAMAGE_INSANITY.min :
-                        (modifier === "greater") ? Math.floor(Math.random() * Poison_Values.GREATER_DAMAGE_INSANITY.max - Poison_Values.GREATER_DAMAGE_INSANITY.min) + Poison_Values.GREATER_DAMAGE_INSANITY.min :
+            value = (modifier === "least") ? Math.floor(Math.random() * (Poison_Values.LEAST_DAMAGE_INSANITY.max - Poison_Values.LEAST_DAMAGE_INSANITY.min)) + Poison_Values.LEAST_DAMAGE_INSANITY.min :
+                (modifier === "lesser") ? Math.floor(Math.random() * (Poison_Values.LESSER_DAMAGE_INSANITY.max - Poison_Values.LESSER_DAMAGE_INSANITY.min)) + Poison_Values.LESSER_DAMAGE_INSANITY.min :
+                    (modifier === "nada") ? Math.floor(Math.random() * (Poison_Values.DAMAGE_INSANITY.max - Poison_Values.DAMAGE_INSANITY.min +1)) + Poison_Values.DAMAGE_INSANITY.min :
+                        (modifier === "greater") ? Math.floor(Math.random() * (Poison_Values.GREATER_DAMAGE_INSANITY.max - Poison_Values.GREATER_DAMAGE_INSANITY.min)) + Poison_Values.GREATER_DAMAGE_INSANITY.min :
                             0;
             break;
 
