@@ -74,7 +74,6 @@ const MainButton = styled.TouchableOpacity`
   padding: 4%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
-  top: 40px;
 `;
 
 // Styles for the modal text
