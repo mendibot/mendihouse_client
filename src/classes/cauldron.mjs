@@ -1,3 +1,4 @@
+import Essence from "../potions/Essence";
 import Ingredients from "./ingredients.mjs";
 
 
@@ -54,7 +55,8 @@ class Cauldron {
                 //Creation of Essence/Stench     
                 if (effect.attribute === 'hit_points') {
                     if (effect.effect === 'increase') {
-                        const potion = "create EssencePotion";
+                        console.log("create EssencePotion");
+                        const potion = Essence.create(this.ingredients.ingredients);
                         return potion;
                     } else if (effect.effect === 'decrease') {
                         const potion = "create StenchPotion";
