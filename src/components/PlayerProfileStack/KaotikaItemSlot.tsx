@@ -3,7 +3,7 @@ import styled from "styled-components"
 import {useWindowDimensions} from 'react-native';
 import { CONTAINER_TYPES } from '../../constants/constants.tsx';
 
-export default function KaotikaItemSlot({itemImage, container}) {
+export default function KaotikaItemSlot({itemImage = null, container}) {
 
     const {width, height} = useWindowDimensions();
     const [validImage, setValidImage] = useState(true);
@@ -24,15 +24,20 @@ export default function KaotikaItemSlot({itemImage, container}) {
 
     return (
         <ItemSlotParent source={slotImage} width={width} height={height}> 
+            {itemImage 
+            ? 
             <Item 
                 source={
                     validImage && isValidUri(itemImage)
                     ? { uri: String(itemImage) }
                     : fallbackImage 
                 }
-
+                
                 onError={()=>setValidImage(false)}
-            />
+                />
+            :
+            null
+            }
         </ItemSlotParent>
     );
 

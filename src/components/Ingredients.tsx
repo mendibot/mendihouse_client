@@ -28,26 +28,24 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     return (
         <IngredientContainer>
 
-            {/* Ingredient Name Above the Image */}
-            <IngredientToAttribute>Sanity --</IngredientToAttribute>
-
             {/* Ingredient Image */}
             <IngredientImage source={image} />
+
+            {/*ATTRIBUTES */}
+            <IngredientContent>
+                <IngredientName>{name}</IngredientName>
+                <IngredientValue>value: {value}</IngredientValue>
+                <IngredientModifierAttributes>{effects.join(', ')}</IngredientModifierAttributes>
+            </IngredientContent>
 
             {/* Button Container for Add and Remove buttons */}
             <ActionButtonContainer>
                 <AddButton onPress={handleAdd}>
                     <ButtonText>+</ButtonText>
                 </AddButton>
-                <RemoveButton onPress={handleRemove}>
-                    <ButtonText>-</ButtonText>
-                </RemoveButton>
             </ActionButtonContainer>
 
-            {/* Info Button Positioned Below Action Buttons */}
-            <InfoButton onPress={handleMoreInfo}>
-                <ButtonText>Info</ButtonText>
-            </InfoButton>
+            
 
             {/* Modal for displaying detailed ingredient info */}
             <Modal visible={showModal} animationType="slide" transparent={true}>
@@ -72,8 +70,8 @@ export default Ingredient;
 // Styled components for styling
 const IngredientContainer = styled.View`
     background-color: #f8f8f8;
-    padding: 16px;
-    margin: 8px 0;
+    padding: 0px;
+    margin: 0px 0;
     border-radius: 8px;
     flex-direction: column; /* Stack image above buttons */
     align-items: center; /* Center the content horizontally */
@@ -82,7 +80,8 @@ const IngredientContainer = styled.View`
     shadow-opacity: 0.25;
     shadow-radius: 3.84px;
     elevation: 5;
-    width: ${CONSTANTS.ITEM_SIZE * 0.4}px; /* same as in laboratory poster container*/
+    width: ${CONSTANTS.ITEM_SIZE}px; /* same as in laboratory poster container*/
+    margin-right: ${CONSTANTS.SPACING}px;
 `;
 
 const IngredientToAttribute = styled.Text`
@@ -96,8 +95,8 @@ const IngredientToAttribute = styled.Text`
 `;
 
 const IngredientImage = styled.Image`
-    width: 80px;
-    height: 80px;
+    width: 60px;
+    height: 60px;
     border-radius: 10px;
     margin-bottom: 12px; /* Space between the image and the buttons */
 `;
@@ -192,6 +191,31 @@ const CloseButton = styled.TouchableOpacity`
     background-color: #FF5722;
     padding: 8px 16px;
     border-radius: 5px;
+`;
+
+const IngredientContent = styled.View`
+    align-items: center;
+    margin-bottom: 8px;
+`;
+
+const IngredientName = styled.Text`
+    font-size: 13px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    margin-bottom: 4px;
+`;
+
+const IngredientValue = styled.Text`
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+`;
+
+const IngredientModifierAttributes = styled.Text`
+    font-size: 12px;
+    color: #888;
+    text-align: center;
 `;
 
 
