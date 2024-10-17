@@ -8,7 +8,6 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     const [showModal, setShowModal] = useState(false);
 
 
-
     const handleRemove = () => {
         onRemove(_id);
         console.log(`Removed ingredient: ${name}`);
@@ -43,23 +42,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
                     </AddButton>
                 )}
             </ActionButtonContainer>
-
             
-
-            {/* Modal for displaying detailed ingredient info */}
-            <Modal visible={showModal} animationType="slide" transparent={true}>
-                <ModalContainer>
-                    <ModalContent>
-                        <ModalTitle>{name}</ModalTitle>
-                        <ModalDescription>{description}</ModalDescription>
-                        <ModalValue>Value: {value}</ModalValue>
-                        <ModalEffects>Effects: {effects.join(', ')}</ModalEffects>
-                        <CloseButton onPress={handleCloseModal}>
-                            <ButtonText>Close</ButtonText>
-                        </CloseButton>
-                    </ModalContent>
-                </ModalContainer>
-            </Modal>
         </IngredientContainer>
     );
 };

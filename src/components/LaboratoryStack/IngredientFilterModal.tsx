@@ -136,7 +136,7 @@ export default function IngredientFilterModal({handleClearFilter, filteredPotion
 			<FadeInView style={{flex:1, justifyContent: 'center' }}>
 				<ModalContainer>
 					
-					<CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton>
+					{/* <CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton> */}
 
 					<KaotikaText style={{paddingTop: 10}}>Ingredients Filter</KaotikaText>
 
