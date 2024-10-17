@@ -1,4 +1,5 @@
 import Essence from "../potions/Essence";
+import Stench from "../potions/Stench";
 import Ingredients from "./ingredients.mjs";
 
 
@@ -59,7 +60,8 @@ class Cauldron {
                         const potion = Essence.create(this.ingredients.ingredients);
                         return potion;
                     } else if (effect.effect === 'decrease') {
-                        const potion = "create StenchPotion";
+                        console.log("create StenchPotion");
+                        const potion = Stench.create(this.ingredients.ingredients);
                         return potion;
                     }
                 }
