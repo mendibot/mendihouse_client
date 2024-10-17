@@ -41,6 +41,7 @@ const LaboratoryScreen = () => {
   const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const [potionDetails, setPotionDetails] = useState(null);
+  const [diseases, setDiseases] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
 
     ////FAKE
@@ -65,33 +66,35 @@ const LaboratoryScreen = () => {
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
 
-        console.log("-------INGREDIENTS--------");     
-        console.log(ingredientsData);
+        // console.log("-------INGREDIENTS--------");     
+        // console.log(ingredientsData);
 
-        console.log("-------DISEASES--------");     
-        console.log(diseasesData.data);
+        // console.log("-------DISEASES--------");     
+        // console.log(diseasesData.data);
+
+        setDiseases(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
-          ////Create the ingredients
-          const ingredientss = PotionIngredients.load(ingredientsData.data);
+          // ////Create the ingredients
+          // const ingredientss = PotionIngredients.load(ingredientsData.data);
 
-          // Create the cauldron with the ingredient instances
-          const cauldron = new Cauldron(ingredientss,diseasesData.data);
-          const ingredients = cauldron.ingredients.ingredients;
+          // // Create the cauldron with the ingredient instances
+          // const cauldron = new Cauldron(ingredientss,diseasesData.data);
+          // const ingredients = cauldron.ingredients.ingredients;
            
          //Pruebas
-          const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
-          console.log("-----Potion result 1 (2 ingredientes)-----");
-          console.log(potionResult1); 
+          // const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
+          // console.log("-----Potion result 1 (2 ingredientes)-----");
+          // console.log(potionResult1); 
        
-          const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
-          console.log("-----Potion result 2 (3 ingredientes)-----");
-          console.log(potionResult2); 
+          // const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
+          // console.log("-----Potion result 2 (3 ingredientes)-----");
+          // console.log(potionResult2); 
 
-          const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
-          console.log("-----Potion result 3 (4 ingredientes)-----");
-          console.log(potionResult3); 
+          // const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
+          // console.log("-----Potion result 3 (4 ingredientes)-----");
+          // console.log(potionResult3); 
 
     
         if (isMounted && ingredientsData.success) {
@@ -136,8 +139,12 @@ const LaboratoryScreen = () => {
         return; // Stop the function execution if the limit is reached
         }
         const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
+        
+        
+        
         setSelectedIngredients(prev => [...prev, newIngredient]); // Add the ingredient to the selected list
         //console.log(`Adding ingredient: ${ingredient.name}`);
+        
       
     };
 
@@ -180,17 +187,29 @@ const LaboratoryScreen = () => {
       return;
     }
 
-    // Create the cauldron with the selected ingredients
-    // const cauldron = new Cauldron(selectedIngredients);
-    // const potionResult = cauldron.createPotion(selectedIngredients);
+    console.log("---NEW INGREDIENT-----");
+    console.log(selectedIngredients);
 
-    const potionResult = {
-      name: "Mordor Potion",
-      modifiers: {
-        insanity: 0,
-        hp: 20
-      }
-    }
+    // Create the cauldron with the selected ingredients
+   ////Create the ingredients
+   const ingredientss = PotionIngredients.load(selectedIngredients);
+
+   // Create the cauldron with the ingredient instances
+   const cauldron = new Cauldron(ingredientss,diseases);
+   const ingredients = cauldron.ingredients.ingredients;
+
+   const potionResult = cauldron.createPotion(ingredients);
+          console.log("-----Potion result 1 (2 ingredientes)-----");
+          console.log(potionResult); 
+
+
+    // const potionResult = {
+    //   name: "Mordor Potion",
+    //   modifiers: {
+    //     insanity: 0,
+    //     hp: 20
+    //   }
+    // }
 
     setPotionDetails(potionResult);
 

@@ -23,6 +23,7 @@ class Cauldron {
         const commonEffects = ingredient1.findCommonEffectsMultipleSet(...restIngredients);
 
         console.log('Efectos comunes basados en el atributo:', commonAttributeEffects);
+        console.log('Efectos comunes basados en el atributo:', commonEffects);
 
         //Create Essence/Stench/Venom/Elixir
         if (commonAttributeEffects.length > 0) {
@@ -32,7 +33,7 @@ class Cauldron {
         }
         //Create Poison/Antidote
         if (commonEffects.length > 0) {
-            for (let effect of commonEffects) {
+            for (let effect of commonEffects) {       
                 if (effect.effect === 'damage') {
                     const poison = this.createPoison(ingredients, this.diseases);
                     return poison;
@@ -85,10 +86,21 @@ class Cauldron {
         return "Potion failed";
     }
 
-    createAntidote(selectedIngredients, disease) {
-        console.log(`Creando antídoto para la enfermedad: ${disease.name}`);
-
+    createAntidote(selectedIngredients, diseases) {
+        
+        for (let i = 0; i < diseases.length; i++) {
+            const disease = diseases[i];
+            // console.log(disease);
+            
+            // console.log("Nombre:", disease.name);
+            // console.log("Efectos del antídoto:", disease.antidote_effects);
+          
+        
         const requiredEffects = disease.antidote_effects; 
+        // console.log("RequireEffectss: ");
+        // console.log(requiredEffects);
+        
+        
 
         const matchingIngredients = selectedIngredients.filter(ingredient =>
             ingredient.effects.some(effect => requiredEffects.includes(effect))
@@ -100,12 +112,16 @@ class Cauldron {
             const potion = "AntidotePotion";
             return potion;
         }
+    }
 
         return "Failed Potion";
     }
 
-    createPoison(selectedIngredients, disease) {
-        console.log(`Creando veneno para la enfermedad: ${disease.name}`);
+    createPoison(selectedIngredients, diseasesr) {
+        for (let i = 0; i < diseases.length; i++) {
+            const disease = diseases[i];
+            console.log("Nombre:", disease.name);
+            console.log("Efectos del antídoto:", disease.poison_effects);
 
         const requiredEffects = disease.poison_effects; 
 
@@ -119,6 +135,7 @@ class Cauldron {
             const potion = "PoisonPotion";
             return potion;
         }
+    }
 
         return "Failed potion";
     }
