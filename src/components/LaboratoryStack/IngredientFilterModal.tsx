@@ -1,61 +1,62 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { Animated, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import styled from 'styled-components/native';
-import KaotikaText from '../../components/KaotikaText';
+
+// Kaotika
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import KaotikaDropdown from './KaotikaDropdown.tsx';
+import KaotikaText from '../../components/KaotikaText';
+import FadeInView from '../../animations/FadeInView.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
-import BackgroundImage from 'react-native-elements/dist/config/BackgroundImage';
-import FadeInView from '../animations/FadeInView.tsx';
 
+export default function IngredientFilterModal({handleClearFilter, filteredPotionType, setFilteredPotionType, filteredAttribute, setFilteredAttribute, filteredModifier, setFilteredModifier, setShowModal, roleIngredients, displayedIngredients, setDisplayedIngredients}) {
 
-export default function IngredientFilterModal({setShowModal, ingredients, displayedIngredients, setDisplayedIngredients}) {
+	// ---------------------- //
+	// -----   STATES   ----- //
+	// ---------------------- //
 
-	// Attribute filter
-	const [filteredAttribute, setFilteredAttribute] = useState(null);
-	const [attributes, setAttributes] = useState([
-		{label: 'Intelligence', value: 'intelligence'},
-		{label: 'Dexerity', value: 'dexerity'},
-		{label: 'Charisma', value: 'charisma'},
-		{label: 'Constitution', value: 'constitution'},
-		{label: 'Strength', value: 'strength'},
-		{label: 'Insanity', value: 'insanity'},
-		{label: 'Select an Attribute', value: ''},
-	]);
+	const {playerData} = usePlayerData();
 
-	// Modifier filter
-	const [filteredModifier, setFilteredModifier] = useState(null);
+	// Get positive / negative potion types depending player role.
+	const potionTypes = playerData.role === 'ACOLYTE' ? ACOLYTE_POTION_TYPES : VILLAIN_POTION_TYPES;
+
+	// List of attributes options for Dropdown
+	const [attributes, setAttributes] = useState(POTION_TYPES_ATTRIBUTES[0]);
+
+	// List of modifiers options for Dropdown
 	const [modifiers, setModifiers] = useState([
 		{label: 'Least', value: 'least'},
 		{label: 'Lesser', value: 'lesser'},
 		{label: 'Greater', value: 'greater'},
 		{label: 'No modifier', value: 'no-modifier'},
-		{label: 'Select an Modifier', value: ''},
+		{label: 'Select an Modifier (no filter)', value: null},
 	]);
 
-	// Potion types filter
-	const [filteredPotionType, setFilteredPotionType] = useState(null);
+	// --------------------------- //
+	// -----   USE EFFECTS   ----- //
+	// --------------------------- //
 
-	const {playerData} = usePlayerData();
+	// If the potion type filter is changed, change attributes dropdown options.
+	useEffect(() => {
+		if (filteredPotionType === null) {setAttributes(POTION_TYPES_ATTRIBUTES[0])}
+		if (isAntiodeOrPoison(filteredPotionType)) {setAttributes(POTION_TYPES_ATTRIBUTES[0])}
+		if (isElixirOrVenom(filteredPotionType))   {setAttributes(POTION_TYPES_ATTRIBUTES[1])}
+		if (isEssenceOrStench(filteredPotionType)) {setAttributes(POTION_TYPES_ATTRIBUTES[2])}
+	}, [filteredPotionType]);
 
-	let potionTypes;
+	// (Debugging purpose) Each time displayed ingredients object is changed show data 
+	useEffect(() => {
+		// console.log(" === displayedIngredients === ");
+		// 🡇 Show each ingredient in console 🡇
+		// console.log(displayedIngredients);
+		// displayedIngredients.forEach(ingredient => {
+		// 	console.log(ingredient.effects[0]);
+		// });
+	}, [displayedIngredients]);
 	
-	// Change potion types depending player role.
-	if (playerData.role !== 'VILLANO')
-	{
-		potionTypes = {
-			"antidote": "antidote",
-			"elixir": "elixir",
-			"essence": "essence",
-		}
-	} else 
-	{
-		potionTypes = {
-			"poison": "poison",
-			"venom": "venom",
-			"stench": "stench",
-		}
-	}
+	// ------------------------------- //
+	// -----   LOGIC FUNCTIONS   ----- //
+	// ------------------------------- //
 
 	// Logistic of tapping over potion type button.
 	const handlePotionTypePress = (pressedPotionType) => {
@@ -69,18 +70,64 @@ export default function IngredientFilterModal({setShowModal, ingredients, displa
 		setFilteredPotionType(pressedPotionType);
 	}
 
+	// -- Filter / Clear filter logistic. -- //
+
 	// Executed after tapping "Filter Ingredients" button.
-	const calculateFilter = () => {
-		console.log("a")
+	const handleFilterButton = () => {
+		calculateFilter();
+		closeModal();
 	}
 	
-	// Executed after tapping "Clear Ingredients" button.
-	const clearFilter = () => {
-		console.log("a")
+	const calculateFilter = () => {
+		console.log(" ==== calculateFilter ===");
+		console.log(`Potion type: ${filteredPotionType}`);
+		console.log(`Attribute: ${filteredAttribute}`);
+		console.log(`Modifier: ${filteredModifier}`);
+	
+		// Start with all available ingredients.
+		let filtered = [...roleIngredients];
+		
+		// -- POTION TYPE FILTERS -- //
+
+		// If is Elixir or Venom, exclude ingredients that affect to hit_points
+		if (isElixirOrVenom(filteredPotionType)) {
+			filtered = filtered.filter(ingredient => !ingredient.effects[0].includes("hit_points"));
+		}
+	
+		// If is Essence o Stench, includes ingredients that only affect hit_points
+		if (isEssenceOrStench(filteredPotionType)) {
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("hit_points"));
+		}
+	
+		// -- ATTRIBUTE FILTERS -- //
+	
+		if (filteredAttribute) {
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes(filteredAttribute));
+		}
+	
+		// -- MODIFIER FILTERS -- //
+
+		if (filteredModifier) {
+			
+			if (filteredModifier !== 'no-modifier')
+			{
+				filtered = filtered.filter(ingredient => ingredient.effects[0].includes(filteredModifier));
+			} else // User selected 'no-modifier' option.
+			{
+				let modifierList = modifiers.map(modifier => modifier.value).filter(modifier => modifier !== 'no-modifier' && modifier !== null);
+				filtered = filtered.filter(ingredient => {
+					let hasModifier = modifierList.some(modifier => ingredient.effects[0].includes(modifier));
+					// We return only the ingredients that dont containt any modifier. 
+					return !hasModifier; 
+				});
+			}
+		}
+	
+		// Update displayed ingredients state.
+		setDisplayedIngredients(filtered);
 	}
 
 	const closeModal = () => {
-		console.log('close modal');
 		setShowModal(false);
 	}
 
@@ -98,7 +145,7 @@ export default function IngredientFilterModal({setShowModal, ingredients, displa
 
 						{/* Potion Type */}
 						<Row> 
-							{playerData.role !== 'VILLANO' ?
+							{playerData.role === 'ACOLYTE' ?
 								<>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.antidote)} style={{backgroundColor: filteredPotionType === potionTypes.antidote ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Antidote</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.elixir)} style={{backgroundColor: filteredPotionType === potionTypes.elixir ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Elixir</KaotikaText></PotionTypeFilter>
@@ -138,8 +185,8 @@ export default function IngredientFilterModal({setShowModal, ingredients, displa
 					</Row>
 
 					<ButtonContainer>
-						<Button text={"Filter Ingredients"} onPress={calculateFilter} />
-						<Button text={"Clear Filter"} onPress={clearFilter} />
+						<Button text={"Filter Ingredients"} onPress={handleFilterButton} />
+						<Button text={"Clear Filter"} onPress={handleClearFilter} />
 					</ButtonContainer>
 				</ModalContainer>
 			</FadeInView>
@@ -149,6 +196,61 @@ export default function IngredientFilterModal({setShowModal, ingredients, displa
 
 }
 
+const isAntiodeOrPoison = (potionType) => {
+	return potionType === ACOLYTE_POTION_TYPES.antidote || potionType === VILLAIN_POTION_TYPES.poison;
+}
+
+const isElixirOrVenom = (potionType) => {
+	return potionType === ACOLYTE_POTION_TYPES.elixir || potionType ===  VILLAIN_POTION_TYPES.venom;
+}
+
+const isEssenceOrStench = (potionType) => {
+	return potionType === ACOLYTE_POTION_TYPES.essence || potionType === VILLAIN_POTION_TYPES.stench;
+}
+
+const ACOLYTE_POTION_TYPES = {
+	"antidote": "antidote",
+	"elixir": "elixir",
+	"essence": "essence",
+}
+
+const VILLAIN_POTION_TYPES = {
+	"poison": "poison",
+	"venom": "venom",
+	"stench": "stench",
+}
+
+// Index 1: Antidote / Poison (All types)
+// Index 2: Elixir / Venom (All types but Hit Points)
+// Index 3: Essence / Stench (Only Hit Points)
+// Used as DropDown options in Potion Creation screen filter modal.
+const POTION_TYPES_ATTRIBUTES = [
+	[
+		{label: 'Intelligence', value: 'intelligence'},
+		{label: 'Dexterity', value: 'dexterity'},
+		{label: 'Charisma', value: 'charisma'},
+		{label: 'Constitution', value: 'constitution'},
+		{label: 'Strength', value: 'strength'},
+		{label: 'Insanity', value: 'insanity'},
+		{label: 'Hit Points', value: 'hit_points'},
+		{label: 'Select an Attribute (no filter)', value: null},
+	],
+	[
+		{label: 'Intelligence', value: 'intelligence'},
+		{label: 'Dexterity', value: 'dexterity'},
+		{label: 'Charisma', value: 'charisma'},
+		{label: 'Constitution', value: 'constitution'},
+		{label: 'Strength', value: 'strength'},
+		{label: 'Insanity', value: 'insanity'},
+		{label: 'Select an Attribute (no filter)', value: null},
+	],
+	[
+		{label: 'Hit Points', value: 'hit_points'},
+		{label: 'Select an Attribute (no filter)', value: null},
+	],
+]
+
+
 const Button = ({text, onPress}) => {
 	return (
 		<CustomButton onPress={onPress}>
@@ -157,7 +259,9 @@ const Button = ({text, onPress}) => {
 	);
 }
 
-// -- Styled Components -- //
+// --------------------------------- //
+// -----   STYLED COMPONENTS   ----- //
+// --------------------------------- //
 
 const CloseButton = styled.TouchableOpacity`
 	border-radius: 999px;
@@ -226,11 +330,11 @@ const CustomButton = styled.TouchableOpacity`
 
 const styles = StyleSheet.create({
 	container: {
-			padding: 20,
+		padding: 20,
 	},
 	label: {
-			marginBottom: 10,
-			textAlign: 'left',
-			zIndex: -2,
+		marginBottom: 10,
+		textAlign: 'left',
+		zIndex: -2,
 	},
 });

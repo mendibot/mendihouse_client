@@ -14,6 +14,7 @@ import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFi
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
+import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 
 interface IngredientType {
   key: string;
@@ -27,16 +28,30 @@ interface IngredientType {
 
 const LaboratoryScreen = () => {
 
+  // ---------------------- //
+  // -----   STATES   ----- //
+  // ---------------------- //
+
+  const { playerData } = usePlayerData();
   const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
-  const [ingredients, setIngredients] = useState<IngredientType[]>([]);
-  const [displayedIngredients, setDisplayedIngredients] = useState(ingredients);
+  const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>(null);
+  const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
+  const [displayedIngredients, setDisplayedIngredients] = useState(allIngredients);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [highestIngredientIndex, setHighestIngredientIndex] = useState<number | null>(1); // Track elevated ingredient index
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
 
-  //console.log(selectedIngredients);
+  // -- Filters -- //
 
+  const [filteredPotionType, setFilteredPotionType] = useState<string | null>(null);
+  const [filteredAttribute, setFilteredAttribute] = useState<string | null>(null);
+  const [filteredModifier, setFilteredModifier] = useState<string | null>(null);
+
+  // --------------------------- //
+  // -----   USE EFFECTS   ----- //
+  // --------------------------- //
+  
   useEffect(() => {
 
     setLoadingMessage('Getting ingredients for laboratory');
@@ -47,8 +62,8 @@ const LaboratoryScreen = () => {
       try {
         const data = await getIngredients();
         if (isMounted && data.success) {
-          //console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
-          setIngredients(
+          console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
+          setAllIngredients(
             
             data.data, // Original movie data
             
@@ -83,16 +98,13 @@ const LaboratoryScreen = () => {
         }
         const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
         setSelectedIngredients(prev => [...prev, newIngredient]); // Add the ingredient to the selected list
-        //console.log(`Adding ingredient: ${ingredient.name}`);
+        console.log(`Adding ingredient: ${ingredient.name}`);
       
     };
 
-      const handleRemove = (ingredientKey) => {
-      // Remove the ingredient by filtering out the one with the specified key
-      setSelectedIngredients((prevIngredients) =>
-        prevIngredients.filter((ingredient) => ingredient.key !== ingredientKey)
-      );
-      //console.log(`Removed ingredient with key: ${ingredientKey}`);
+    const handleRemove = (ingredientId) => {
+    // Logic for removing the ingredient
+    console.log(`Removed ingredient with ID: ${ingredientId}`);
     };
 
 
@@ -135,7 +147,7 @@ const LaboratoryScreen = () => {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/LaboratoryBackground.png')}>
 
-      {showFilterModal && <IngredientFilterModal setShowModal={setShowFilterModal} ingredients={ingredients} displayedIngredients={displayedIngredients} setDisplayedIngredients={setDisplayedIngredients} />}
+      {showFilterModal && <IngredientFilterModal setShowModal={setShowFilterModal} ingredients={allIngredients} displayedIngredients={displayedIngredients} setDisplayedIngredients={setDisplayedIngredients} />}
       
       <MainContainer>
 
@@ -196,7 +208,7 @@ const LaboratoryScreen = () => {
                         ingredient={item}
                         // Conditionally pass the onAdd function only for the middle ingredient
                         onAdd={highestIngredientIndex === index ? handleAdd : null} // Show button only for the highest elevated item
-                        onRemove={() => handleRemove(selectedIngredients[index].key)} // Pass removal function here
+                        onRemove={handleRemove} // Make sure to pass this to the Ingredients component too
                         />
                     </IngredientPoster>
                   </IngredientContainer>
@@ -347,4 +359,3 @@ const DummyContainer = styled.View`
 `
 
 export default LaboratoryScreen;
-

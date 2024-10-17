@@ -28,8 +28,10 @@ export default function KaotikaDropdown({property, value, setValue, items, setIt
 				style={styles.dropdown}
 				dropDownContainerStyle={styles.dropdownList}
 				textStyle={styles.textStyle}
-				placeholder={`Select an ${property}`}
+				placeholder={`Select an ${property} (no filter)`}
                 dropDownDirection={dropDownDirection}
+                maxHeight={300} // Define la altura máxima para que el dropdown sea desplazable
+                listItemContainerStyle={styles.listItemContainer} // Estilo para el contenedor de cada ítem
 			/>
 		</View>
 	);
@@ -63,6 +65,9 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: MAIN_BORDER_COLOR,
         backgroundColor: BLUE_BACKGROUND,
-        maxHeight: 300, // Without this doesnt show all options (library has a default max-height).
+    },
+
+    listItemContainer: {
+        height: 35,
     },
 });
