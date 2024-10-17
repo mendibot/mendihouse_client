@@ -6,14 +6,17 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
-import Ingredients from '../../components/Ingredients';
 import SelectedIngredients from '../../components/SelectedIngredients.tsx';
+import Ingredients from '../../components/Ingredients.tsx';
+import PotionIngredients from '../../classes/ingredients.mjs';
+import Cauldron from '../../classes/cauldron.mjs';
 import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
 import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFilterModal.tsx';
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
+
 
 interface IngredientType {
   key: string;
@@ -35,17 +38,47 @@ const LaboratoryScreen = () => {
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
 
-  //console.log(selectedIngredients);
+
 
   useEffect(() => {
+
 
     setLoadingMessage('Getting ingredients for laboratory');
 
     let isMounted = true; // flag to track if component is mounted
 
+
     const fetchData = async () => {
       try {
         const data = await getIngredients();
+
+        if (data && data.data && Array.isArray(data.data)) {
+
+          ////Create the ingredients
+          const ingredientss = PotionIngredients.load(data.data);
+
+
+          // Create the cauldron with the ingredient instances
+          const cauldron = new Cauldron(ingredientss);
+          const ingredients = cauldron.ingredients.ingredients;
+
+               
+         //Pruebas
+          const potionResult1 = cauldron.createPotion([ingredients[0], ingredients[1]]);
+          console.log("-----Potion result 1 (2 ingredientes)-----");
+          console.log(potionResult1); 
+       
+          const potionResult2 = cauldron.createPotion([ingredients[1], ingredients[2], ingredients[3]]);
+          console.log("-----Potion result 2 (3 ingredientes)-----");
+          console.log(potionResult2); 
+
+          const potionResult3 = cauldron.createPotion([ingredients[0], ingredients[6], ingredients[10], ingredients[4]]);
+          console.log("-----Potion result 3 (4 ingredientes)-----");
+          console.log(potionResult3); 
+
+    
+
+     
         if (isMounted && data.success) {
           //console.log("los datos finales:", JSON.stringify(data.data[0], null, 2));
           setIngredients(
@@ -60,6 +93,8 @@ const LaboratoryScreen = () => {
         ]);
           
           setLoading(false);
+
+        }
         }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
@@ -68,6 +103,9 @@ const LaboratoryScreen = () => {
     };
 
     fetchData();
+
+
+
 
     return () => {
       isMounted = false; // cleanup on unmount
