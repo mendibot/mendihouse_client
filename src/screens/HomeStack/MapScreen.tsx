@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, ImageBackground, Dimensions } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ImageBackground, Dimensions, Image } from 'react-native';
 import KaotikaText from '../../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
 
 const backgroundImage = require('../../assets/img/backgrounds/Map.png');
+const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png')
 
 const MapScreen = () => {
   const navigation = useNavigation();
@@ -15,6 +16,7 @@ const MapScreen = () => {
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
       <TouchableOpacity style={styles.roundButton} onPress={handlePress} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
       </TouchableOpacity>
     </ImageBackground>
@@ -29,22 +31,23 @@ const styles = StyleSheet.create({
   roundButton: {
     width: 82,
     height: 95,
-    borderRadius: 20,
-    position: 'absolute', 
-    bottom: 240, 
-    right: 145, 
-    backgroundColor: 'transparent', 
+    position: 'absolute',
+    bottom: 220,
+    right: 145,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
-    opacity: 1, 
-    borderWidth: 0.5,
-    borderColor: '#fff',
+    opacity: 1,  
+  },
+  icon: {
+    width: 82,
+    height: 95,
+    resizeMode: 'contain',
   },
   buttonText: {
-    color: '#fff', 
-    fontSize: 22,
-    //fontWeight: 'bold',
-    paddingBottom: 53,
+    color: '#fff',
+    fontSize: 23,
+    marginTop: -10, 
   },
 });
 
