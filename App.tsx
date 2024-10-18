@@ -100,15 +100,17 @@ function HomeStack({navigation, route}) {
         <Tab.Screen name="Laboratory Entrance" component={CameraScreen} />
       )}
 
-      {/* ACOLYTE (QR Image) */}
-      { role === 'ACOLYTE' && (
-        <>
+      {/* MAP SCREEN */}
+      { role === 'ACOLYTE' || role === 'VILLAIN' && (
          <Tab.Screen name="Map" component={MapStack} />
+      )}
+
+      {/* PLAYER PROFILE */}
+      { role === 'ACOLYTE' && (
           <Tab.Screen
             name="Player Profile"
             component={PlayerProfileStack}
           />
-        </>
       )}
 
       {/* MORTIMER (Lab. Player List) */}
@@ -131,6 +133,7 @@ function MapStack() {
       }}
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+      
       <MapStackNavigator.Screen 
         name="QRScreen" 
         component={QRScreen} 

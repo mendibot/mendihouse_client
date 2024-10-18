@@ -1,3 +1,4 @@
+import { SERVER_URL } from '@env';
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
 
@@ -33,3 +34,34 @@ export const getDiseases = async () => {
         return { success: false, error: error.message }; 
     }
 }
+
+
+export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
+
+    console.log("[toggleLaboratoryEntrance()] SENDING POST");
+    
+    try {
+      const newPlayerResponse = await fetch(`${SERVER_URL}/api/players/toggleLaboratoryEntrance`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email}), // Convert new player data to JSON
+      });
+  
+      // Parse response
+      const newPlayerData = await newPlayerResponse.json();
+  
+      if (newPlayerResponse.ok) {
+        console.log('[toggleLaboratoryEntrance()] Villain isInside toggled correctly.');
+        setPlayerData(newPlayerData.data);
+      } else {
+        const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
+        throw new Error(errorMessage);
+      }
+  
+    } catch (error) {
+      console.log('[toggleLaboratoryEntrance()] Error toggling isInside villain: ', error);
+    }
+  }
+  

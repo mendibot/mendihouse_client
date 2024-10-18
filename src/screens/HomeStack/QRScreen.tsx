@@ -3,17 +3,43 @@ import { View, Text, Alert, StyleSheet } from 'react-native';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import LaboratoryQR from '../../components/LaboratoryQR';
 import { scale } from '../../utils/scaling';
+import { usePlayerData } from '../../context/PlayerDataContext';
+import CustomSpinner from '../../components/CustomSpinner';
+import { useLoading } from '../../context/LoadingContext';
+import { toggleLaboratoryEntrance } from '../../../api';
+import { useNavigation } from '@react-navigation/native';
 
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/QRBackground.png');
 
-function QRScreen() {
-  
+function QRScreen({travelToLaboratory}) {
+  const navigation = useNavigation();
+  const {playerData, setPlayerData} = usePlayerData();
+  const {loading, setLoading, setLoadingMessage} = useLoading();
+
+  useEffect(() => {
+    
+    console.log(" \n\n\n=== ENTRA QR SCREEN === \n\n\n");
+
+    if (playerData.role === 'VILLAIN') {
+      setLoading(true);
+      setLoadingMessage("Traveling to Laboratory");
+      toggleLaboratoryEntrance(playerData.email, setPlayerData);
+    }
+  }, []);
+
+
+  if (loading) {
+    return (
+      <CustomSpinner loading={loading} />
+    )
+  }
+
   return (
     <KaotikaBackground source={backgroundImage}>
-      <View style={styles.view}>
-        <LaboratoryQR />
-      </View>
+        <View style={styles.view}>
+          <LaboratoryQR />
+        </View>
     </KaotikaBackground>
   );
 }
@@ -33,4 +59,3 @@ const styles = StyleSheet.create({
 });
 
 export default QRScreen;
-
