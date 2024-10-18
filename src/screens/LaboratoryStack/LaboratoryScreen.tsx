@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, Animated, ActivityIndicator, StatusBa
 import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
-import { scale } from '../../utils/scaling';
+import { scale, verticalScale, moderateScale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
@@ -420,15 +420,16 @@ const FilterContainer = styled.View`
 `;
 
 const FilterButton = styled.TouchableOpacity`
-  margin: 0px 5px;
+  margin: 0px ${scale(CONSTANTS.WIDTH * 0.05)}px;
   width: 40%;
-  height: 50px;
+  height: ${props => scale(50)}px;
   background: ${BLUE_BACKGROUND};
   justify-content: center;
-  padding: 2%;
+  padding: ${props => scale(10)}px;
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 3px;
+  border-radius: ${props => scale(3)}px;
 `;
+
 
 // -- INGREDIENTS WHEEL -- //
 const IngredientsContainer = styled.View`

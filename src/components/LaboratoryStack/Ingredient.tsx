@@ -4,6 +4,7 @@ import styled from 'styled-components/native';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 import LinearGradient from 'react-native-linear-gradient';
+import { scale, verticalScale } from '../../utils/scaling.js';
 
 const Ingredient = ({ ingredient, onAdd, onRemove }) => {
     const { _id, name, description, value, effects, image } = ingredient;
@@ -64,8 +65,8 @@ const Card = styled(LinearGradient).attrs({
     start: { x: 0.5, y: 0 }, 
     end: { x: 0.5, y: 1 }, 
 })`
-    padding: 5px;
-    border-radius: 8px;
+    padding: ${scale(5)}px;
+    border-radius: ${scale(5)}px;
     flex-direction: column; /* Apila la imagen sobre los botones */
     align-items: center; /* Centra el contenido horizontalmente */
     justify-content: center;
@@ -79,10 +80,10 @@ const Card = styled(LinearGradient).attrs({
 `;
 
 const Image = styled.Image`
-    width: 60px;
-    height: 60px;
-    border-radius: 10px;
-    margin-bottom: 12px; /* Space between the image and the buttons */
+    width: ${scale(50)}px;
+    height: ${scale(50)}px;
+    border-radius: ${scale(10)}px;
+    margin-bottom: ${verticalScale(12)}px; /* Espacio entre la imagen y los botones */
 `;
 
 const ActionButtonContainer = styled.View`

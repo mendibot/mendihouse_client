@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Modal, StyleSheet, Text } from 'react-native';
 import styled from 'styled-components/native';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants';
-import { scale } from '../../utils/scaling';
+import { scale, verticalScale, moderateScale } from '../../utils/scaling';
 import { capitalizeFirstLetter } from '../../utils/utils';
 import { ModifierAttribute } from './Ingredient';
 
@@ -62,39 +62,40 @@ export default Ingredient;
 // --------------------------------- //
 
 const IngredientContainer = styled.View`
-	border-radius: 8px;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 `;
 
 const IngredientImage = styled.Image`
-	width: 60px;
-	height: 60px;
+  width: ${props => scale(60)}px;
+  height: ${props => scale(50)}px;
+  resize-mode: contain;
 `;
 
 const RemoveButton = styled.TouchableOpacity`
-	font-family: kaotika-font-bold;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: ${scale(25)}px;
-	height: ${scale(25)}px; 
-	background-color: ${BLUE_BACKGROUND}; 
-	position: absolute;
-	top:2%;
-	right:2%;
-	border: 1px solid ${MAIN_BORDER_COLOR};
-	border-radius: 999px;
+  font-family: kaotika-font-bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: ${scale(15)}px;
+  height: ${scale(15)}px; 
+  background-color: ${BLUE_BACKGROUND}; 
+  position: absolute;
+  top: ${verticalScale(5)}px;
+  right: ${verticalScale(5)}px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 999px;
 `;
 
 const CloseButton = styled.TouchableOpacity`
 	margin-top:15px;
 	background-color: ${MAIN_BORDER_COLOR};
-	padding: 8px 16px;
+	padding: ${verticalScale(8)}px 16px;
 	border-radius: 5px;
+	color: white;
 `;
 
 const RemoveButtonText = styled.Text`
@@ -144,5 +145,6 @@ const ButtonText = styled.Text`
 	color: ${BLUE_BACKGROUND};
 	font-size: 24px;
 	text-align: center;
+	color: white;
 `;
 
