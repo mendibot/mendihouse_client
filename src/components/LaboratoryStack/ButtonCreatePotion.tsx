@@ -55,7 +55,7 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
     
     <CloseButton>
       <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
-                    <Text style={styles.closeButtonText}>Close</Text>
+                    <KaotikaText style={styles.closeButtonText}>Close</KaotikaText>
                   </TouchableOpacity>
     </CloseButton>
                   
