@@ -40,7 +40,7 @@ const LaboratoryScreen = () => {
   // ---------------------- //
 
   const { playerData } = usePlayerData();
-  const { loading, setLoading, loadingMessage, setLoadingMessage } = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [potionDetails, setPotionDetails] = useState(null);
   const [diseases, setDiseases] = useState([]);
@@ -49,8 +49,8 @@ const LaboratoryScreen = () => {
   
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
-  const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>(null);
-  const [displayedIngredients, setDisplayedIngredients] = useState(null);
+  const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>([]);
+  const [displayedIngredients, setDisplayedIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
   
   // -- Filter States -- //
@@ -67,9 +67,9 @@ const LaboratoryScreen = () => {
   // --------------------------- //
 
   useEffect(() => {
-
+    setLoading(true);
     setLoadingMessage('Getting ingredients for laboratory');
-    let isMounted = true; // flag to track if component is mounted
+    let isMounted = true; 
     
     const fetchData = async () => {
       try {
@@ -89,29 +89,39 @@ const LaboratoryScreen = () => {
         }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
-      }
+      }finally {
+        if (isMounted) {
+          //setLoading(false);
+        }
+        }
     };
 
     fetchData();
+   
 
     return () => {
-      isMounted = false; // cleanup on unmount
+      isMounted = false; 
     };
   }, []);
-
+  
+  
 
   // Apply role-based filter when allIngredients change
   useEffect(() => {
     const roleFilteredIngredients = applyRoleFilter();
-    setRoleIngredients(roleFilteredIngredients);
+    setRoleIngredients(roleFilteredIngredients);   
   }, [allIngredients]);
-
-
+  
   // Update displayedIngredients when roleIngredients change
   useEffect(() => {
     setDisplayedIngredients(roleIngredients);
   }, [roleIngredients]);
 
+  useEffect(() => {
+    if(displayedIngredients && displayedIngredients.length > 0){
+      setLoading(false);
+    }
+  },[displayedIngredients])
 
   // When any filter state is changed update isFilterApplied state.
   useEffect(() => {
