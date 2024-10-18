@@ -47,7 +47,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
 				{/* Remove Button Below the Image */}
 				<RemoveButton onPress={handleRemove}>
-						<RemoveButtonText>-</RemoveButtonText>
+						<RemoveButtonText>REMOVE</RemoveButtonText>
 				</RemoveButton>
 			</IngredientContainer>
 		</>
@@ -62,6 +62,7 @@ export default Ingredient;
 // --------------------------------- //
 
 const IngredientContainer = styled.View`
+	gap: ${scale(10)}px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -70,24 +71,18 @@ const IngredientContainer = styled.View`
 `;
 
 const IngredientImage = styled.Image`
-  width: ${props => scale(60)}px;
-  height: ${props => scale(50)}px;
+  width: ${scale(60)}px;
+  height: ${scale(50)}px;
   resize-mode: contain;
 `;
 
 const RemoveButton = styled.TouchableOpacity`
   font-family: kaotika-font-bold;
-  display: flex;
   align-items: center;
   justify-content: center;
-  width: ${scale(15)}px;
-  height: ${scale(15)}px; 
-  background-color: ${BLUE_BACKGROUND}; 
-  position: absolute;
-  top: ${verticalScale(5)}px;
-  right: ${verticalScale(5)}px;
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 999px;
+  border-radius: 5px;
+	padding: ${3}px;
 `;
 
 const CloseButton = styled.TouchableOpacity`
@@ -99,6 +94,8 @@ const CloseButton = styled.TouchableOpacity`
 `;
 
 const RemoveButtonText = styled.Text`
+  font-family: kaotika-font-bold;
+	font-size: ${scale(12)}px;
 `
 
 const InfoButton = styled.TouchableOpacity`
