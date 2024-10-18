@@ -13,10 +13,8 @@ export default class FailedPotion extends Potion {
         super(name, modifier);
     }
 
-    static create() {
+    static create(playerData:any) {
 
-        // Importar el context del player data
-        const {playerData, setPlayerData} = usePlayerData();
 
         // Simular el lanzar un dado de cien caras
         const firstDiceValue = Math.floor(Math.random()*100) +1;

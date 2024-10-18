@@ -229,7 +229,7 @@ const LaboratoryScreen = () => {
     const ingredientss = PotionIngredients.load(selectedIngredients);
 
     // Create the cauldron with the ingredient instances
-    const cauldron = new Cauldron(ingredientss, diseases);
+    const cauldron = new Cauldron(ingredientss, diseases, playerData);
     const ingredients = cauldron.ingredients.ingredients;
 
     const potionResult = cauldron.createPotion(ingredients);
@@ -237,6 +237,7 @@ const LaboratoryScreen = () => {
     console.log(potionResult);
 
     setPotionDetails(potionResult);
+    setSelectedIngredients([]);
 
     console.log('Cauldron created with ingredients:', selectedIngredients);
     console.log('Potion Created:', potionResult);

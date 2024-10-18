@@ -1,11 +1,19 @@
+import Antidote from "../potions/Antidote";
+import Elixir from "../potions/Elixir";
+import Essence from "../potions/Essence";
+import FailedPotion from "../potions/FailedPotion";
+import Poison from "../potions/Poison";
+import Stench from "../potions/Stench";
+import Venom from "../potions/Venom";
 import Ingredients from "./ingredients.mjs";
 
 
 
 class Cauldron {
-    constructor(ingredients, diseases) {
+    constructor(ingredients, diseases, playerData) {
         this.ingredients = ingredients;
         this.diseases = diseases;
+        this.playerData = playerData;
     }
 
     createPotion(ingredients) {
@@ -44,7 +52,7 @@ class Cauldron {
             }
         }
 
-        return "Potion failed";
+        return FailedPotion.create(this.playerData);
     }
 
     createPotionType(commonAttributeEffects) {
@@ -54,28 +62,37 @@ class Cauldron {
                 //Creation of Essence/Stench     
                 if (effect.attribute === 'hit_points') {
                     if (effect.effect === 'increase') {
-                        const potion = "create EssencePotion";
+                        console.log("create EssencePotion");
+                        const potion = Essence.create(this.ingredients.ingredients);
                         return potion;
                     } else if (effect.effect === 'decrease') {
-                        const potion = "create StenchPotion";
+                        console.log("create StenchPotion");
+                        const potion = Stench.create(this.ingredients.ingredients);
                         return potion;
                     }
                 }
                 //Creation of Venom/Elixir
                 if (effect.attribute === 'insanity') {
                     if (effect.effect === 'calm') {
-                        const potion = "create ElixirPotion";
+                        console.log("create ElixirPotion");
+                        const potion = Elixir.create(this.ingredients.ingredients, "insanity");
                         return potion;
                     } else if (effect.effect === 'frenzy') {
-                        const potion = "create VenomPotion";
+                        console.log("create VenomPotion");
+                        const potion = Venom.create(this.ingredients.ingredients, "insanity");
                         return potion;
                     }
                 } else {
                     if (effect.effect === 'boost') {
-                        const potion = "create ElixirPotion";
+                        console.log("create ElixirPotion");                        
+                        const potion = Elixir.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
                     } else if (effect.effect === 'setback') {
-                        const potion = "create VenomPotion";
+                        console.log("create VenomPotion");
+                        console.log("line88 cauldron");
+                        
+                        console.log(this.ingredients.ingredients[0]);
+                        const potion = Venom.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
                     }
                 }
@@ -83,7 +100,7 @@ class Cauldron {
             }
         }
 
-        return "Potion failed";
+        return FailedPotion.create(this.playerData);
     }
 
     createAntidote(selectedIngredients, diseases) {
@@ -99,7 +116,9 @@ class Cauldron {
             });
 
             if (matchingIngredients.length === requiredEffects.length) {
-                const potion = "AntidotePotion";
+                console.log("create antidotePotion");
+                
+                const potion = Antidote.create(disease);
                 return potion;
             }
         }
@@ -120,12 +139,14 @@ class Cauldron {
             });
 
             if (matchingIngredients.length === requiredEffects.length) {
-                const potion = "PoisonPotion";
+                console.log("create poisonPotion");
+                
+                const potion = Poison.create(disease);
                 return potion;
             }
         }
 
-        return "Failed Potion";
+        return FailedPotion.create(this.playerData);
 
     }
 

@@ -3,6 +3,8 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import styled from 'styled-components/native';
 import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
+import { scale } from '../../utils/scaling.js';
+import { capitalizeFirstLetter } from '../../utils/utils.js';
 
 const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -16,6 +18,7 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
     setIsModalVisible(false);
   };
 
+  
   return (
         <>
           <MainButton onPress={handlePotionButtonPress}>
@@ -28,24 +31,34 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
               visible={isModalVisible}
               animationType="slide"
               onRequestClose={closeModal}
+              
             >
               <ModalContainer>
-                <ModalContent>
+                <ModalContent style={styles.modalContainer}>
                   <KaotikaText style={styles.modalTitle}>Potion Created!</KaotikaText>
                   <>
-                  <Text style={styles.potionName}>Name: {potionDetails.name}</Text>
-                  <Text style={styles.potionModifiers}>
-                    Modifiers: {potionDetails.modifiers &&
-                    Object.entries(potionDetails.modifiers)
-                    .map(([key, value]) => `${key}: ${value}`)
-                    .join(', ')
-                    }
-                  </Text>
+                  <KaotikaText style={styles.potionName}>{potionDetails.name}</KaotikaText>
+                  <KaotikaText style={styles.potionModifiers}>Modifiers</KaotikaText>
+                 
+                  {potionDetails.modifier &&
+                    Object.entries(potionDetails.modifier)
+                    .map(([key, value]) => {
+                      let attribute = key?.split('_')
+                         .map((word) => capitalizeFirstLetter(word))
+                         .join(' ');
+                      
+                      if (value !== 0) {
+                        return <KaotikaText key={key}>{`${attribute} : ${value}`}</KaotikaText>}
+                      })
+                    }    
                   </>
     
-                  <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
-                    <Text style={styles.closeButtonText}>Close</Text>
+    <CloseButton>
+      <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
+                    <KaotikaText style={styles.closeButtonText}>Close</KaotikaText>
                   </TouchableOpacity>
+    </CloseButton>
+                  
                 </ModalContent>
               </ModalContainer>
             </Modal>
@@ -65,8 +78,9 @@ const ModalContainer = styled.View`
 const ModalContent = styled.View`
   width: 80%;
   padding: 20px;
-  background-color: white;
+  background-color: ${BLUE_BACKGROUND};
   border-radius: 10px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
   align-items: center;
 `;
 
@@ -78,29 +92,39 @@ const MainButton = styled.TouchableOpacity`
   border-radius: 5px;
 `;
 
+const CloseButton = styled.TouchableOpacity`
+  background: ${BLUE_BACKGROUND};
+  justify-content: center;
+  padding: 2%;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 5px;
+  margin-top: 20px;
+`;
+
 // Styles for the modal text
 const styles = StyleSheet.create({
   modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: scale(35),
     marginBottom: 10,
+    color: 'white',
   },
   potionName: {
-    fontSize: 16,
+    fontSize: scale(35),
     marginBottom: 5,
+    color: 'white',
   },
   potionModifiers: {
-    fontSize: 14,
-    marginBottom: 15,
+    fontSize: scale(30),
+    marginBottom: 5,
+    color: 'white',
   },
   closeButton: {
-    marginTop: 10,
-    padding: 10,
-    backgroundColor: '#333',
-    borderRadius: 5,
+    padding: 5,
+    color: 'white',
   },
   closeButtonText: {
     color: 'white',
+
   },
 });
 

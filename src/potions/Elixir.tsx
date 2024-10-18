@@ -19,17 +19,21 @@ export default class Elixir extends Potion {
 
     static create(ingredients, attribute: string) {
 
-        // Se obtiene el menor nivel de modificador entre todos los ingredientes
-        const ingredientModifier = Potion.getTheMinModifierFromAllTheIngredients(ingredients, attribute);
-
-        // Se crea el String completo del nombre de la pocion
-        const name = capitalizeFirstLetter(ingredientModifier) + capitalizeFirstLetter(attribute) + " Elixir";
 
         // Calcular el valor que se va a incrementar del atributo
         const increaseValue = calculateIncreasePoints(ingredients, attribute);
 
         // Calcular la duracion de la pocion
         const duration: number = calculatePotionDuration(ingredients, attribute);
+
+        // Se obtiene el menor nivel de modificador entre todos los ingredientes
+        const ingredientModifier = (Math.abs(increaseValue) === 20) ? "Greater " :
+            (Math.abs(increaseValue) === 15) ? "" :
+                (Math.abs(increaseValue) === 10) ? "Lesser " :
+                    (Math.abs(increaseValue) === 5) ? "Least " : "";
+
+        // Se crea el String completo del nombre de la pocion
+        const name = ingredientModifier + capitalizeFirstLetter(attribute) + " Elixir";
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
         const modifiers: Modifiers = createModifierObjectWithTheCorrectValues(attribute, increaseValue);
@@ -40,7 +44,7 @@ export default class Elixir extends Potion {
 
 
 // Funcion que calcula los puntos del atributo que se van a incrementar
-function calculateIncreasePoints(ingredients: [], attribute: string) :number {
+function calculateIncreasePoints(ingredients: [], attribute: string): number {
 
     let value: number = 0;
     const ingredientsQuantity: number = ingredients.length;
@@ -67,7 +71,7 @@ function calculateIncreasePoints(ingredients: [], attribute: string) :number {
                             (effect.modifier === "lesser") ? Elixir_Values_Insanity.LESSER.VALUE :
                                 (effect.modifier === "least") ? Elixir_Values_Insanity.LEAST.VALUE :
                                     0;
-                }else {
+                } else {
                     // Dependiendo del modificador sumar el valor correspondiente
                     value += (effect.modifier === "greater") ? Elixir_Values.GREATER.VALUE :
                         (effect.modifier === "nada") ? Elixir_Values.NADA.VALUE :
@@ -80,16 +84,16 @@ function calculateIncreasePoints(ingredients: [], attribute: string) :number {
     }
 
     // Calcular la media de la suma del 'Value' de todos los ingredientes
-    value = (value/ingredientsQuantity);
+    value = (value / ingredientsQuantity);
 
 
     // Devolver el valor medio redondeado al multiplo de 5 inferior
-    return (Math.floor(value/5)*5);
+    return (Math.floor(value / 5) * 5);
 }
 
 // Funcion para calcular la duracion de los efectos de la pocion en base a los ingredientes
 function calculatePotionDuration(ingredients: [], attribute: string): number {
-    
+
     let duration: number = 0;
 
     const ingredientsQuantity: number = ingredients.length;
@@ -116,7 +120,7 @@ function calculatePotionDuration(ingredients: [], attribute: string): number {
                             (effect.modifier === "lesser") ? Elixir_Values_Insanity.LESSER.DURATION :
                                 (effect.modifier === "least") ? Elixir_Values_Insanity.LEAST.DURATION :
                                     0;
-                }else {
+                } else {
                     // Dependiendo del modificador sumar la duracion correspondiente
                     duration += (effect.modifier === "greater") ? Elixir_Values.GREATER.DURATION :
                         (effect.modifier === "nada") ? Elixir_Values.NADA.DURATION :
@@ -129,7 +133,7 @@ function calculatePotionDuration(ingredients: [], attribute: string): number {
     }
 
     // Calcular la media de la suma de la 'duracion' de todos los ingredientes
-    duration = (duration/ingredientsQuantity);
+    duration = (duration / ingredientsQuantity);
 
 
     // Devolver el valor medio redondeado al multiplo de 5 inferior
@@ -142,43 +146,43 @@ function calculatePotionDuration(ingredients: [], attribute: string): number {
 // Funcion que añade el valor al atributo correcto
 function createModifierObjectWithTheCorrectValues(attribute: string, value: number) {
     const modifiers: Modifiers = {
-            "hit_points": 0,
-            "intelligence": 0,
-            "dexterity": 0,
-            "insanity": 0,
-            "charisma": 0,
-            "constitution": 0,
-            "strength": 0,
-        }
+        "hit_points": 0,
+        "intelligence": 0,
+        "dexterity": 0,
+        "insanity": 0,
+        "charisma": 0,
+        "constitution": 0,
+        "strength": 0,
+    }
 
-        switch (attribute) {
-            case "charisma":
-                modifiers.charisma = value;
-                break;
-            case "intelligence":
-                modifiers.intelligence = value;
-                break;
-            case "dexterity":
-                modifiers.dexterity = value;
-                break;
-            case "insanity":
-                modifiers.insanity = value;
-                break;
-            case "constitution":
-                modifiers.constitution = value;
-                break;
-            case "strength":
-                modifiers.strength = value;
-                break;
-            default:
-                break;
-        }
+    switch (attribute) {
+        case "charisma":
+            modifiers.charisma = value;
+            break;
+        case "intelligence":
+            modifiers.intelligence = value;
+            break;
+        case "dexterity":
+            modifiers.dexterity = value;
+            break;
+        case "insanity":
+            modifiers.insanity = value;
+            break;
+        case "constitution":
+            modifiers.constitution = value;
+            break;
+        case "strength":
+            modifiers.strength = value;
+            break;
+        default:
+            break;
+    }
 
-        return modifiers;
+    return modifiers;
 }
 
 // Funcion que convierte la primera letra de un string en mayuscula
-function capitalizeFirstLetter(string: string): string{
+function capitalizeFirstLetter(string: string): string {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 

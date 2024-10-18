@@ -135,7 +135,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			<FadeInView style={{flex:1, justifyContent: 'center' }}>
 				<ModalContainer>
 					
-					<CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton>
+					{/* <CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton> */}
 
 					<KaotikaText style={{paddingTop: 10}}>Ingredients Filter</KaotikaText>
 
@@ -184,8 +184,8 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 					</Row>
 
 					<ButtonContainer>
-						{/* <Button text={"Filter Ingredients"} onPress={handleFilterButton} /> */}
-						<Button text={"Clear Filter"} onPress={handleClearFilter} />
+						<Button text={"Close"} onPress={closeModal} />
+						<Button text={"Clear"} onPress={handleClearFilter} />
 					</ButtonContainer>
 				</ModalContainer>
 			</FadeInView>

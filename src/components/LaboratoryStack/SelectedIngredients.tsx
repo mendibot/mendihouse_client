@@ -83,6 +83,7 @@ const RemoveButton = styled.TouchableOpacity`
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
 	padding: ${3}px;
+	
 `;
 
 const CloseButton = styled.TouchableOpacity`
@@ -96,6 +97,7 @@ const CloseButton = styled.TouchableOpacity`
 const RemoveButtonText = styled.Text`
   font-family: kaotika-font-bold;
 	font-size: ${scale(12)}px;
+	color: #B32821;
 `
 
 const InfoButton = styled.TouchableOpacity`
