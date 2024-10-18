@@ -306,11 +306,12 @@ const LaboratoryScreen = () => {
       outputRange: [0, 1, 0], // Fully visible in the center, invisible on the sides
       extrapolate: 'clamp',
       });
+      
      // Check if the item is centered (index should be equal to the centered index)
-     const isButtonEnabled = centeredIndex === index;
+     const isButtonEnabled = centeredIndex === null || centeredIndex === index; 
 
     if (!item || !item.name) {
-      return <DummyContainer />; // Render DummyContainer if there's no title
+      return <DummyContainer />; 
     }
 
     return (
