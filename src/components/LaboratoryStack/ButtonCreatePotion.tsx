@@ -31,9 +31,10 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
               visible={isModalVisible}
               animationType="slide"
               onRequestClose={closeModal}
+              
             >
               <ModalContainer>
-                <ModalContent>
+                <ModalContent style={styles.modalContainer}>
                   <KaotikaText style={styles.modalTitle}>Potion Created!</KaotikaText>
                   <>
                   <KaotikaText style={styles.potionName}>{potionDetails.name}</KaotikaText>
@@ -52,9 +53,12 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
                     }    
                   </>
     
-                  <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
+    <CloseButton>
+      <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
                     <Text style={styles.closeButtonText}>Close</Text>
                   </TouchableOpacity>
+    </CloseButton>
+                  
                 </ModalContent>
               </ModalContainer>
             </Modal>
@@ -74,8 +78,9 @@ const ModalContainer = styled.View`
 const ModalContent = styled.View`
   width: 80%;
   padding: 20px;
-  background-color: white;
+  background-color: ${BLUE_BACKGROUND};
   border-radius: 10px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
   align-items: center;
 `;
 
@@ -87,28 +92,39 @@ const MainButton = styled.TouchableOpacity`
   border-radius: 5px;
 `;
 
+const CloseButton = styled.TouchableOpacity`
+  background: ${BLUE_BACKGROUND};
+  justify-content: center;
+  padding: 2%;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 5px;
+  margin-top: 20px;
+`;
+
 // Styles for the modal text
 const styles = StyleSheet.create({
   modalTitle: {
     fontSize: scale(35),
     marginBottom: 10,
+    color: 'white',
   },
   potionName: {
     fontSize: scale(35),
     marginBottom: 5,
+    color: 'white',
   },
   potionModifiers: {
     fontSize: scale(30),
     marginBottom: 5,
+    color: 'white',
   },
   closeButton: {
-    marginTop: 10,
-    padding: 10,
-    backgroundColor: '#333',
-    borderRadius: 5,
+    padding: 5,
+    color: 'white',
   },
   closeButtonText: {
     color: 'white',
+
   },
 });
 
