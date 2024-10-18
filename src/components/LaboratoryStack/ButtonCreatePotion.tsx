@@ -3,6 +3,8 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import styled from 'styled-components/native';
 import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
+import { scale } from '../../utils/scaling.js';
+import { capitalizeFirstLetter } from '../../utils/utils.js';
 
 const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -16,6 +18,7 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
     setIsModalVisible(false);
   };
 
+  
   return (
         <>
           <MainButton onPress={handlePotionButtonPress}>
@@ -33,14 +36,20 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
                 <ModalContent>
                   <KaotikaText style={styles.modalTitle}>Potion Created!</KaotikaText>
                   <>
-                  <Text style={styles.potionName}>Name: {potionDetails.name}</Text>
-                  <Text style={styles.potionModifiers}>
-                    Modifiers: {potionDetails.modifiers &&
-                    Object.entries(potionDetails.modifiers)
-                    .map(([key, value]) => `${key}: ${value}`)
-                    .join(', ')
-                    }
-                  </Text>
+                  <KaotikaText style={styles.potionName}>{potionDetails.name}</KaotikaText>
+                  <KaotikaText style={styles.potionModifiers}>Modifiers</KaotikaText>
+                 
+                  {potionDetails.modifier &&
+                    Object.entries(potionDetails.modifier)
+                    .map(([key, value]) => {
+                      let attribute = key?.split('_')
+                         .map((word) => capitalizeFirstLetter(word))
+                         .join(' ');
+                      
+                      if (value !== 0) {
+                        return <KaotikaText key={key}>{`${attribute} : ${value}`}</KaotikaText>}
+                      })
+                    }    
                   </>
     
                   <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
@@ -81,17 +90,16 @@ const MainButton = styled.TouchableOpacity`
 // Styles for the modal text
 const styles = StyleSheet.create({
   modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: scale(35),
     marginBottom: 10,
   },
   potionName: {
-    fontSize: 16,
+    fontSize: scale(35),
     marginBottom: 5,
   },
   potionModifiers: {
-    fontSize: 14,
-    marginBottom: 15,
+    fontSize: scale(30),
+    marginBottom: 5,
   },
   closeButton: {
     marginTop: 10,
