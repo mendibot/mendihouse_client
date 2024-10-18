@@ -141,13 +141,9 @@ function HomeScreen() {
         // the state change is not instantaneous and there would be data consistency issues.
         await createOrUpdatePlayer(kaotikaData.data);
       }
-      setLoading(false);
-
     } catch (error) {
       console.error('Request failed:', error);
       setError(error.message);
-
-      setLoading(false);
     }
   }
 
