@@ -465,7 +465,6 @@ const FilterContainer = styled.View`
 `;
 
 const FilterButton = styled.TouchableOpacity`
-  margin: 0px ${scale(CONSTANTS.WIDTH * 0.05)}px;
   width: 40%;
   height: ${props => scale(50)}px;
   background: ${BLUE_BACKGROUND};

@@ -10,7 +10,7 @@ export const WIDTH	 = width;
 export const HEIGHT	 = height;
 
 // -- Potion Creation Ingredients wheel -- // 
-export const ITEM_WIDTH = width / 2.8;
+export const ITEM_WIDTH = width / 2.5;
 export const SPACING = 9.5;
 export const ITEM_SIZE = ITEM_WIDTH + SPACING;
 export const SPACER_ITEM_SIZE = (width - ITEM_SIZE)/2
