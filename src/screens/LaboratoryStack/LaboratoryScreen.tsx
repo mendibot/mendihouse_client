@@ -237,6 +237,7 @@ const LaboratoryScreen = () => {
     console.log(potionResult);
 
     setPotionDetails(potionResult);
+    setSelectedIngredients([]);
 
     console.log('Cauldron created with ingredients:', selectedIngredients);
     console.log('Potion Created:', potionResult);
