@@ -3,12 +3,12 @@ import { View, Text, StyleSheet, FlatList, Animated, ActivityIndicator, StatusBa
 import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
-import { scale } from '../../utils/scaling';
+import { scale, verticalScale, moderateScale } from '../../utils/scaling';
 import { getIngredients } from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
-import Ingredient from '../../components/Ingredient.tsx';
-import SelectedIngredients from '../../components/SelectedIngredients.tsx';
-import CreatePotionButton from '../../components/ButtonCreatePotion.tsx';
+import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
+import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
+import CreatePotionButton from '../../components/LaboratoryStack/ButtonCreatePotion.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
 import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
@@ -46,18 +46,21 @@ const LaboratoryScreen = () => {
   const [diseases, setDiseases] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
-
+  
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
   const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>(null);
   const [displayedIngredients, setDisplayedIngredients] = useState(null);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
-
+  
   // -- Filter States -- //
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
   const [filteredPotionType, setFilteredPotionType] = useState<string | null>(null);
   const [filteredAttribute, setFilteredAttribute] = useState<string | null>(null);
   const [filteredModifier, setFilteredModifier] = useState<string | null>(null);
 
+  // -- Track centered index -- //
+  const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -65,28 +68,23 @@ const LaboratoryScreen = () => {
 
   useEffect(() => {
 
-
     setLoadingMessage('Getting ingredients for laboratory');
-
     let isMounted = true; // flag to track if component is mounted
-
-
+    
     const fetchData = async () => {
       try {
+        
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
-
 
         setDiseases(diseasesData.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
-          // ////Create the ingredients
+          // Create the ingredients
           // const ingredientss = PotionIngredients.load(ingredientsData.data);
-
           if (isMounted && ingredientsData.success) {
             setAllIngredients(ingredientsData.data);
-            setLoading(false);
           }
         }
       } catch (error) {
@@ -115,6 +113,13 @@ const LaboratoryScreen = () => {
   }, [roleIngredients]);
 
 
+  // When any filter state is changed update isFilterApplied state.
+  useEffect(() => {
+    // '!!' is used to make sure the evaluation returned is a boolean.
+    setIsFilterApplied(!!(filteredPotionType || filteredAttribute || filteredModifier));
+  }, [filteredPotionType, filteredAttribute, filteredModifier]);
+
+  
   // ------------------------------- //
   // -----   LOGIC FUNCTIONS   ----- //
   // ------------------------------- //
@@ -156,13 +161,14 @@ const LaboratoryScreen = () => {
   // Executed after clicking "Clear Filter" button
   const handleClearFilter = () => {
     // If has a filter reset the scroll, otherwise keep the scroll as it is.
-    if (filteredPotionType || filteredAttribute || filteredModifier) {
+    if (isFilterApplied) {
       scrollToStart();
     }
     setFilteredPotionType(null);
     setFilteredAttribute(null);
     setFilteredModifier(null);
     setDisplayedIngredients(roleIngredients);
+    setShowFilterModal(false);
   };
 
 
@@ -230,7 +236,18 @@ const LaboratoryScreen = () => {
   };
 
 
-  const handleScroll = Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true });
+  // Handle scroll to calculate the index of the centered item
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+    {
+      useNativeDriver: true,
+      listener: (event) => {
+        const contentOffsetX = event.nativeEvent.contentOffset.x;
+        const index = Math.round(contentOffsetX / CONSTANTS.ITEM_SIZE) +1; // Calculate centered item index
+        setCenteredIndex(index); // Set the centered index
+      },
+    }
+  );
 
   // Faster loading animation
   const getItemLayout = (data, index) => ({
@@ -254,13 +271,12 @@ const LaboratoryScreen = () => {
 
     const translateY = scrollX.interpolate({
       inputRange,
-      outputRange: [25, -25, 25],
-      //extrapolate: 'clamp',
+      outputRange: [35, -15, 35],
     });
 
     const scale = scrollX.interpolate({
       inputRange,
-      outputRange: [1, 1.2, 1],
+      outputRange: [0.95, 1.15, 0.95],
     });
 
     const zIndex = scrollX.interpolate({
@@ -268,6 +284,20 @@ const LaboratoryScreen = () => {
       outputRange: [0, 1, 0],
       extrapolate: 'clamp',
     });
+
+    const opacity = scrollX.interpolate({
+      inputRange,
+      outputRange: [1, 1, 1],  // Fully visible only when centered
+      extrapolate: 'clamp',
+    });
+     // Opacity specifically for the "Add" button (make it disappear near edges)
+      const addButtonOpacity = scrollX.interpolate({
+      inputRange,
+      outputRange: [0, 1, 0], // Fully visible in the center, invisible on the sides
+      extrapolate: 'clamp',
+      });
+     // Check if the item is centered (index should be equal to the centered index)
+     const isButtonEnabled = centeredIndex === index;
 
     if (!item || !item.name) {
       return <DummyContainer />; // Render DummyContainer if there's no title
@@ -278,14 +308,17 @@ const LaboratoryScreen = () => {
         <Animated.View
           style={{
             transform: [{ scale }, { translateY }],
-            zIndex, // Asigna el zIndex interpolado
-            elevation: zIndex, // Para Android
+            zIndex, 
+            elevation: zIndex,
+            opacity: 1,
           }}
         >
           <Ingredient
             ingredient={item}
             onAdd={handleAdd} // Muestra el botón para agregar
             onRemove={handleRemove} // Asegúrate de pasar esto al componente Ingredient también
+            addButtonOpacity={addButtonOpacity} // Pass the animated opacity to Ingredient component
+            isButtonEnabled={isButtonEnabled} // Enable Add button only if centered
           />
         </Animated.View>
       </IngredientCard>
@@ -326,11 +359,13 @@ const LaboratoryScreen = () => {
             <FilterButton onPress={handleFilterButton}>
               <KaotikaText>Filter</KaotikaText>
             </FilterButton>
+            {isFilterApplied && 
             <FilterButton onPress={handleClearFilter}>
               <KaotikaText>Clear Filter</KaotikaText>
             </FilterButton>
+            }
           </Row>
-          {filteredPotionType || filteredAttribute || filteredModifier ? (
+          {isFilterApplied ? (
             <Row>
               <KaotikaText style={{ padding: '2%' }}>{getFilterLabel()}</KaotikaText>
             </Row>
@@ -351,6 +386,8 @@ const LaboratoryScreen = () => {
             horizontal
             snapToInterval={CONSTANTS.ITEM_SIZE}
             getItemLayout={getItemLayout}
+            initialNumToRender={3}  // Set the number of items to render initially
+            windowSize={3}  // Number of items FlatList keeps in memory outside of the visible window
             decelerationRate={0}
             scrollEventThrottle={16}
             contentContainerStyle={{
@@ -416,15 +453,16 @@ const FilterContainer = styled.View`
 `;
 
 const FilterButton = styled.TouchableOpacity`
-  margin: 0px 5px;
+  margin: 0px ${scale(CONSTANTS.WIDTH * 0.05)}px;
   width: 40%;
-  height: 50px;
+  height: ${props => scale(50)}px;
   background: ${BLUE_BACKGROUND};
   justify-content: center;
-  padding: 2%;
+  padding: ${props => scale(10)}px;
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 3px;
+  border-radius: ${props => scale(3)}px;
 `;
+
 
 // -- INGREDIENTS WHEEL -- //
 const IngredientsContainer = styled.View`
@@ -434,16 +472,6 @@ const IngredientsContainer = styled.View`
 const IngredientCard = styled.View`
   width: ${CONSTANTS.ITEM_SIZE}px; 
 `;
-
-
-const IngredientPoster = styled.View``
-
-// const IngredientPoster = styled.View`
-//   margin-horizontal: ${CONSTANTS.SPACING}px;
-//   padding: ${CONSTANTS.SPACING * 1.5}px;
-//   align-items: center;
-//   border-radius: 10px;
-// `;
 
 const DummyContainer = styled.View`
   width: ${CONSTANTS.SPACER_ITEM_SIZE}px;
@@ -460,14 +488,13 @@ const SelectedIngredientsContainer = styled.View`
 
 // Ingredinets container
 const SelectedIngredientPoster = styled.View`
-  width: ${SQUARE_ITEM_SIZE / 1.5}px; 
+  width: ${CONSTANTS.SELECTED_INGREDIENT_WIDTH}px; 
   height: 100%; 
   align-items: center;
   justify-content: center; 
   border-radius: 10px;
   background-color: rgba(0, 0, 0, 0.4); 
   border: 1px solid ${MAIN_BORDER_COLOR};
-
 `;
 
 const EmptySlot = styled.View`

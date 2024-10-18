@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, View, ImageBackground, Modal , Text, ActivityIndicator} from 'react-native';
-import Spinner from 'react-native-loading-spinner-overlay';
 import { useLoading } from '../context/LoadingContext';
 import KaotikaText from './KaotikaText';
 

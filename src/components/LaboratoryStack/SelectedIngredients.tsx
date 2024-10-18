@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Modal, StyleSheet, Text } from 'react-native';
 import styled from 'styled-components/native';
-import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants';
-import { scale } from '../utils/scaling';
+import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants';
+import { scale, verticalScale, moderateScale } from '../../utils/scaling';
+import { capitalizeFirstLetter } from '../../utils/utils';
+import { ModifierAttribute } from './Ingredient';
 
 const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
@@ -29,7 +31,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 					<ModalContent>
 						<ModalTitle>{name}</ModalTitle>
 						<ModalValue>Value: {value}</ModalValue>
-						<ModalEffects>Effects: {effects.join(', ')}</ModalEffects>
+						<ModifierAttribute effect={effects[0]} />
 						<CloseButton onPress={handleCloseModal}>
 								<ButtonText>Close</ButtonText>
 						</CloseButton>
@@ -45,7 +47,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 
 				{/* Remove Button Below the Image */}
 				<RemoveButton onPress={handleRemove}>
-						<RemoveButtonText>-</RemoveButtonText>
+						<RemoveButtonText>REMOVE</RemoveButtonText>
 				</RemoveButton>
 			</IngredientContainer>
 		</>
@@ -60,41 +62,40 @@ export default Ingredient;
 // --------------------------------- //
 
 const IngredientContainer = styled.View`
-	border-radius: 8px;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: 100%;
-	height: 100%;
+	gap: ${scale(10)}px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 `;
 
 const IngredientImage = styled.Image`
-	width: 60px;
-	height: 60px;
+  width: ${scale(60)}px;
+  height: ${scale(50)}px;
+  resize-mode: contain;
 `;
 
 const RemoveButton = styled.TouchableOpacity`
-	font-family: kaotika-font-bold;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: ${scale(25)}px;
-	height: ${scale(25)}px; 
-	background-color: ${BLUE_BACKGROUND}; 
-	position: absolute;
-	top:2%;
-	right:2%;
-	border: 1px solid ${MAIN_BORDER_COLOR};
-	border-radius: 999px;
+  font-family: kaotika-font-bold;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 5px;
+	padding: ${3}px;
 `;
 
 const CloseButton = styled.TouchableOpacity`
+	margin-top:15px;
 	background-color: ${MAIN_BORDER_COLOR};
-	padding: 8px 16px;
+	padding: ${verticalScale(8)}px 16px;
 	border-radius: 5px;
+	color: white;
 `;
 
 const RemoveButtonText = styled.Text`
+  font-family: kaotika-font-bold;
+	font-size: ${scale(12)}px;
 `
 
 const InfoButton = styled.TouchableOpacity`
@@ -129,17 +130,11 @@ const ModalTitle = styled.Text`
 `;
 
 const ModalValue = styled.Text`
+	opacity: .8;
 	font-size: 25px;
-	color: #333;
-	margin-bottom: 5px;
+	color: ${MAIN_BORDER_COLOR};
 	font-family: kaotika-font-bold;
-`;
-
-const ModalEffects = styled.Text`
-	font-size: 20px;
-	color: #888;
 	margin-bottom: 15px;
-	font-family: kaotika-font-bold;
 `;
 
 const ButtonText = styled.Text`
@@ -147,5 +142,6 @@ const ButtonText = styled.Text`
 	color: ${BLUE_BACKGROUND};
 	font-size: 24px;
 	text-align: center;
+	color: white;
 `;
 
