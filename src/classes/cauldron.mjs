@@ -1,6 +1,7 @@
 import Antidote from "../potions/Antidote";
 import Elixir from "../potions/Elixir";
 import Essence from "../potions/Essence";
+import FailedPotion from "../potions/FailedPotion";
 import Poison from "../potions/Poison";
 import Stench from "../potions/Stench";
 import Venom from "../potions/Venom";
@@ -9,9 +10,10 @@ import Ingredients from "./ingredients.mjs";
 
 
 class Cauldron {
-    constructor(ingredients, diseases) {
+    constructor(ingredients, diseases, playerData) {
         this.ingredients = ingredients;
         this.diseases = diseases;
+        this.playerData = playerData;
     }
 
     createPotion(ingredients) {
@@ -50,7 +52,7 @@ class Cauldron {
             }
         }
 
-        return "Potion failed";
+        return FailedPotion.create(this.playerData);
     }
 
     createPotionType(commonAttributeEffects) {
@@ -98,7 +100,7 @@ class Cauldron {
             }
         }
 
-        return "Potion failed";
+        return FailedPotion.create(this.playerData);
     }
 
     createAntidote(selectedIngredients, diseases) {
@@ -144,7 +146,7 @@ class Cauldron {
             }
         }
 
-        return "Failed Potion";
+        return FailedPotion.create(this.playerData);
 
     }
 
