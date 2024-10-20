@@ -220,8 +220,9 @@ const LaboratoryScreen = () => {
 
   const handleCreatePotion = () => {
     if (selectedIngredients.length < 2) {
+      setPotionDetails(null); //reset the before potion to null
       ToastAndroid.show('Please select at least two ingredients to create a potion.', ToastAndroid.SHORT);
-      return;
+      return; //FINISH the function 
     }
 
     // Create the cauldron with the selected ingredients
