@@ -38,7 +38,14 @@ const CreatePotionButton = ({ potionDetails, handleCreatePotion }) => {
                   <KaotikaText style={styles.modalTitle}>Potion Created!</KaotikaText>
                   <>
                   <KaotikaText style={styles.potionName}>{potionDetails.name}</KaotikaText>
-                  <KaotikaText style={styles.potionModifiers}>Modifiers</KaotikaText>
+
+                  {
+                    potionDetails.modifier && Object.values(potionDetails.modifier).some(value => value!=0) 
+                    ?
+                    <KaotikaText style={styles.potionModifiers}>Modifiers</KaotikaText>
+                    :
+                    <KaotikaText style={[styles.potionModifiers, {opacity: 0.5}]}>Drinking this potion has no effect.</KaotikaText>
+                  }
                  
                   {potionDetails.modifier &&
                     Object.entries(potionDetails.modifier)

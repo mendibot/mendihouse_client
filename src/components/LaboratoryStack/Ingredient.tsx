@@ -105,11 +105,12 @@ const AddButton = styled.TouchableOpacity`
     border-radius: 5px;
     width: 100%;
     border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
-    background: rgba(0,0,0,.2);
+    background: ${CONSTANTS.MAIN_BORDER_COLOR};
+    opacity: .8;
 `;
-    
+
 const ButtonText = styled.Text`
-    color: ${CONSTANTS.MAIN_BORDER_COLOR}; 
+    color: ${CONSTANTS.BLUE_BACKGROUND};
     font-family: kaotika-font-bold;
     font-size: 18px;
     text-align: center;
@@ -147,7 +148,7 @@ const Label = styled.Text`
     opacity: .7;
     color: ${CONSTANTS.MAIN_BORDER_COLOR};
     border: 1px solid ${CONSTANTS.MAIN_BORDER_COLOR};
-    background: rgba(0,0,0,.4);
+    background: rgba(0,0,0,.3);
     font-size: 15px;
     text-align: center;
     padding: 3px;

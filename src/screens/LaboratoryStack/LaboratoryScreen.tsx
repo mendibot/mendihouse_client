@@ -178,7 +178,6 @@ const LaboratoryScreen = () => {
     setFilteredAttribute(null);
     setFilteredModifier(null);
     setDisplayedIngredients(roleIngredients);
-    setShowFilterModal(false);
   };
 
 
@@ -302,12 +301,13 @@ const LaboratoryScreen = () => {
       outputRange: [1, 1, 1],  // Fully visible only when centered
       extrapolate: 'clamp',
     });
-     // Opacity specifically for the "Add" button (make it disappear near edges)
-      const addButtonOpacity = scrollX.interpolate({
+
+    // Opacity specifically for the "Add" button (make it disappear near edges)
+    const addButtonOpacity = scrollX.interpolate({
       inputRange,
       outputRange: [0, 1, 0], // Fully visible in the center, invisible on the sides
       extrapolate: 'clamp',
-      });
+    });
       
      // Check if the item is centered (index should be equal to the centered index)
      const isButtonEnabled = centeredIndex === null || centeredIndex === index; 
@@ -328,10 +328,10 @@ const LaboratoryScreen = () => {
         >
           <Ingredient
             ingredient={item}
-            onAdd={handleAdd} // Muestra el botón para agregar
-            onRemove={handleRemove} // Asegúrate de pasar esto al componente Ingredient también
-            addButtonOpacity={addButtonOpacity} // Pass the animated opacity to Ingredient component
-            isButtonEnabled={isButtonEnabled} // Enable Add button only if centered
+            onAdd={handleAdd} 
+            onRemove={handleRemove} 
+            addButtonOpacity={addButtonOpacity} 
+            isButtonEnabled={isButtonEnabled} 
           />
         </Animated.View>
       </IngredientCard>
@@ -348,7 +348,7 @@ const LaboratoryScreen = () => {
       {/* FILTER MODAL */}
       {showFilterModal && (
         <IngredientFilterModal
-          handleClearFilter={handleClearFilter}
+          handleClearFilter={() => {handleClearFilter() && setShowFilterModal(false)}}
           filteredPotionType={filteredPotionType}
           filteredAttribute={filteredAttribute}
           setFilteredAttribute={setFilteredAttribute}
@@ -467,12 +467,12 @@ const FilterContainer = styled.View`
 
 const FilterButton = styled.TouchableOpacity`
   width: 40%;
-  height: ${props => scale(50)}px;
+  height: ${scale(50)}px;
   background: ${BLUE_BACKGROUND};
   justify-content: center;
-  padding: ${props => scale(10)}px;
+  padding: ${scale(10)}px;
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: ${props => scale(3)}px;
+  border-radius: ${scale(3)}px;
 `;
 
 
@@ -525,14 +525,6 @@ const ButtonContainer = styled.View`
   display: flex;
   align-items: center;
   justify-content: space-around;
-`
-
-const MainButton = styled.TouchableOpacity`
-  background: ${BLUE_BACKGROUND};
-  justify-content:center;
-  padding: 4%;
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 5px;
 `
 
 export default LaboratoryScreen;

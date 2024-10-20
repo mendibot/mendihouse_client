@@ -106,7 +106,7 @@ function HomeStack({navigation, route}) {
       )}
 
       {/* PLAYER PROFILE */}
-      { role === 'ACOLYTE' && (
+      {role === 'ACOLYTE' && (
           <Tab.Screen
             name="Player Profile"
             component={PlayerProfileStack}
@@ -296,10 +296,10 @@ const getTabImage = (tabName) => {
   const icons = {
     'Home': require('./src/assets/icons/HouseIcon.png'),
     'Settings': require('./src/assets/icons/SettingsIcon.png'),
-    'Laboratory Key': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Acolytes List': require('./src/assets/icons/PlayerIcon.png'),
     'Laboratory': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Laboratory Exit': require('./src/assets/icons/HouseIcon.png'),
+    'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map': require('./src/assets/icons/MapIcon.png'),
     

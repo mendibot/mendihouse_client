@@ -121,7 +121,6 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			}
 		}
 	
-		// Update displayed ingredients state.
 		scrollToStart();
 		setDisplayedIngredients(filtered);
 	}
