@@ -101,9 +101,9 @@ function HomeStack({navigation, route}) {
       )}
 
       {/* MAP SCREEN */}
-      { role === 'ACOLYTE' || role === 'VILLAIN' && (
+      { role === 'ACOLYTE' || role === 'VILLAIN' ? (
          <Tab.Screen name="Map" component={MapStack} />
-      )}
+      ): null}
 
       {/* PLAYER PROFILE */}
       { role === 'ACOLYTE' && (
