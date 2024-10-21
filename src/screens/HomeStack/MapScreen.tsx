@@ -4,20 +4,28 @@ import KaotikaText from '../../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
 
 const backgroundImage = require('../../assets/img/backgrounds/Map.png');
-const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png')
+const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
+const TowerIcon = require('../../assets/icons/TowerIcon.png');
 
 const MapScreen = () => {
   const navigation = useNavigation();
 
-  const handlePress = () => {
+  const handlePressLaboratory = () => {
     navigation.navigate('QRScreen');
+  };
+  const handlePressTower = () => {
+    navigation.navigate('TowerDoorScreen');
   };
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
-      <TouchableOpacity style={styles.roundButton} onPress={handlePress} activeOpacity={0.7}>
+      <TouchableOpacity style={styles.roundButtonLaboratory} onPress={handlePressLaboratory} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.roundButtonTower} onPress={handlePressTower} activeOpacity={0.7}>
+        <Image source={TowerIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
       </TouchableOpacity>
     </ImageBackground>
   );
@@ -28,12 +36,23 @@ const styles = StyleSheet.create({
     flex: 1,
     resizeMode: 'cover',
   },
-  roundButton: {
+  roundButtonLaboratory: {
     width: 82,
     height: 95,
     position: 'absolute',
     bottom: 220,
     right: 145,
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
+    opacity: 1,  
+  },
+  roundButtonTower: {
+    width: 82,
+    height: 95,
+    position: 'absolute',
+    bottom: 350,
+    right: 245,
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',

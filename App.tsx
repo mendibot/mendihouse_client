@@ -44,6 +44,7 @@ import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
+import TowerDoorScreen from './src/screens/TowerStack/TowerDoorScreen.tsx';
  
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
@@ -133,6 +134,22 @@ function MapStack() {
       }}
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+
+        <MapStackNavigator.Screen 
+        name="TowerDoorScreen" 
+        component={TowerDoorScreen} 
+        options={{
+          headerShown: true, 
+          headerStyle: {
+            backgroundColor: '#123456', 
+          },
+          headerTintColor: '#FFFFFF', 
+          headerTitleStyle: {
+            color: '#FFFFFF', 
+          },
+          headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>, 
+        }}
+      />
       
       <MapStackNavigator.Screen 
         name="QRScreen" 
@@ -150,6 +167,7 @@ function MapStack() {
         }}
         />
       </MapStackNavigator.Navigator>
+      
   );
 }
 
