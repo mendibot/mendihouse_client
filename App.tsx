@@ -40,12 +40,13 @@ import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
 import LabQRScreen from './src/screens/LaboratoryStack/LabQRScreen';
 import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 
-// Player Profile Stack
+// Tower Stack
+import TowerScreen from './src/screens/TowerStack/TowerScreen';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
-import TowerDoorScreen from './src/screens/TowerStack/TowerDoorScreen.tsx';
+import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
  
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
@@ -113,14 +114,6 @@ function HomeStack({navigation, route}) {
           />
       )}
 
-      {/* MORTIMER */}
-      {role === 'MORTIMER' && (
-        <>
-          <Tab.Screen name="Laboratory Acolytes List" component={LaboratoryAcolytesList} />
-          <Tab.Screen name="Tower Acolytes List" component={TowerListScreen} />
-        </>
-      )}
-
       {/* SETTINGS SCREEN */}
       <Tab.Screen name="Settings" component={SettingsScreen} />
       
@@ -144,15 +137,15 @@ function MapStack() {
       {role === 'ACOLYTE' && (
         <>
           <MapStackNavigator.Screen 
-          name="TowerDoorScreen" 
-          component={TowerDoorScreen} 
-          options={{
-            headerShown: true, 
-            headerStyle: {
-              backgroundColor: '#123456', 
-            },
-            headerTintColor: '#FFFFFF', 
-            headerTitleStyle: {
+            name="TowerDoorScreen"
+            component={TowerDoorScreen}
+            options={{
+              headerShown: true, 
+              headerStyle: {
+                backgroundColor: '#123456', 
+              },
+              headerTintColor: '#FFFFFF', 
+              headerTitleStyle: {
               color: '#FFFFFF', 
             },
             headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>, 
@@ -171,7 +164,7 @@ function MapStack() {
               headerTitleStyle: {
                 color: '#FFFFFF', 
               },
-              headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+            headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
             }}
           />
 
@@ -270,10 +263,10 @@ function TowerStack({navigation, route}) {
         }}
 
       >
-      {/* LABORATORY */}
-      <Tab.Screen name="Tower Screen" component={LaboratoryScreen} />
+      {/* TOWER */}
+      <Tab.Screen name="Tower Screen" component={TowerScreen} />
 
-    </Tab.Navigator>
+    </Tab.Navigator>  
   );
 }
 
@@ -304,13 +297,25 @@ function AppContent() {
         header: (props) => <Header {...props} />, // Custom component as header
       }}
     >
+
       {isLoggedIn ? (
+        // Player is inside Laboratory
         playerData?.isInside ? (
           <Stack.Screen
             name="LabStack"
             component={LabStack}
           />
-        ) : (
+        ) 
+        :
+        // Player is inside Tower
+        playerData?.isInsideTower ? (
+          <Stack.Screen
+            name="TowerStack"
+            component={TowerStack}
+          />
+        )
+        :
+        (
           <Stack.Screen
             name="HomeStack"
             component={HomeStack}
@@ -318,13 +323,6 @@ function AppContent() {
         )
       ) 
       : 
-      playerData?.isInsideTower ? (
-        <Stack.Screen
-          name="LabStack"
-          component={LabStack}
-        />
-      )
-      :
       (
         <Stack.Screen 
           name="WelcomeScreen"

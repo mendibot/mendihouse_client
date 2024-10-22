@@ -13,11 +13,9 @@ const backgroundImage = require('../../assets/img/backgrounds/TowerEntranceScree
 
 function TowerDoorScreen() {
 
- 
-
   return (
     <KaotikaBackground source={backgroundImage}>
-      
+      <KaotikaText>Put the card in the tower scanner.</KaotikaText>
     </KaotikaBackground>
   );
 }
