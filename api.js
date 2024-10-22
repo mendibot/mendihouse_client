@@ -38,30 +38,67 @@ export const getDiseases = async () => {
 
 export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
 
-    console.log("[toggleLaboratoryEntrance()] SENDING POST");
-    
-    try {
-      const newPlayerResponse = await fetch(`${SERVER_URL}/api/players/toggleLaboratoryEntrance`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({email}), // Convert new player data to JSON
-      });
+  console.log("[toggleLaboratoryEntrance()] SENDING POST");
   
-      // Parse response
-      const newPlayerData = await newPlayerResponse.json();
-  
-      if (newPlayerResponse.ok) {
-        console.log('[toggleLaboratoryEntrance()] Villain isInside toggled correctly.');
-        setPlayerData(newPlayerData.data);
-      } else {
-        const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
-        throw new Error(errorMessage);
-      }
-  
-    } catch (error) {
-      console.log('[toggleLaboratoryEntrance()] Error toggling isInside villain: ', error);
+  try {
+    const newPlayerResponse = await fetch(`${SERVER_URL}/api/players/toggleLaboratoryEntrance`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({email}), // Convert new player data to JSON
+    });
+
+    // Parse response
+    const newPlayerData = await newPlayerResponse.json();
+
+    if (newPlayerResponse.ok) {
+      console.log('[toggleLaboratoryEntrance()] Villain isInside toggled correctly.');
+      setPlayerData(newPlayerData.data);
+    } else {
+      const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
+      throw new Error(errorMessage);
     }
+
+  } catch (error) {
+    console.log('[toggleLaboratoryEntrance()] Error toggling isInside villain: ', error);
   }
-  
+}
+
+export const getAcolyteList = async () => {
+
+  console.log('========== GET ACOLYTES LIST ==========');
+  console.log('Fetching acolytes list from server...');
+
+  try {
+
+    const response = await fetch(`${SERVER_URL}/api/players/acolytes`);
+
+    // console.log('====== RESPONSE =======');
+    // console.log( response);
+    // console.log('Response status: ', response.status);
+    // console.log('=======================');
+
+    const responseData = await response.json();
+
+    // Validate if the API response was correct.
+    if (!response.ok) {
+      // console.log('THERE WAS AN ERROR FETCHING ACOLYTES FROM SERVER.');
+      // console.log(responseData);
+      throw new Error('Network response not correct in getAcolytesList.');
+    }
+
+    // If the response is correct update data.
+    if (!responseData?.data)
+    {
+      throw new Error('There was an error getting the data from response in getAcolyteList().');
+    }
+    
+    console.log('Acolytes list fetched correctly');
+    let acolytesArray = responseData?.data;
+    return acolytesArray;
+
+  } catch (error) {
+    throw error;
+  }
+}
