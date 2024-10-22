@@ -88,7 +88,7 @@ const AcolyteItem = ({ acolyte }) => {
     );
 };
 
-export default function PlayerList() {
+export default function LaboratoryAcolytesList() {
 
     const [loading, setLoading] = useState(true);
     const [acolytes, setAcolytes] = useState(null);

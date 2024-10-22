@@ -29,7 +29,8 @@ import CameraScreen from './src/screens/HomeStack/CameraScreen';
 import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
-import MortimerScreen from './src/screens/HomeStack/MortimerScreen';
+import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryAcolytesList'
+import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 
 // Player Profile Stack
@@ -96,15 +97,13 @@ function HomeStack({navigation, route}) {
       {/* HOME SCREEN */}
       <Tab.Screen name="Home" component={HomeScreen} />
 
+      {/* MAP SCREEN */}
+      <Tab.Screen name="Map" component={MapStack} />
+
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
         <Tab.Screen name="Laboratory Entrance" component={CameraScreen} />
       )}
-
-      {/* MAP SCREEN */}
-      { role === 'ACOLYTE' || role === 'VILLAIN' ? (
-         <Tab.Screen name="Map" component={MapStack} />
-      ): null}
 
       {/* PLAYER PROFILE */}
       {role === 'ACOLYTE' && (
@@ -114,9 +113,12 @@ function HomeStack({navigation, route}) {
           />
       )}
 
-      {/* MORTIMER (Lab. Player List) */}
+      {/* MORTIMER */}
       {role === 'MORTIMER' && (
-        <Tab.Screen name="Laboratory Acolytes List" component={MortimerScreen} />
+        <>
+          <Tab.Screen name="Laboratory Acolytes List" component={LaboratoryAcolytesList} />
+          <Tab.Screen name="Tower Acolytes List" component={TowerListScreen} />
+        </>
       )}
 
       {/* SETTINGS SCREEN */}
@@ -127,6 +129,10 @@ function HomeStack({navigation, route}) {
 }
 
 function MapStack() {
+
+  const { playerData } = usePlayerData() || {}; 
+  const role = playerData?.role;
+
   return (
     <MapStackNavigator.Navigator
       screenOptions={{
@@ -134,38 +140,82 @@ function MapStack() {
       }}
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
-
-        <MapStackNavigator.Screen 
-        name="TowerDoorScreen" 
-        component={TowerDoorScreen} 
-        options={{
-          headerShown: true, 
-          headerStyle: {
-            backgroundColor: '#123456', 
-          },
-          headerTintColor: '#FFFFFF', 
-          headerTitleStyle: {
-            color: '#FFFFFF', 
-          },
-          headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>, 
-        }}
-      />
       
-      <MapStackNavigator.Screen 
-        name="QRScreen" 
-        component={QRScreen} 
-        options={{
-          headerShown: true, 
-          headerStyle: {
-            backgroundColor: 'rgba(0, 0, 0, 0.5)', 
-          },
-          headerTintColor: '#FFFFFF', 
-          headerTitleStyle: {
-            color: '#FFFFFF', 
-          },
-          headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
-        }}
-        />
+      {role === 'ACOLYTE' && (
+        <>
+          <MapStackNavigator.Screen 
+          name="TowerDoorScreen" 
+          component={TowerDoorScreen} 
+          options={{
+            headerShown: true, 
+            headerStyle: {
+              backgroundColor: '#123456', 
+            },
+            headerTintColor: '#FFFFFF', 
+            headerTitleStyle: {
+              color: '#FFFFFF', 
+            },
+            headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>, 
+          }}
+          />
+          
+          <MapStackNavigator.Screen 
+            name="QRScreen" 
+            component={QRScreen} 
+            options={{
+              headerShown: true, 
+              headerStyle: {
+                backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+              },
+              headerTintColor: '#FFFFFF', 
+              headerTitleStyle: {
+                color: '#FFFFFF', 
+              },
+              headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+            }}
+          />
+
+        </>
+       )}
+
+      {role === 'MORTIMER' && (
+        <>
+          <MapStackNavigator.Screen 
+          name="Laboratory Acolytes List" 
+          component={LaboratoryAcolytesList} 
+          options={{
+            headerShown: true, 
+            headerStyle: {
+              backgroundColor: '#123456', 
+            },
+            headerTintColor: '#FFFFFF', 
+            headerTitleStyle: {
+              color: '#FFFFFF', 
+            },
+            headerTitle: () => <KaotikaText>Laboratory Acolytes List</KaotikaText>, 
+          }}
+          />
+          
+          <MapStackNavigator.Screen 
+            name="Tower Acolytes List" 
+            component={TowerListScreen} 
+            options={{
+              headerShown: true, 
+              headerStyle: {
+                backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+              },
+              headerTintColor: '#FFFFFF', 
+              headerTitleStyle: {
+                color: '#FFFFFF', 
+              },
+              headerTitle: () => <KaotikaText>Tower Acolytes List</KaotikaText>
+            }}
+          />
+
+        </>
+       )}
+
+
       </MapStackNavigator.Navigator>
       
   );
@@ -196,6 +246,33 @@ function LabStack({navigation, route}) {
       {/* LABORATORY EXIT */}
       <Tab.Screen name="Laboratory Exit" component={LabQRScreen} />
       
+    </Tab.Navigator>
+  );
+} 
+    
+
+function TowerStack({navigation, route}) {
+
+  useLayoutEffect(() => {
+    // Update header title when user changes tab.
+    const routeName = getFocusedRouteNameFromRoute(route) ?? 'TOWER';
+    navigation.setOptions({ headerTitle: routeName.toUpperCase() });
+  }, [navigation, route]);
+
+  return (
+    <Tab.Navigator 
+        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
+        initialRouteName="Tower Screen"
+        tabBarPosition="bottom"
+        screenOptions={{
+          ...headerStyles,
+          swipeEnabled: false,
+        }}
+
+      >
+      {/* LABORATORY */}
+      <Tab.Screen name="Tower Screen" component={LaboratoryScreen} />
+
     </Tab.Navigator>
   );
 }
@@ -239,7 +316,16 @@ function AppContent() {
             component={HomeStack}
           />
         )
-      ) : (
+      ) 
+      : 
+      playerData?.isInsideTower ? (
+        <Stack.Screen
+          name="LabStack"
+          component={LabStack}
+        />
+      )
+      :
+      (
         <Stack.Screen 
           name="WelcomeScreen"
           component={WelcomeScreen}
