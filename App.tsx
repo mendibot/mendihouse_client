@@ -1,6 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
-import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
+import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid } from 'react-native';
+
+// -- REACT NATIVE PUSH NOTIFICATIONS -- //
+import { ReactNativeFirebase } from '@react-native-firebase/app';
+import messaging from '@react-native-firebase/messaging';
+
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -47,6 +52,7 @@ import TowerScreen from './src/screens/TowerStack/TowerScreen';
 import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
+
  
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
@@ -59,6 +65,42 @@ const MapStackNavigator = createNativeStackNavigator();
 export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
+
+//   const requestUserPermission = async () => {
+//     const authStatus = await messaging().requestPermission();
+//     const enabled = (authStatus === messaging.AuthorizationStatus.AUTHORIZED) || (authStatus === messaging.AuthorizationStatus.PROVISIONAL);
+    
+//     if (enabled) {
+//         console.log('Authorization status: ', authStatus);
+//     }
+
+// }
+async function requestUserPermission() {
+    const authStatus = await messaging().requestPermission();
+    const enabled = authStatus === messaging.AuthorizationStatus.AUTHORIZED || authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+  
+    if (enabled) {
+      console.log('Line 84 --> Authorization status:', authStatus);
+    }
+  }
+
+  const getFcmToken = async () => {
+    const token = await messaging().getToken();
+    console.log(`Token value --> `, {token});
+    
+    return token;
+  }
+
+useEffect(() => {
+  requestUserPermission();
+  getFcmToken();
+
+  messaging().onMessage(async remoteMessage => {
+    console.log("Notification Received: ", remoteMessage);
+    
+  } )
+}, []);
+
 
   return (
       <AuthProvider>
