@@ -53,7 +53,7 @@ export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
     const newPlayerData = await newPlayerResponse.json();
 
     if (newPlayerResponse.ok) {
-      console.log('[toggleLaboratoryEntrance()] Villain isInside toggled correctly.');
+      console.log('[toggleLaboratoryEntrance()] Villain isInsideLab toggled correctly.');
       setPlayerData(newPlayerData.data);
     } else {
       const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
@@ -61,7 +61,7 @@ export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
     }
 
   } catch (error) {
-    console.log('[toggleLaboratoryEntrance()] Error toggling isInside villain: ', error);
+    console.log('[toggleLaboratoryEntrance()] Error toggling isInsideLab villain: ', error);
   }
 }
 

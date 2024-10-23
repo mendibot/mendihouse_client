@@ -65,10 +65,10 @@ function CameraScreen({ navigation }) {
                 console.log("(acolyteScannedResponse) Response received from server:", response);
                 // setSuccessMessage('Acolyte scanned succesfully!');
 
-                console.log(response.playerData.isInside);
+                console.log(response.playerData.isInsideLab);
 
 
-                if (response.playerData.isInside) {
+                if (response.playerData.isInsideLab) {
                     setSuccessMessage(response.success ? "Acolyte " +  response.playerData.nickname + " has entered to the Lab!" : 'There has been an error: ', response.errorMessage);
                 } else {
                     setSuccessMessage("Acolyte " +  response.playerData.nickname + " has exited to the Lab!");
