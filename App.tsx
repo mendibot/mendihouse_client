@@ -5,7 +5,7 @@ import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpac
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
 import { ReactNativeFirebase } from '@react-native-firebase/app';
 import messaging from '@react-native-firebase/messaging';
-
+import { navigationRef } from './src/utils/navigationRef.js';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -99,12 +99,19 @@ useEffect(() => {
     console.log("Notification Received: ", remoteMessage);
     
   } )
+
+  messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+    // Process the received message here
+    console.log('Received background message:', remoteMessage);
+    // ...
+  });
+  
 }, []);
 
 
   return (
       <AuthProvider>
-        <NavigationContainer theme={NavigationTheme}>
+        <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
           <PlayerDataProvider>
             <SocketProvider>
               <LoadingProvider>
@@ -342,7 +349,7 @@ function AppContent() {
 
       {isLoggedIn ? (
         // Player is inside Laboratory
-        playerData?.isInside ? (
+        playerData?.isInsideLab ? (
           <Stack.Screen
             name="LabStack"
             component={LabStack}
@@ -446,7 +453,7 @@ const getTabImage = (tabName) => {
     'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map': require('./src/assets/icons/MapIcon.png'),
-    
+    'Tower Screen': require('./src/assets/icons/TowerIcon.png')
   };
   return icons[tabName];
 }

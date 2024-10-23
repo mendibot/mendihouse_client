@@ -11,7 +11,7 @@ import { useLoading } from '../../context/LoadingContext';
 
 // -- IMAGES -- //
 
-const backgroundImage = require('../../assets/img/backgrounds/MortimerBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -23,7 +23,7 @@ const mapAcolytesData = (acolytesArray) => {
         key: index, // Will be used in the key attribute of FlastList
         nickname: acolyteJSON.nickname, 
         avatar: acolyteJSON.avatar, 
-        isInside: acolyteJSON.isInside, 
+        isInsideLab: acolyteJSON.isInsideLab, 
     }));
 
 } 
@@ -31,7 +31,7 @@ const mapAcolytesData = (acolytesArray) => {
 // Component for each item of the list
 const AcolyteItem = ({ acolyte }) => {
     const [imageError, setImageError] = useState(false);
-    const borderColor = acolyte.isInside ? 'green' : '#a82e25';
+    const borderColor = acolyte.isInsideLab ? 'green' : '#a82e25';
 
     return (
         <View style={styles.view}>
