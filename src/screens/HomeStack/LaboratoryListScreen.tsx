@@ -6,6 +6,8 @@ import { useSocket } from '../../context/SocketContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { SERVER_URL } from '@env'
+import { getAcolyteList } from '../../../api';
+import { useLoading } from '../../context/LoadingContext';
 
 // -- IMAGES -- //
 
@@ -13,49 +15,6 @@ const backgroundImage = require('../../assets/img/backgrounds/MortimerBackground
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
-
-const getAcolyteList = async (setAcolytes, setLoading) => {
-
-    console.log('========== GET ACOLYTES LIST ==========');
-    console.log('Fetching players list from server...');
-
-    try {
-
-        const response = await fetch(`${SERVER_URL}/api/players/acolytes`);
-
-        // console.log('====== RESPONSE =======');
-        // console.log( response);
-        // console.log('Response status: ', response.status);
-        // console.log('=======================');
-
-        const responseData = await response.json();
-
-        // Validate if the API response was correct.
-        if (!response.ok) {
-            console.log('THERE WAS AN ERROR FETCHING ACOLYTES FROM SERVER.');
-            console.log(responseData);
-            throw new Error('Network response not correct.');
-        }
-
-        // If the response is correct update data.
-        if (responseData?.data)
-        {
-            let acolytesArray = responseData?.data;
-            
-            acolytesArray = mapAcolytesData(acolytesArray);
-
-            setAcolytes(acolytesArray);
-            
-            console.log('Acolytes list updated correctly');
-        }
-
-    } catch (error) {
-        console.error('Request failed:', error);
-    } finally
-    {
-        setLoading(false);
-    }
-}
 
 const mapAcolytesData = (acolytesArray) => {
     
@@ -88,12 +47,23 @@ const AcolyteItem = ({ acolyte }) => {
     );
 };
 
+const fetchAcolytesList = async (setAcolytes) => {
+
+    try {
+        let acolytesList = await getAcolyteList();
+        acolytesList = mapAcolytesData(acolytesList);
+        setAcolytes(acolytesList);
+    } catch (error) {
+        console.log(`Error in 'fetchAcolytesList(): `, error);
+    }
+}
+
 export default function LaboratoryAcolytesList() {
 
-    const [loading, setLoading] = useState(true);
     const [acolytes, setAcolytes] = useState(null);
     const {socket} = useSocket();
-    
+    const { loading, setLoading, loadingMessage } = useLoading();
+
     useEffect(() => {
         
         if (socket) {
@@ -113,34 +83,36 @@ export default function LaboratoryAcolytesList() {
     }, [socket]);
 
     useEffect(() => {
+      (async () => {
         setLoading(true);
-        getAcolyteList(setAcolytes, setLoading);
+        await fetchAcolytesList(setAcolytes);
+        setLoading(false);
+      })();
     }, []);
 
     const renderItem = ({ item }) => <AcolyteItem acolyte={item} />;
 
+    if (loading) {
+			return <CustomSpinner loading={loading} />
+    }
+
     return (
-        <KaotikaBackground source={backgroundImage}>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                {loading 
-                    ? 
-                    <CustomSpinner loading={loading} /> 
-                    : 
-                    ((acolytes?.length>0) 
-                    ?
-                        <FlatList
-                            style={styles.flatList}
-                            contentContainerStyle={{justifyContent: 'center', maxWidth:'75%'}}
-                            data={acolytes}
-                            renderItem={renderItem}
-                            keyExtractor={item => item.key} />
-                    :
-                    <KaotikaText>There are no Acolytes.</KaotikaText>
-                )
-            }
-            </View>
-        </KaotikaBackground>
-    );
+			<KaotikaBackground source={backgroundImage}>
+				<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+					{(acolytes?.length>0)
+						?
+						<FlatList
+								style={styles.flatList}
+								contentContainerStyle={{justifyContent: 'center', maxWidth:'75%'}}
+								data={acolytes}
+								renderItem={renderItem}
+								keyExtractor={item => item.key} />
+						:
+						<KaotikaText>There are no Acolytes.</KaotikaText>
+					}
+				</View>
+			</KaotikaBackground>
+	);
 }
 
 const styles = StyleSheet.create({

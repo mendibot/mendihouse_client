@@ -29,7 +29,7 @@ import CameraScreen from './src/screens/HomeStack/CameraScreen';
 import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
-import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryAcolytesList'
+import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen.tsx'
 import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 
