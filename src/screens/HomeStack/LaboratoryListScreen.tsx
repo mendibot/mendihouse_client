@@ -11,7 +11,7 @@ import { useLoading } from '../../context/LoadingContext';
 
 // -- IMAGES -- //
 
-const backgroundImage = require('../../assets/img/backgrounds/MortimerBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');

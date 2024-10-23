@@ -404,6 +404,7 @@ const getTabImage = (tabName) => {
     'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map': require('./src/assets/icons/MapIcon.png'),
+    'Tower Screen': require('./src/assets/icons/TowerIcon.png')
     
   };
   return icons[tabName];

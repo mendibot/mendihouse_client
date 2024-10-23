@@ -31,7 +31,7 @@ export default function TowerListScreen() {
   }
 
   return (
-    <KaotikaBackground source={require('../../assets/img/backgrounds/MortimerBackground.png')}>
+    <KaotikaBackground source={require('../../assets/img/backgrounds/TowerBackground.png')}>
       {
         acolytes?.length>0
         ?
