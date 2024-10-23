@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity } from 'react-native';
+import { navigationRef } from './src/utils/navigationRef.js';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -62,7 +63,7 @@ export default function App() {
 
   return (
       <AuthProvider>
-        <NavigationContainer theme={NavigationTheme}>
+        <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
           <PlayerDataProvider>
             <SocketProvider>
               <LoadingProvider>
@@ -405,7 +406,6 @@ const getTabImage = (tabName) => {
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map': require('./src/assets/icons/MapIcon.png'),
     'Tower Screen': require('./src/assets/icons/TowerIcon.png')
-    
   };
   return icons[tabName];
 }
