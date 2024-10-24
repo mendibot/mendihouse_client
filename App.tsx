@@ -66,7 +66,6 @@ export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
 
-
   return (
     <AuthProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
@@ -81,6 +80,85 @@ export default function App() {
     </AuthProvider>
   );
 }
+
+
+function AppContent() {
+
+  const { isLoggedIn } = useAuth();
+  const { playerData } = usePlayerData();
+
+  useEffect(() => {
+    if (Platform.OS === 'android') SplashScreen.hide();
+
+    // Call the function to know the permissions
+    requestUserPermission();
+
+    // Get the token for the firebase cloud messaging
+    const token = getFcmToken();
+
+    messaging().onMessage(async remoteMessage => {
+      console.log("Notification Received: ", remoteMessage);
+    })
+
+    messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+      // Process the received message here
+      console.log('Received background message:', remoteMessage);
+    });
+    
+  }, []);
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        ...headerStyles,
+        header: (props) => <Header {...props} />, // Custom component as header
+      }}
+    >
+
+      {isLoggedIn ? (
+        // Player is inside Laboratory
+        playerData?.isInsideLab ? (
+          <Stack.Screen
+            name="LabStack"
+            component={LabStack}
+          />
+        )
+          :
+          // Player is inside Tower
+          playerData?.isInsideTower ? (
+            <Stack.Screen
+              name="TowerStack"
+              component={TowerStack}
+            />
+          )
+            :
+            (
+              <Stack.Screen
+                name="HomeStack"
+                component={HomeStack}
+              />
+            )
+      )
+        :
+        (
+          <Stack.Screen
+            name="WelcomeScreen"
+            component={WelcomeScreen}
+            options={{
+              headerShown: true,
+              headerTitle: 'MENDI HOUSE',
+            }}
+          />
+        )}
+    </Stack.Navigator>
+  );
+}
+
+
+// ---------------------- //
+// -----   STACKS   ----- //
+// ---------------------- //
+
 
 function HomeStack({ navigation, route }) {
 
@@ -238,7 +316,6 @@ function LabStack({ navigation, route }) {
         ...headerStyles,
         swipeEnabled: false,
       }}
-
     >
       {/* LABORATORY */}
       <Tab.Screen name="Laboratory" component={LaboratoryScreen} />
@@ -277,109 +354,9 @@ function TowerStack({ navigation, route }) {
   );
 }
 
-const headerStyles = {
-  headerTitleStyle: {
-    fontFamily: 'kaotika-font-bold',
-    fontSize: scale(20),
-    color: 'black',
-  },
-  headerTintColor: 'black',
-  headerStyle: {
-    backgroundColor: '#150C01',
-  },
-};
-
-// Function to know if there are the permissions for the notification
-async function requestUserPermission() {
-  const authStatus = await messaging().requestPermission();
-  const enabled =
-    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-
-  if (enabled) {
-    console.log('Line 84 --> Authorization status:', authStatus);
-  }
-}
-
-// Function to get the token for the Firebase Cloud Messaging
-const getFcmToken = async () => {
-  const token = await messaging().getToken();
-  console.log(`Token value --> `, { token });
-
-  return token;
-}
-
-function AppContent() {
-  const { isLoggedIn } = useAuth();
-  const { playerData } = usePlayerData();
-
-
-  useEffect(() => {
-    if (Platform.OS === 'android') SplashScreen.hide();
-
-    // Call the function to know the permissions
-    requestUserPermission();
-    // Get the token for the firebase cloud messaging
-    const token = getFcmToken();
-
-    messaging().onMessage(async remoteMessage => {
-      console.log("Notification Received: ", remoteMessage);
-
-    })
-
-    messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-      // Process the received message here
-      console.log('Received background message:', remoteMessage);
-      // ...
-    });
-  }, []);
-
-  return (
-    <Stack.Navigator
-      screenOptions={{
-        ...headerStyles,
-        header: (props) => <Header {...props} />, // Custom component as header
-      }}
-    >
-
-      {isLoggedIn ? (
-        // Player is inside Laboratory
-        playerData?.isInsideLab ? (
-          <Stack.Screen
-            name="LabStack"
-            component={LabStack}
-          />
-        )
-          :
-          // Player is inside Tower
-          playerData?.isInsideTower ? (
-            <Stack.Screen
-              name="TowerStack"
-              component={TowerStack}
-            />
-          )
-            :
-            (
-              <Stack.Screen
-                name="HomeStack"
-                component={HomeStack}
-              />
-            )
-      )
-        :
-        (
-          <Stack.Screen
-            name="WelcomeScreen"
-            component={WelcomeScreen}
-            options={{
-              headerShown: true,
-              headerTitle: 'MENDI HOUSE',
-            }}
-          />
-        )}
-    </Stack.Navigator>
-  );
-}
+// ----------------------- //
+// -----   TAB BAR   ----- //
+// ----------------------- //
 
 
 function TabBar({ state, descriptors, navigation }) {
@@ -438,25 +415,15 @@ function TabBar({ state, descriptors, navigation }) {
   );
 }
 
-const getTabImage = (tabName) => {
-  const icons = {
-    'Home': require('./src/assets/icons/HouseIcon.png'),
-    'Settings': require('./src/assets/icons/SettingsIcon.png'),
-    'Laboratory Acolytes List': require('./src/assets/icons/PlayerIcon.png'),
-    'Laboratory': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
-    'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
-    'Map': require('./src/assets/icons/MapIcon.png'),
-    'Tower Screen': require('./src/assets/icons/TowerIcon.png')
-  };
-  return icons[tabName];
-}
+
+// ---------------------- //
+// -----   HEADER   ----- //
+// ---------------------- //
+
 
 function Header(props) {
 
   const { options } = props;
-
   const pageTitle = options?.headerTitle ?? '';
 
   return (
@@ -474,12 +441,73 @@ function Header(props) {
   );
 }
 
+
+// ------------------------- //
+// -----   FUNCTIONS   ----- //
+// ------------------------- //
+
+
+const getTabImage = (tabName) => {
+  const icons = {
+    'Home': require('./src/assets/icons/HouseIcon.png'),
+    'Settings': require('./src/assets/icons/SettingsIcon.png'),
+    'Laboratory Acolytes List': require('./src/assets/icons/PlayerIcon.png'),
+    'Laboratory': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
+    'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
+    'Map': require('./src/assets/icons/MapIcon.png'),
+    'Tower Screen': require('./src/assets/icons/TowerIcon.png')
+  };
+  return icons[tabName];
+}
+
+
+// Function to know if there are the permissions for the notification
+async function requestUserPermission() {
+  const authStatus = await messaging().requestPermission();
+  const enabled =
+    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+  if (enabled) {
+    console.log('Line 84 --> Authorization status:', authStatus);
+  }
+}
+
+// Function to get the token for the Firebase Cloud Messaging
+const getFcmToken = async () => {
+  const token = await messaging().getToken();
+  console.log(`Token value --> `, { token });
+
+  return token;
+}
+
+
+// ---------------------- //
+// -----   STYLES   ----- //
+// ---------------------- //
+
+
 const NavigationTheme = {
   dark: false,
   colors: {
     ...DefaultTheme.colors,
     background: 'gray',
     text: 'black',
+  },
+};
+
+
+const headerStyles = {
+  headerTitleStyle: {
+    fontFamily: 'kaotika-font-bold',
+    fontSize: scale(20),
+    color: 'black',
+  },
+  headerTintColor: 'black',
+  headerStyle: {
+    backgroundColor: '#150C01',
   },
 };
 
