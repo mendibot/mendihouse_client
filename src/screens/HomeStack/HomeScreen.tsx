@@ -4,6 +4,7 @@ import PlayerData from '../../components/PlayerData';
 import CustomSpinner from '../../components/CustomSpinner';
 import KaotikaText from '../../components/KaotikaText';
 import { SERVER_URL } from '@env';
+import { getFcmToken } from '../../utils/cloudMessaging';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -39,6 +40,7 @@ function HomeScreen() {
   useEffect(() => {
     
     const fetchData = async () => {
+
       await getPlayerData();
 
       if (!socket) {
@@ -133,13 +135,18 @@ function HomeScreen() {
 
       // If the response is correct set player data.
       const kaotikaData = await kaotikaResponse.json();
-      if (kaotikaData.data)
+      let playerData = kaotikaData.data; 
+      if (playerData)
       {
-        setPlayerData(kaotikaData.data);
+        let fcm_token = await getFcmToken();
+        playerData.fcm_token = fcm_token;
+
+        setPlayerData(playerData);
+        console.log(playerData);
 
         // We pass playerData as an argument instead of using the 'playerData' state because
         // the state change is not instantaneous and there would be data consistency issues.
-        await createOrUpdatePlayer(kaotikaData.data);
+        await createOrUpdatePlayer(playerData);
       }
     } catch (error) {
       console.error('Request failed:', error);

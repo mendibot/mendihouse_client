@@ -91,10 +91,7 @@ function AppContent() {
     if (Platform.OS === 'android') SplashScreen.hide();
 
     // Call the function to know the permissions
-    requestUserPermission();
-
-    // Get the token for the firebase cloud messaging
-    const token = getFcmToken();
+    requestMessagingPermission();
 
     messaging().onMessage(async remoteMessage => {
       console.log("Notification Received: ", remoteMessage);
@@ -464,23 +461,15 @@ const getTabImage = (tabName) => {
 
 
 // Function to know if there are the permissions for the notification
-async function requestUserPermission() {
+async function requestMessagingPermission() {
   const authStatus = await messaging().requestPermission();
   const enabled =
     authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
     authStatus === messaging.AuthorizationStatus.PROVISIONAL;
 
   if (enabled) {
-    console.log('Line 84 --> Authorization status:', authStatus);
+    console.log('Cloud Messaging Authorization status:', authStatus);
   }
-}
-
-// Function to get the token for the Firebase Cloud Messaging
-const getFcmToken = async () => {
-  const token = await messaging().getToken();
-  console.log(`Token value --> `, { token });
-
-  return token;
 }
 
 
