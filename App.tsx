@@ -19,8 +19,8 @@ import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import { useLayoutEffect } from 'react';
 
 // -- CONTEXTS -- // 
-import {AuthProvider, useAuth} from './src/context/AuthContext';
-import {SocketProvider} from './src/context/SocketContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { SocketProvider } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider from './src/context/LoadingContext';
 
@@ -53,7 +53,7 @@ import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
 
- 
+
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
 
@@ -66,67 +66,25 @@ export default function App() {
   // Split into App and AppContent to ensure AuthProvider wraps the app 
   // and useAuth() can access the context properly.
 
-//   const requestUserPermission = async () => {
-//     const authStatus = await messaging().requestPermission();
-//     const enabled = (authStatus === messaging.AuthorizationStatus.AUTHORIZED) || (authStatus === messaging.AuthorizationStatus.PROVISIONAL);
-    
-//     if (enabled) {
-//         console.log('Authorization status: ', authStatus);
-//     }
-
-// }
-async function requestUserPermission() {
-    const authStatus = await messaging().requestPermission();
-    const enabled = authStatus === messaging.AuthorizationStatus.AUTHORIZED || authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-  
-    if (enabled) {
-      console.log('Line 84 --> Authorization status:', authStatus);
-    }
-  }
-
-  const getFcmToken = async () => {
-    const token = await messaging().getToken();
-    console.log(`Token value --> `, {token});
-    
-    return token;
-  }
-
-useEffect(() => {
-  requestUserPermission();
-  getFcmToken();
-
-  messaging().onMessage(async remoteMessage => {
-    console.log("Notification Received: ", remoteMessage);
-    
-  } )
-
-  messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-    // Process the received message here
-    console.log('Received background message:', remoteMessage);
-    // ...
-  });
-  
-}, []);
-
 
   return (
-      <AuthProvider>
-        <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
-          <PlayerDataProvider>
-            <SocketProvider>
-              <LoadingProvider>
-                <AppContent />
-              </LoadingProvider> 
-            </SocketProvider>
-          </PlayerDataProvider>
-        </NavigationContainer>
-      </AuthProvider>
+    <AuthProvider>
+      <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
+        <PlayerDataProvider>
+          <SocketProvider>
+            <LoadingProvider>
+              <AppContent />
+            </LoadingProvider>
+          </SocketProvider>
+        </PlayerDataProvider>
+      </NavigationContainer>
+    </AuthProvider>
   );
 }
 
-function HomeStack({navigation, route}) {
+function HomeStack({ navigation, route }) {
 
-  const { playerData } = usePlayerData() || {}; 
+  const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
 
   useLayoutEffect(() => {
@@ -136,14 +94,14 @@ function HomeStack({navigation, route}) {
   }, [navigation, route]);
 
   return (
-    <Tab.Navigator 
-        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
-        initialRouteName="Home"
-        tabBarPosition="bottom"
-        screenOptions={{
-          ...headerStyles,
-        }}
-      >
+    <Tab.Navigator
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      initialRouteName="Home"
+      tabBarPosition="bottom"
+      screenOptions={{
+        ...headerStyles,
+      }}
+    >
       {/* HOME SCREEN */}
       <Tab.Screen name="Home" component={HomeScreen} />
 
@@ -157,22 +115,22 @@ function HomeStack({navigation, route}) {
 
       {/* PLAYER PROFILE */}
       {role === 'ACOLYTE' && (
-          <Tab.Screen
-            name="Player Profile"
-            component={PlayerProfileStack}
-          />
+        <Tab.Screen
+          name="Player Profile"
+          component={PlayerProfileStack}
+        />
       )}
 
       {/* SETTINGS SCREEN */}
       <Tab.Screen name="Settings" component={SettingsScreen} />
-      
+
     </Tab.Navigator>
   );
 }
 
 function MapStack() {
 
-  const { playerData } = usePlayerData() || {}; 
+  const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
 
   return (
@@ -182,88 +140,88 @@ function MapStack() {
       }}
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
-      
+
       {role === 'ACOLYTE' && (
         <>
-          <MapStackNavigator.Screen 
+          <MapStackNavigator.Screen
             name="TowerDoorScreen"
             component={TowerDoorScreen}
             options={{
-              headerShown: true, 
+              headerShown: true,
               headerStyle: {
-                backgroundColor: '#123456', 
+                backgroundColor: '#123456',
               },
-              headerTintColor: '#FFFFFF', 
+              headerTintColor: '#FFFFFF',
               headerTitleStyle: {
-              color: '#FFFFFF', 
-            },
-            headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>, 
-          }}
+                color: '#FFFFFF',
+              },
+              headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>,
+            }}
           />
-          
-          <MapStackNavigator.Screen 
-            name="QRScreen" 
-            component={QRScreen} 
+
+          <MapStackNavigator.Screen
+            name="QRScreen"
+            component={QRScreen}
             options={{
-              headerShown: true, 
+              headerShown: true,
               headerStyle: {
-                backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
               },
-              headerTintColor: '#FFFFFF', 
+              headerTintColor: '#FFFFFF',
               headerTitleStyle: {
-                color: '#FFFFFF', 
+                color: '#FFFFFF',
               },
-            headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+              headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
             }}
           />
 
         </>
-       )}
+      )}
 
       {role === 'MORTIMER' && (
         <>
-          <MapStackNavigator.Screen 
-          name="Laboratory Acolytes List" 
-          component={LaboratoryAcolytesList} 
-          options={{
-            headerShown: true, 
-            headerStyle: {
-              backgroundColor: '#123456', 
-            },
-            headerTintColor: '#FFFFFF', 
-            headerTitleStyle: {
-              color: '#FFFFFF', 
-            },
-            headerTitle: () => <KaotikaText>Laboratory Acolytes List</KaotikaText>, 
-          }}
-          />
-          
-          <MapStackNavigator.Screen 
-            name="Tower Acolytes List" 
-            component={TowerListScreen} 
+          <MapStackNavigator.Screen
+            name="Laboratory Acolytes List"
+            component={LaboratoryAcolytesList}
             options={{
-              headerShown: true, 
+              headerShown: true,
               headerStyle: {
-                backgroundColor: 'rgba(0, 0, 0, 0.5)', 
+                backgroundColor: '#123456',
               },
-              headerTintColor: '#FFFFFF', 
+              headerTintColor: '#FFFFFF',
               headerTitleStyle: {
-                color: '#FFFFFF', 
+                color: '#FFFFFF',
+              },
+              headerTitle: () => <KaotikaText>Laboratory Acolytes List</KaotikaText>,
+            }}
+          />
+
+          <MapStackNavigator.Screen
+            name="Tower Acolytes List"
+            component={TowerListScreen}
+            options={{
+              headerShown: true,
+              headerStyle: {
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              },
+              headerTintColor: '#FFFFFF',
+              headerTitleStyle: {
+                color: '#FFFFFF',
               },
               headerTitle: () => <KaotikaText>Tower Acolytes List</KaotikaText>
             }}
           />
 
         </>
-       )}
+      )}
 
 
-      </MapStackNavigator.Navigator>
-      
+    </MapStackNavigator.Navigator>
+
   );
 }
 
-function LabStack({navigation, route}) {
+function LabStack({ navigation, route }) {
 
   useLayoutEffect(() => {
     // Update header title when user changes tab.
@@ -272,28 +230,28 @@ function LabStack({navigation, route}) {
   }, [navigation, route]);
 
   return (
-    <Tab.Navigator 
-        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
-        initialRouteName="Home"
-        tabBarPosition="bottom"
-        screenOptions={{
-          ...headerStyles,
-          swipeEnabled: false,
-        }}
+    <Tab.Navigator
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      initialRouteName="Home"
+      tabBarPosition="bottom"
+      screenOptions={{
+        ...headerStyles,
+        swipeEnabled: false,
+      }}
 
-      >
+    >
       {/* LABORATORY */}
       <Tab.Screen name="Laboratory" component={LaboratoryScreen} />
 
       {/* LABORATORY EXIT */}
       <Tab.Screen name="Laboratory Exit" component={LabQRScreen} />
-      
+
     </Tab.Navigator>
   );
-} 
-    
+}
 
-function TowerStack({navigation, route}) {
+
+function TowerStack({ navigation, route }) {
 
   useLayoutEffect(() => {
     // Update header title when user changes tab.
@@ -302,20 +260,20 @@ function TowerStack({navigation, route}) {
   }, [navigation, route]);
 
   return (
-    <Tab.Navigator 
-        tabBar={(props) => <TabBar {...props}/>} // Custom component as header
-        initialRouteName="Tower Screen"
-        tabBarPosition="bottom"
-        screenOptions={{
-          ...headerStyles,
-          swipeEnabled: false,
-        }}
+    <Tab.Navigator
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      initialRouteName="Tower Screen"
+      tabBarPosition="bottom"
+      screenOptions={{
+        ...headerStyles,
+        swipeEnabled: false,
+      }}
 
-      >
+    >
       {/* TOWER */}
       <Tab.Screen name="Tower Screen" component={TowerScreen} />
 
-    </Tab.Navigator>  
+    </Tab.Navigator>
   );
 }
 
@@ -331,12 +289,49 @@ const headerStyles = {
   },
 };
 
+// Function to know if there are the permissions for the notification
+async function requestUserPermission() {
+  const authStatus = await messaging().requestPermission();
+  const enabled =
+    authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+    authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+  if (enabled) {
+    console.log('Line 84 --> Authorization status:', authStatus);
+  }
+}
+
+// Function to get the token for the Firebase Cloud Messaging
+const getFcmToken = async () => {
+  const token = await messaging().getToken();
+  console.log(`Token value --> `, { token });
+
+  return token;
+}
+
 function AppContent() {
   const { isLoggedIn } = useAuth();
   const { playerData } = usePlayerData();
 
+
   useEffect(() => {
     if (Platform.OS === 'android') SplashScreen.hide();
+
+    // Call the function to know the permissions
+    requestUserPermission();
+    // Get the token for the firebase cloud messaging
+    const token = getFcmToken();
+
+    messaging().onMessage(async remoteMessage => {
+      console.log("Notification Received: ", remoteMessage);
+
+    })
+
+    messaging().setBackgroundMessageHandler(async (remoteMessage) => {
+      // Process the received message here
+      console.log('Received background message:', remoteMessage);
+      // ...
+    });
   }, []);
 
   return (
@@ -354,34 +349,34 @@ function AppContent() {
             name="LabStack"
             component={LabStack}
           />
-        ) 
-        :
-        // Player is inside Tower
-        playerData?.isInsideTower ? (
-          <Stack.Screen
-            name="TowerStack"
-            component={TowerStack}
-          />
         )
+          :
+          // Player is inside Tower
+          playerData?.isInsideTower ? (
+            <Stack.Screen
+              name="TowerStack"
+              component={TowerStack}
+            />
+          )
+            :
+            (
+              <Stack.Screen
+                name="HomeStack"
+                component={HomeStack}
+              />
+            )
+      )
         :
         (
           <Stack.Screen
-            name="HomeStack"
-            component={HomeStack}
+            name="WelcomeScreen"
+            component={WelcomeScreen}
+            options={{
+              headerShown: true,
+              headerTitle: 'MENDI HOUSE',
+            }}
           />
-        )
-      ) 
-      : 
-      (
-        <Stack.Screen 
-          name="WelcomeScreen"
-          component={WelcomeScreen}
-          options={{
-            headerShown: true,
-            headerTitle: 'MENDI HOUSE',
-          }}
-        />
-      )}
+        )}
     </Stack.Navigator>
   );
 }
@@ -394,20 +389,20 @@ function TabBar({ state, descriptors, navigation }) {
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const label = options.tabBarLabel !== undefined
-                        ? options.tabBarLabel
-                        : options.title !== undefined
-                        ? options.title
-                        : route.name;
+            ? options.tabBarLabel
+            : options.title !== undefined
+              ? options.title
+              : route.name;
 
           const isFocused = state.index === index;
-          
+
           const onPress = () => {
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
-            
+
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name, route.params);
             }
@@ -419,7 +414,7 @@ function TabBar({ state, descriptors, navigation }) {
               target: route.key,
             });
           };
-          
+
           return (
             <TouchableOpacity
               accessibilityRole="button"
@@ -428,7 +423,7 @@ function TabBar({ state, descriptors, navigation }) {
               testID={options.tabBarTestID}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={{ flex: 1, justifyContent: 'center', alignItems: 'center'}}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
               key={index}
             >
               <Image
@@ -459,10 +454,10 @@ const getTabImage = (tabName) => {
 }
 
 function Header(props) {
-  
-  const {options} = props;
 
-  const pageTitle = options?.headerTitle ??  '';
+  const { options } = props;
+
+  const pageTitle = options?.headerTitle ?? '';
 
   return (
     <View style={styles.headerContainer}>
@@ -493,14 +488,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: scale(50), // Header fixed height.
     overflow: 'hidden', // Cut height excess
-    borderBottomWidth: scale(3), 
+    borderBottomWidth: scale(3),
     borderBottomColor: '#171717',
   },
   headerImage: {
     width: '100%',
     height: '100%',
     transform: [{ scale: 2 }], // Transform the whole container to see the rocks bigger.
-  }, 
+  },
   headerText: {
     fontSize: scale(10),
     color: 'white',
@@ -517,19 +512,19 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     opacity: 0.3,
-    
-  }, 
+
+  },
   focusedIcon: {
     opacity: 1,
   },
   tabBarMainContainer: {
     backgroundColor: '#232428',
-    width:'100%',
+    width: '100%',
   },
   tabBarContainer: {
     borderWidth: scale(2),
     borderColor: 'black',
-    margin:'auto',
+    margin: 'auto',
     padding: scale(10),
     backgroundColor: 'rgba(0,0,0,.2)',
     flexDirection: 'row',
@@ -537,7 +532,7 @@ const styles = StyleSheet.create({
 
     shadowColor: 'white',
     shadowOpacity: 0.5,
-    shadowOffset: {width: 0, height: 0},
+    shadowOffset: { width: 0, height: 0 },
     shadowRadius: scale(5),
   },
 });
