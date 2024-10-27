@@ -39,7 +39,37 @@ function TowerDoorScreen() {
       }
     };
 
-}, [socket]);
+  }, [socket]);
+
+
+  ////listen to the event 'updateIsInsideTower' event from the server to update isInsideTower
+  useEffect(() => {
+    if (socket) {
+      socket.on('updateIsInsideTower', (response) => {
+        console.log("Response received on Tower Door Screen:", response);
+        const updatedPlayerData = response?.isInsideTower; //sure that response contains isInsideTower
+
+        if (updatedPlayerData === undefined) {
+          console.log("Data received from the event 'updateIsInsideTower' has no isInsideTower value");
+          return;
+        }
+
+        // Update the player data based on the received response
+        setPlayerData((prevData) => ({
+          ...prevData,
+          isInsideTower: updatedPlayerData, // Update with the new value
+        }));
+      });
+    }
+
+    // Stop listening to event when the component gets unmounted.
+    return () => {
+      if (socket) {
+        socket.off('updateIsInsideTower');
+      }
+    };
+
+  }, [socket, setPlayerData]); // Added setPlayerData as a dependency
 
   return (
     <KaotikaBackground source={backgroundImage}>
