@@ -49,46 +49,21 @@ function TowerDoorScreen() {
     console.log("Decode button pressed!");
   };
 
-
-  // ////listen to the event 'updateIsInsideTower' event from the server to update isInsideTower
-  // useEffect(() => {
-  //   if (socket) {
-  //     socket.on('updateIsInsideTower', (response) => {
-  //       console.log("Response received on Tower Door Screen:", response);
-  //       const updatedPlayerData = response?.isInsideTower; //sure that response contains isInsideTower
-
-  //       if (updatedPlayerData === undefined) {
-  //         console.log("Data received from the event 'updateIsInsideTower' has no isInsideTower value");
-  //         return;
-  //       }
-
-  //       // Update the player data based on the received response
-  //       setPlayerData((prevData) => ({
-  //         ...prevData,
-  //         isInsideTower: updatedPlayerData, // Update with the new value
-  //       }));
-  //     });
-  //   }
-
-  //   // Stop listening to event when the component gets unmounted.
-  //   return () => {
-  //     if (socket) {
-  //       socket.off('updateIsInsideTower');
-  //     }
-  //   };
-
-  // }, [socket, setPlayerData]); // Added setPlayerData as a dependency
-
   return (
     <KaotikaBackground source={backgroundImage}>
       <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>
         Inside Tower.
       </KaotikaText>
 
-      {/* Small parchment button */}
-      <TouchableOpacity onPress={() => setParchmentVisible(true)} style={styles.smallParchmentButton}>
-        <Image source={iconParchment} style={styles.smallParchmentImage} />
-      </TouchableOpacity>
+      {/* Render small parchment button only if isParchmentVisible is false */}
+      {!isParchmentVisible && (
+        <TouchableOpacity
+          onPress={() => setParchmentVisible(true)}
+          style={styles.smallParchmentButton}
+        >
+          <Image source={iconParchment} style={styles.smallParchmentImage} />
+        </TouchableOpacity>
+      )}
 
       {/* ParchmentDisplay component */}
       <ParchmentDisplay
@@ -105,7 +80,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: scale(50),
     left: '50%', // Center horizontally
-    transform: [{ translateX: -25 }], // Adjust based on image size
+    transform: [{ translateX: -scale(75) }], // Shift by half of the icon width to center
     zIndex: 0, // Ensure button is behind the text
   },
   smallParchmentImage: {

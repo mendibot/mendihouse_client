@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import KaotikaText from '../components/KaotikaText'
 import { scale } from '../utils/scaling';
 
 // -- IMAGES -- //
@@ -15,12 +16,12 @@ const ParchmentDisplay = ({ visible, onClose, onDecode }) => {
 
         {/* Decode button */}
         <TouchableOpacity style={styles.decodeButton} onPress={onDecode}>
-          <Text style={styles.buttonText}>Decode Text</Text>
+          <KaotikaText style={styles.buttonText}>Decode Text</KaotikaText>
         </TouchableOpacity>
 
         {/* Exit button */}
         <TouchableOpacity style={styles.exitButton} onPress={onClose}>
-          <Text style={styles.buttonText}>X</Text>
+          <KaotikaText style={styles.buttonText}>X</KaotikaText>
         </TouchableOpacity>
       </View>
     </View>
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
   container: {
     width: '80%',
     height: '70%',
-    backgroundColor: 'white',
+    backgroundColor: 'rgba(128, 128, 128, 0.5)',
     borderRadius: 10,
     padding: 10,
     alignItems: 'center',
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   decodeButton: {
-    backgroundColor: '#007bff',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     paddingVertical: scale(10),
     paddingHorizontal: scale(20),
     borderRadius: 5,
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
     backgroundColor: '#ff4444',
-    padding: scale(5),
+    padding: scale(13),
     borderRadius: 5,
   },
   buttonText: {
