@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid } from 'react-native';
+import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid, ToastAndroid } from 'react-native';
 
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
 import { ReactNativeFirebase } from '@react-native-firebase/app';
@@ -94,7 +94,10 @@ function AppContent() {
     requestMessagingPermission();
 
     messaging().onMessage(async remoteMessage => {
+      console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
       console.log("Notification Received: ", remoteMessage);
+      console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
+      ToastAndroid.show(remoteMessage.notification?.body! , 8000);
     })
 
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
