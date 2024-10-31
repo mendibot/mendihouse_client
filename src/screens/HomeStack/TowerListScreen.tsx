@@ -7,6 +7,7 @@ import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
 import KaotikaText from "../../components/KaotikaText";
 import { scale } from "../../utils/scaling";
+import { useSocket } from "../../context/SocketContext";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components";
 
@@ -15,16 +16,32 @@ const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
 export default function TowerListScreen() {
 
+  const { socket } = useSocket();
   const { loading, setLoading, loadingMessage } = useLoading();
   const [acolytes, setAcolytes] = useState(null);
 
   useEffect(() => {
-      (async () => {
-        setLoading(true);
-        await fetchAcolytesList(setAcolytes);
-        setLoading(false);
-      })();
-  }, []);
+    const fetchInitialAcolytes = async () => {
+      setLoading(true);
+      await fetchAcolytesList(setAcolytes); // Initial fetch
+      setLoading(false);
+    };
+
+    fetchInitialAcolytes();
+
+    // Listen for real-time updates via WebSocket
+    if (socket) {
+      socket.on("acolyteUpdate", (updatedAcolytes) => {
+        setAcolytes(parseInsideAcolytes(updatedAcolytes));
+      });
+    }
+
+    return () => {
+      if (socket) {
+        socket.off("acolyteUpdate"); // Clean up the listener on unmount
+      }
+    };
+  }, [socket]); //component executes in each socket
 
   if (loading) {
     return <CustomSpinner loading={loading} />
