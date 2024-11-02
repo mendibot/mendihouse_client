@@ -1,6 +1,7 @@
 import { SERVER_URL } from '@env';
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
+const API_URL_PARCHMENT_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients/zachariah-herbal`
 
 export const getIngredients = async () => {
     try {
@@ -33,6 +34,27 @@ export const getDiseases = async () => {
         console.error("Failed to fetch diseases:", error);
         return { success: false, error: error.message }; 
     }
+}
+
+export const getParchmentIngredients = async () => {
+  try {
+      let response = await fetch(API_URL_PARCHMENT_INGREDIENTS);
+      let json = await response.json();
+      let ingredientsApi = json.data["Zachariah's herbal"].ingredients;
+      const ingredients = ingredientsApi.map(({_id, name, description, value, effects, image, type}) => ({
+          key: String(_id),
+          name,
+          description,
+          value,
+          effects,
+          image: require('./src/assets/img/ingredient.png'),
+          type
+      }));
+      return { success: true, data: ingredients }; // Return success response with ingredients
+  } catch (error) {
+      console.error("Failed to fetch parchment ingredients:", error);
+      return { success: false, error: error.message }; // Return error response
+  }
 }
 
 

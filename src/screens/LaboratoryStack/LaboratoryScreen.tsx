@@ -4,7 +4,7 @@ import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale, verticalScale, moderateScale } from '../../utils/scaling';
-import { getIngredients } from '../../../api';
+import { getIngredients, getParchmentIngredients, getDiseases} from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
@@ -19,7 +19,6 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
-import { getDiseases } from '../../../api';
 
 
 
@@ -52,6 +51,7 @@ const LaboratoryScreen = () => {
   const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>([]);
   const [displayedIngredients, setDisplayedIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [parchmentIngredients, setParchmentIngredients] = useState([]);
   
   // -- Filter States -- //
   const [isFilterApplied, setIsFilterApplied] = useState(false);
@@ -73,11 +73,12 @@ const LaboratoryScreen = () => {
     
     const fetchData = async () => {
       try {
-        
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
+        const ingredientsParchment = await getParchmentIngredients();
 
         setDiseases(diseasesData.data);
+        setParchmentIngredients(ingredientsParchment.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
