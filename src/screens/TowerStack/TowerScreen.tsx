@@ -14,7 +14,7 @@ const iconIngredientsBag = require('../../assets/img/ingredientsBag.png');
 
 function TowerDoorScreen() {
   const { socket, socketId } = useSocket();
-  const { setPlayerData } = usePlayerData();
+  const { setPlayerData, updateParchmentStatus, updateParchmentIngredientsStatus } = usePlayerData();
   const [activeIcon, setActiveIcon] = useState(null); // Track which icon is active
   const [isIngredientsBagVisible, setIngredientsBagVisible] = useState(false); // Track Ingredients Bag visibility
 
@@ -42,6 +42,13 @@ function TowerDoorScreen() {
 
   const handleCollect = () => {
     console.log("Collect button pressed!");
+    if (activeIcon === 'parchment') {
+      updateParchmentStatus(true);
+      console.log("parchment: true");
+    } else if (activeIcon === 'ingredientsBag') {
+      updateParchmentIngredientsStatus(true);
+      console.log("ingredientsBag: true");
+    }
     setActiveIcon(null); // Close the modal after collecting
   };
 

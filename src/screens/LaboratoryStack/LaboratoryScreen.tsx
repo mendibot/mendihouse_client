@@ -186,13 +186,21 @@ const LaboratoryScreen = () => {
   const applyRoleFilter = () => {
     const POSITIVE_EFFECT_TYPES = ['restore', 'boost', 'calm', 'increase'];
     const isAcolyte = playerData.role === 'ACOLYTE';
-
-    return allIngredients.filter((ingredient) => {
+  
+    // Filter the ingredients based on the player's role and effects
+    let filteredIngredients = allIngredients.filter((ingredient) => {
       const hasPositiveEffect = ingredient.effects.some((effect) =>
         POSITIVE_EFFECT_TYPES.some((type) => effect.includes(type))
       );
       return isAcolyte ? hasPositiveEffect : !hasPositiveEffect;
     });
+  
+    // Check if the player has both 'parchment' and 'ingredientsBag'
+    if (playerData.parchment && playerData.ingredientsBag) {
+      filteredIngredients = [...filteredIngredients, ...parchmentIngredients];
+    }
+  
+    return filteredIngredients;
   };
 
   // Returns text of what has been filtered
