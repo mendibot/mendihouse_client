@@ -1,23 +1,29 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import KaotikaText from '../components/KaotikaText'
+import KaotikaText from './KaotikaText'
 import { scale } from '../utils/scaling';
 
 // -- IMAGES -- //
-const parchmentImage = require('../assets/img/blurred_parchment.png');
 
-const ParchmentDisplay = ({ visible, onClose, onDecode }) => {
+const ParchmentDisplay = ({ image, visible, onClose, onDecode,  showIngredientsText = true }) => {
   if (!visible) return null;
 
   return (
     <View style={styles.overlay}>
       <View style={styles.container}>
-        <Image source={parchmentImage} style={styles.parchmentImage} />
+        <Image source={image} style={styles.iconImage} />
 
         {/* Decode button */}
-        <TouchableOpacity style={styles.decodeButton} onPress={onDecode}>
-          <KaotikaText style={styles.buttonText}>Decode Text</KaotikaText>
+        <TouchableOpacity style={styles.collectButton} onPress={onDecode}>
+          <KaotikaText style={styles.buttonText}>COLLECT</KaotikaText>
         </TouchableOpacity>
+
+        {/* Conditionally render Ingredients needed text */}
+        {showIngredientsText && (
+          <KaotikaText style={styles.ingredientsText}>
+            Ingredients needed: ...
+          </KaotikaText>
+        )}
 
         {/* Exit button */}
         <TouchableOpacity style={styles.exitButton} onPress={onClose}>
@@ -48,12 +54,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  parchmentImage: {
+  iconImage: {
     width: '100%',
     height: '80%',
     resizeMode: 'contain',
   },
-  decodeButton: {
+  ingredientsText: {
+    color: 'white',
+    fontSize: scale(14),
+    fontWeight: 'bold',
+    marginTop: scale(10),
+    textAlign: 'center',
+  },
+  collectButton: {
     backgroundColor: 'rgba(0,0,0,0.5)',
     paddingVertical: scale(10),
     paddingHorizontal: scale(20),
