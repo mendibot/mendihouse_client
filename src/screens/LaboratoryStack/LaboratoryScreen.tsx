@@ -19,6 +19,7 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
+import { useGlobalContext } from '../../context/GlobalContext.tsx';
 
 
 
@@ -62,6 +63,9 @@ const LaboratoryScreen = () => {
   // -- Track centered index -- //
   const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
 
+  // -- Global variable -- //
+  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useGlobalContext();
+
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
   // --------------------------- //
@@ -84,8 +88,8 @@ const LaboratoryScreen = () => {
 
           // Create the ingredients
           // const ingredientss = PotionIngredients.load(ingredientsData.data);
-          if (isMounted && ingredientsData.success) {
-            setAllIngredients(ingredientsData.data);
+          if (isMounted && ingredientsData.success && ingredientsParchment.success) {
+            setAllIngredients([...ingredientsData.data, ...ingredientsParchment.data]);
           }
         }
       } catch (error) {
@@ -111,6 +115,7 @@ const LaboratoryScreen = () => {
   useEffect(() => {
     const roleFilteredIngredients = applyRoleFilter();
     setRoleIngredients(roleFilteredIngredients);   
+    console.log("displayedIngredients after fetching:", displayedIngredients);
   }, [allIngredients]);
   
   // Update displayedIngredients when roleIngredients change
@@ -196,7 +201,7 @@ const LaboratoryScreen = () => {
     });
   
     // Check if the player has both 'parchment' and 'ingredientsBag'
-    if (playerData.parchment && playerData.ingredientsBag) {
+    if (parchmentStatus && towerIngredientsStatus) {
       filteredIngredients = [...filteredIngredients, ...parchmentIngredients];
     }
   
