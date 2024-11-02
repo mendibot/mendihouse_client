@@ -76,7 +76,7 @@ function TowerDoorScreen() {
           style={styles.ingredientsBagButton}
           onPress={handleIngredientsBagClick}
         >
-          <Image source={iconIngredientsBag} style={styles.smallParchmentImage} />
+          <Image source={iconIngredientsBag} style={styles.smallIngredientsBagImage} />
         </TouchableOpacity>
       )}
 
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   smallParchmentButton: {
     position: 'absolute',
     bottom: scale(50),
-    left: '50%',
+    left: '30%', // Position it more to the left
     transform: [{ translateX: -scale(75) }],
     zIndex: 0,
   },
@@ -105,11 +105,16 @@ const styles = StyleSheet.create({
     height: scale(150),
     resizeMode: 'contain',
   },
+  smallIngredientsBagImage: {
+    width: scale(100),
+    height: scale(100),
+    resizeMode: 'contain',
+  },
   ingredientsBagButton: {
     position: 'absolute',
-    bottom: scale(150),
-    left: '60%',
-    transform: [{ translateX: -scale(75) }],
+    bottom: scale(50), // Align with parchment button
+    left: '50%', // Position it to the right of the parchment icon
+    transform: [{ translateX: -scale(-30) }], // Adjust to center relative to left position
     zIndex: 1,
   },
 });

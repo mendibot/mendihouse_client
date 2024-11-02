@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconImage: {
-    width: '100%',
-    height: '80%',
+    width: '90%',
+    height: '70%',
     resizeMode: 'contain',
   },
   ingredientsText: {
