@@ -6,8 +6,8 @@ const GlobalContext = createContext();
 
 // Proveedor del contexto
 export const GlobalProvider = ({ children }) => {
-  const [parchmentStatus, setParchmentStatus] = useState(true);
-  const [towerIngredientsStatus, setTowerIngredientsStatus] = useState(true);
+  const [parchmentStatus, setParchmentStatus] = useState(false);
+  const [towerIngredientsStatus, setTowerIngredientsStatus] = useState(false);
 
   return (
     <GlobalContext.Provider
