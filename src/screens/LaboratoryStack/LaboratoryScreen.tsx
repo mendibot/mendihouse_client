@@ -20,6 +20,7 @@ import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 import { useGlobalContext } from '../../context/GlobalContext.tsx';
+import PotionOfPurity from '../../components/LaboratoryStack/ButtonCreatePotionOfPurification.tsx';
 
 
 
@@ -260,6 +261,15 @@ const LaboratoryScreen = () => {
     // Alert.alert('Potion Created', `Your potion has been successfully created with ingredients: ${selectedIngredients.map(ing => ing.name).join(', ')}`);
   };
 
+  const resetIngredients = () => {
+    setSelectedIngredients([]); // Reset to empty array or initial state
+  };
+  
+  // Check if all selected ingredients are "cleanse_parchment"
+  const allCleanseParchment = selectedIngredients.every(ingredient => 
+    ingredient.effects.includes("cleanse_parchment")
+  );
+
 
   // Handle scroll to calculate the index of the centered item
   const handleScroll = Animated.event(
@@ -446,7 +456,11 @@ const LaboratoryScreen = () => {
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-          <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
+          {allCleanseParchment && selectedIngredients.length > 1 ? (
+            <PotionOfPurity resetIngredients={resetIngredients}/>
+          ) : (
+            <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
+          )}
         </ButtonContainer>
 
       </MainContainer>
