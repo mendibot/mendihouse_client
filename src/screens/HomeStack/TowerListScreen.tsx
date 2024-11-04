@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, Image } from "react-native";
+import { FlatList, StyleSheet, View, Image, ToastAndroid } from "react-native";
 import { Text } from "react-native";
 import { getAcolyteList } from "../../../api";
 import { useLoading } from "../../context/LoadingContext";
@@ -9,6 +9,8 @@ import KaotikaText from "../../components/KaotikaText";
 import { scale } from "../../utils/scaling";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components";
+import { getCurrentRoute } from "../../utils/navigationRef";
+import messaging from '@react-native-firebase/messaging';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -24,6 +26,19 @@ export default function TowerListScreen() {
         await fetchAcolytesList(setAcolytes);
         setLoading(false);
       })();
+
+      messaging().onMessage(async remoteMessage => {
+        console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
+        console.log("Notification Received: ", remoteMessage);
+        console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
+      
+        if ((remoteMessage.data?.topic === "SuccessOpeningDoor") && (getCurrentRoute() === "Tower Acolytes List")) {
+          ToastAndroid.show(remoteMessage.notification?.body! , 8000);
+          await fetchAcolytesList(setAcolytes);
+        }
+        
+      })
+
   }, []);
 
   if (loading) {
