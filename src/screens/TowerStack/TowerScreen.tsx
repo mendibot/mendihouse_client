@@ -6,7 +6,7 @@ import { useSocket } from '../../context/SocketContext';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { scale } from '../../utils/scaling';
 import IconDisplay from '../../components/IconDisplay';
-import { useGlobalContext } from '../../context/GlobalContext';
+import { useParchmentContext } from '../../context/ParchmentContext';
 
 // -- IMAGES -- //;
 const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');
@@ -16,7 +16,7 @@ const iconIngredientsBag = require('../../assets/img/ingredientsBag.png');
 function TowerDoorScreen() {
   const { socket, socketId } = useSocket();
   const { setPlayerData } = usePlayerData();
-  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useGlobalContext();
+  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useParchmentContext();
   const [activeIcon, setActiveIcon] = useState(null); // Track which icon is active
   const [isIngredientsBagVisible, setIngredientsBagVisible] = useState(false); // Track Ingredients Bag visibility
 

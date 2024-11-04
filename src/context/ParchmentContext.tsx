@@ -2,15 +2,15 @@
 import React, { createContext, useContext, useState } from 'react';
 
 // Crear el contexto
-const GlobalContext = createContext();
+const ParchmentContext = createContext();
 
 // Proveedor del contexto
-export const GlobalProvider = ({ children }) => {
+export const ParchmentProvider = ({ children }) => {
   const [parchmentStatus, setParchmentStatus] = useState(false);
   const [towerIngredientsStatus, setTowerIngredientsStatus] = useState(false);
 
   return (
-    <GlobalContext.Provider
+    <ParchmentContext.Provider
       value={{
         parchmentStatus,
         setParchmentStatus,
@@ -19,11 +19,11 @@ export const GlobalProvider = ({ children }) => {
       }}
     >
       {children}
-    </GlobalContext.Provider>
+    </ParchmentContext.Provider>
   );
 };
 
 // Hook para usar el contexto fácilmente
-export const useGlobalContext = () => {
-  return useContext(GlobalContext);
+export const useParchmentContext = () => {
+  return useContext(ParchmentContext);
 };

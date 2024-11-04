@@ -52,7 +52,7 @@ import TowerScreen from './src/screens/TowerStack/TowerScreen';
 import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
-import { GlobalProvider } from './src/context/GlobalContext.tsx';
+import { ParchmentProvider } from './src/context/ParchmentContext.tsx';
 
 
 // -- IMAGES -- //
@@ -70,15 +70,15 @@ export default function App() {
   return (
     <AuthProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
-        <GlobalProvider>
-        <PlayerDataProvider>
-          <SocketProvider>
-            <LoadingProvider>
-              <AppContent />
-            </LoadingProvider>
-          </SocketProvider>
-        </PlayerDataProvider>
-        </GlobalProvider>
+        <ParchmentProvider>
+          <PlayerDataProvider>
+            <SocketProvider>
+              <LoadingProvider>
+                <AppContent />
+              </LoadingProvider>
+            </SocketProvider>
+          </PlayerDataProvider>
+        </ParchmentProvider>
       </NavigationContainer>
     </AuthProvider>
   );

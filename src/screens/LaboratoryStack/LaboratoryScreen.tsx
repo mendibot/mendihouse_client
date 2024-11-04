@@ -19,7 +19,7 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
-import { useGlobalContext } from '../../context/GlobalContext.tsx';
+import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 import PotionOfPurity from '../../components/LaboratoryStack/ButtonCreatePotionOfPurification.tsx';
 
 
@@ -65,7 +65,7 @@ const LaboratoryScreen = () => {
   const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
 
   // -- Global variable -- //
-  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useGlobalContext();
+  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useParchmentContext();
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
