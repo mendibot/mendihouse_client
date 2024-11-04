@@ -1,7 +1,7 @@
 import { SERVER_URL } from '@env';
+import { decypherParchmentApi } from './decrypt'
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
-const API_URL_PARCHMENT_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients/zachariah-herbal`
 
 export const getIngredients = async () => {
     try {
@@ -38,7 +38,8 @@ export const getDiseases = async () => {
 
 export const getParchmentIngredients = async () => {
   try {
-      let response = await fetch(API_URL_PARCHMENT_INGREDIENTS);
+      let parchmentApi = await decypherParchmentApi();
+      let response = await fetch(parchmentApi);
       let json = await response.json();
       
       let ingredientsApi = json.data["Zachariah's herbal"].ingredients;
