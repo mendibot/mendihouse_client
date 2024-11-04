@@ -23,7 +23,7 @@ export const PlayerDataProvider = ({children}) => {
             value={{
                 playerData,
                 setPlayerData,
-                updatePlayerData,
+                updatePlayerData
             }}
         >
             {children}

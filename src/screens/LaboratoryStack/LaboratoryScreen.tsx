@@ -4,7 +4,7 @@ import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale, verticalScale, moderateScale } from '../../utils/scaling';
-import { getIngredients } from '../../../api';
+import { getIngredients, getParchmentIngredients, getDiseases} from '../../../api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
@@ -19,7 +19,8 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
-import { getDiseases } from '../../../api';
+import { useGlobalContext } from '../../context/GlobalContext.tsx';
+import PotionOfPurity from '../../components/LaboratoryStack/ButtonCreatePotionOfPurification.tsx';
 
 
 
@@ -52,6 +53,7 @@ const LaboratoryScreen = () => {
   const [roleIngredients, setRoleIngredients] = useState<IngredientType[] | null>([]);
   const [displayedIngredients, setDisplayedIngredients] = useState([]);
   const [selectedIngredients, setSelectedIngredients] = useState([]);
+  const [parchmentIngredients, setParchmentIngredients] = useState([]);
   
   // -- Filter States -- //
   const [isFilterApplied, setIsFilterApplied] = useState(false);
@@ -61,6 +63,9 @@ const LaboratoryScreen = () => {
 
   // -- Track centered index -- //
   const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
+
+  // -- Global variable -- //
+  const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useGlobalContext();
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -73,18 +78,19 @@ const LaboratoryScreen = () => {
     
     const fetchData = async () => {
       try {
-        
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
+        const ingredientsParchment = await getParchmentIngredients();
 
         setDiseases(diseasesData.data);
+        setParchmentIngredients(ingredientsParchment.data);
 
         if (isMounted && ingredientsData.success && diseasesData.success) {
 
           // Create the ingredients
           // const ingredientss = PotionIngredients.load(ingredientsData.data);
-          if (isMounted && ingredientsData.success) {
-            setAllIngredients(ingredientsData.data);
+          if (isMounted && ingredientsData.success && ingredientsParchment.success) {
+            setAllIngredients([...ingredientsData.data, ...ingredientsParchment.data]);
           }
         }
       } catch (error) {
@@ -110,6 +116,7 @@ const LaboratoryScreen = () => {
   useEffect(() => {
     const roleFilteredIngredients = applyRoleFilter();
     setRoleIngredients(roleFilteredIngredients);   
+    console.log("displayedIngredients after fetching:", displayedIngredients);
   }, [allIngredients]);
   
   // Update displayedIngredients when roleIngredients change
@@ -185,13 +192,21 @@ const LaboratoryScreen = () => {
   const applyRoleFilter = () => {
     const POSITIVE_EFFECT_TYPES = ['restore', 'boost', 'calm', 'increase'];
     const isAcolyte = playerData.role === 'ACOLYTE';
-
-    return allIngredients.filter((ingredient) => {
+  
+    // Filter the ingredients based on the player's role and effects
+    let filteredIngredients = allIngredients.filter((ingredient) => {
       const hasPositiveEffect = ingredient.effects.some((effect) =>
         POSITIVE_EFFECT_TYPES.some((type) => effect.includes(type))
       );
       return isAcolyte ? hasPositiveEffect : !hasPositiveEffect;
     });
+  
+    // Check if the player has both 'parchment' and 'ingredientsBag'
+    if (parchmentStatus && towerIngredientsStatus) {
+      filteredIngredients = [...filteredIngredients, ...parchmentIngredients];
+    }
+  
+    return filteredIngredients;
   };
 
   // Returns text of what has been filtered
@@ -245,6 +260,15 @@ const LaboratoryScreen = () => {
     // Here you can trigger any further actions required with the created potion
     // Alert.alert('Potion Created', `Your potion has been successfully created with ingredients: ${selectedIngredients.map(ing => ing.name).join(', ')}`);
   };
+
+  const resetIngredients = () => {
+    setSelectedIngredients([]); // Reset to empty array or initial state
+  };
+  
+  // Check if all selected ingredients are "cleanse_parchment"
+  const allCleanseParchment = selectedIngredients.every(ingredient => 
+    ingredient.effects.includes("cleanse_parchment")
+  );
 
 
   // Handle scroll to calculate the index of the centered item
@@ -432,7 +456,11 @@ const LaboratoryScreen = () => {
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-          <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
+          {allCleanseParchment && selectedIngredients.length > 1 ? (
+            <PotionOfPurity resetIngredients={resetIngredients}/>
+          ) : (
+            <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
+          )}
         </ButtonContainer>
 
       </MainContainer>

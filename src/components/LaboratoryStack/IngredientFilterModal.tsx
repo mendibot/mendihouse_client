@@ -96,6 +96,10 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 		if (isEssenceOrStench(filteredPotionType)) {
 			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("hit_points"));
 		}
+
+		if (isPurification(filteredPotionType)) {
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("cleanse_parchment"));
+		}
 	
 		// -- ATTRIBUTE FILTERS -- //
 	
@@ -148,6 +152,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.antidote)} style={{backgroundColor: filteredPotionType === potionTypes.antidote ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Antidote</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.elixir)} style={{backgroundColor: filteredPotionType === potionTypes.elixir ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Elixir</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.essence)} style={{backgroundColor: filteredPotionType === potionTypes.essence ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Essence</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.purification)} style={{backgroundColor: filteredPotionType === potionTypes.purification ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Purification</KaotikaText></PotionTypeFilter>
 								</>
 								:
 								<>
@@ -206,10 +211,16 @@ const isEssenceOrStench = (potionType) => {
 	return potionType === ACOLYTE_POTION_TYPES.essence || potionType === VILLAIN_POTION_TYPES.stench;
 }
 
+const isPurification = (potionType) => {
+    return potionType === ACOLYTE_POTION_TYPES.purification; //only for acolyte
+};
+
 const ACOLYTE_POTION_TYPES = {
 	"antidote": "antidote",
 	"elixir": "elixir",
 	"essence": "essence",
+	"purification": "purification",
+
 }
 
 const VILLAIN_POTION_TYPES = {

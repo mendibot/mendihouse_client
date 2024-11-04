@@ -52,6 +52,7 @@ import TowerScreen from './src/screens/TowerStack/TowerScreen';
 import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
+import { GlobalProvider } from './src/context/GlobalContext.tsx';
 
 
 // -- IMAGES -- //
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <AuthProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
+        <GlobalProvider>
         <PlayerDataProvider>
           <SocketProvider>
             <LoadingProvider>
@@ -76,6 +78,7 @@ export default function App() {
             </LoadingProvider>
           </SocketProvider>
         </PlayerDataProvider>
+        </GlobalProvider>
       </NavigationContainer>
     </AuthProvider>
   );
@@ -117,7 +120,7 @@ function AppContent() {
 
       {isLoggedIn ? (
         // Player is inside Laboratory
-        playerData?.isInsideLab ? (
+        playerData?.isInside ? (
           <Stack.Screen
             name="LabStack"
             component={LabStack}
