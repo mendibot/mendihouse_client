@@ -146,22 +146,24 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 						<KaotikaText style={styles.label}>Potion Type</KaotikaText>
 
 						{/* Potion Type */}
-						<Row> 
 							{playerData.role === 'ACOLYTE' ?
-								<>
+							<>
+								<Row>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.antidote)} style={{backgroundColor: filteredPotionType === potionTypes.antidote ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Antidote</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.elixir)} style={{backgroundColor: filteredPotionType === potionTypes.elixir ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Elixir</KaotikaText></PotionTypeFilter>
+								</Row>
+								<Row>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.essence)} style={{backgroundColor: filteredPotionType === potionTypes.essence ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Essence</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.purification)} style={{backgroundColor: filteredPotionType === potionTypes.purification ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Purification</KaotikaText></PotionTypeFilter>
+								</Row>
 								</>
 								:
-								<>
+								<Row>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.poison)} style={{backgroundColor: filteredPotionType === potionTypes.poison ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Poison</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.venom)} style={{backgroundColor: filteredPotionType === potionTypes.venom ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Venom</KaotikaText></PotionTypeFilter>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.stench)} style={{backgroundColor: filteredPotionType === potionTypes.stench ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Stench</KaotikaText></PotionTypeFilter>
-								</>
+								</Row>
 							}
-						</Row>
 					</View>
 
 					{/* Attribute Filter */}
@@ -288,8 +290,8 @@ const PotionTypeFilter = styled.TouchableOpacity`
 	border: 2px solid ${MAIN_BORDER_COLOR};
 	border-radius: 3px;
 	padding: 5px 10px;
-
-	`
+	margin: 4px 0px;
+`
 const Row = styled.View`
 	flex-direction: row;
 	align-items:center;
