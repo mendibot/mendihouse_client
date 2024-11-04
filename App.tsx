@@ -5,7 +5,7 @@ import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpac
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
 import { ReactNativeFirebase } from '@react-native-firebase/app';
 import messaging from '@react-native-firebase/messaging';
-import { navigationRef } from './src/utils/navigationRef.js';
+import { getCurrentRoute, navigationRef } from './src/utils/navigationRef.js';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -35,7 +35,7 @@ import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen.tsx'
-import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
+import TowerListScreen, { updateAcolyteOnTowerList } from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 
 // Player Profile Stack
@@ -101,7 +101,16 @@ function AppContent() {
       console.log("Notification Received: ", remoteMessage);
       console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
       ToastAndroid.show(remoteMessage.notification?.body! , 8000);
-    })
+      
+      if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
+        if (getCurrentRoute() !== "Tower Acolytes List") {
+          ToastAndroid.show(remoteMessage.notification?.body! , 8000);
+        }
+      }else{
+        ToastAndroid.show(remoteMessage.notification?.body! , 8000);
+      }
+      
+    });
 
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       // Process the received message here
