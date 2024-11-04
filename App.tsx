@@ -129,7 +129,7 @@ function AppContent() {
 
       {isLoggedIn ? (
         // Player is inside Laboratory
-        playerData?.isInside ? (
+        playerData?.isInsideLab ? (
           <Stack.Screen
             name="LabStack"
             component={LabStack}
