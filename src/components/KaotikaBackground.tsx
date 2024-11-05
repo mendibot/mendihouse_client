@@ -17,11 +17,12 @@ const styles = StyleSheet.create({
     background: {
         flex:1,
         justifyContent: 'center',
-        resizeMode: 'cover',
+        resizeMode: 'cover', 
     },
     view: {
         flex:1,
-        justifyContent: 'center',
+        justifyContent: 'center', 
+        alignItems: 'center',
         resizeMode: 'cover',
         width: '100%',
         height: '100%',
