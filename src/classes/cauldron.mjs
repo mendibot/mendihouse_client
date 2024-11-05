@@ -84,13 +84,13 @@ class Cauldron {
                     }
                 } else {
                     if (effect.effect === 'boost') {
-                        console.log("create ElixirPotion");                        
+                        console.log("create ElixirPotion");
                         const potion = Elixir.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
                     } else if (effect.effect === 'setback') {
                         console.log("create VenomPotion");
                         console.log("line88 cauldron");
-                        
+
                         console.log(this.ingredients.ingredients[0]);
                         const potion = Venom.create(this.ingredients.ingredients, effect.attribute);
                         return potion;
@@ -117,13 +117,13 @@ class Cauldron {
 
             if (matchingIngredients.length === requiredEffects.length) {
                 console.log("create antidotePotion");
-                
+
                 const potion = Antidote.create(disease);
                 return potion;
             }
         }
 
-        return "Failed Potion";
+        return FailedPotion.create(this.playerData);
     }
 
     createPoison(selectedIngredients, diseases) {
@@ -140,7 +140,7 @@ class Cauldron {
 
             if (matchingIngredients.length === requiredEffects.length) {
                 console.log("create poisonPotion");
-                
+
                 const potion = Poison.create(disease);
                 return potion;
             }
