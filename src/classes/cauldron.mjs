@@ -3,6 +3,7 @@ import Elixir from "../potions/Elixir";
 import Essence from "../potions/Essence";
 import FailedPotion from "../potions/FailedPotion";
 import Poison from "../potions/Poison";
+import Purification from "../potions/Purification";
 import Stench from "../potions/Stench";
 import Venom from "../potions/Venom";
 import Ingredients from "./ingredients.mjs";
@@ -33,7 +34,7 @@ class Cauldron {
         console.log('Efectos comunes basados en el atributo:', commonAttributeEffects);
         console.log('Efectos comunes basados en el atributo:', commonEffects);
 
-        //Create Essence/Stench/Venom/Elixir
+        //Create Essence/Stench/Venom/Elixir/Purification
         if (commonAttributeEffects.length > 0) {
             const potion = this.createPotionType(commonAttributeEffects);
             console.log("Resultado de la creación de la poción:", potion);
@@ -51,7 +52,6 @@ class Cauldron {
                 }
             }
         }
-
         return FailedPotion.create(this.playerData);
     }
 
@@ -59,6 +59,12 @@ class Cauldron {
         if (commonAttributeEffects.length > 0) {
             for (let effect of commonAttributeEffects) {
 
+                //Creation of Purification   
+                if (effect.attribute === 'cleanse_parchment') {
+                        console.log("create PurificationPotion");
+                        const potion = Purification.create(this.ingredients.ingredients);
+                        return potion;
+                }
                 //Creation of Essence/Stench     
                 if (effect.attribute === 'hit_points') {
                     if (effect.effect === 'increase') {
@@ -99,7 +105,6 @@ class Cauldron {
 
             }
         }
-
         return FailedPotion.create(this.playerData);
     }
 
@@ -145,9 +150,7 @@ class Cauldron {
                 return potion;
             }
         }
-
         return FailedPotion.create(this.playerData);
-
     }
 
 }
