@@ -8,19 +8,16 @@ import { getIngredients, getParchmentIngredients, getDiseases} from '../../../ap
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
-import CreatePotionButton from '../../components/LaboratoryStack/ButtonCreatePotion.tsx';
+import CreatedPotionModal from '../../components/LaboratoryStack/CreatedPotionModal.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
-import KaotikaItemSlot from '../../components/PlayerProfileStack/KaotikaItemSlot.tsx';
-import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND, SQUARE_ITEM_SIZE } from '../../constants/constants.tsx';
+import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFilterModal.tsx';
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
-import { Alert } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
-import PotionOfPurity from '../../components/LaboratoryStack/ButtonCreatePotionOfPurification.tsx';
 
 
 
@@ -47,6 +44,7 @@ const LaboratoryScreen = () => {
   const [diseases, setDiseases] = useState([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
+  const [potionModalVisible, setPotionModalVisible] = useState(false);
   
   // -- Ingredients States -- //
   const [allIngredients, setAllIngredients] = useState<IngredientType[]>([]);
@@ -64,8 +62,14 @@ const LaboratoryScreen = () => {
   // -- Track centered index -- //
   const [centeredIndex, setCenteredIndex] = useState<number | null>(null);
 
-  // -- Global variable -- //
+  // -- Tower ingredients states -- //
   const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useParchmentContext();
+
+  // ESTO ES PA PRUEBAS, BORRA ESTE USEEFFECT
+  useEffect(() => {
+    setParchmentStatus(true);
+    setTowerIngredientsStatus(true);
+  });
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -239,8 +243,11 @@ const LaboratoryScreen = () => {
       return; //FINISH the function 
     }
 
+    // Show the modal
+    setPotionModalVisible(true);
+
     // Create the cauldron with the selected ingredients
-    ////Create the ingredients
+    // Create the ingredients
     const ingredientss = PotionIngredients.load(selectedIngredients);
 
     // Create the cauldron with the ingredient instances
@@ -252,24 +259,22 @@ const LaboratoryScreen = () => {
     console.log(potionResult);
 
     setPotionDetails(potionResult);
-    setSelectedIngredients([]);
 
     console.log('Cauldron created with ingredients:', selectedIngredients);
     console.log('Potion Created:', potionResult);
 
-    // Here you can trigger any further actions required with the created potion
-    // Alert.alert('Potion Created', `Your potion has been successfully created with ingredients: ${selectedIngredients.map(ing => ing.name).join(', ')}`);
   };
 
-  const resetIngredients = () => {
-    setSelectedIngredients([]); // Reset to empty array or initial state
-  };
-  
-  // Check if all selected ingredients are "cleanse_parchment"
-  const allCleanseParchment = selectedIngredients.every(ingredient => 
-    ingredient.effects.includes("cleanse_parchment")
-  );
+  const closePotionModal = () => {
+    setSelectedIngredients([]);
+    setPotionModalVisible(false);
+  }
 
+  console.log("selectedIngredients");
+  console.log(selectedIngredients.length);
+
+  // Check if the selected ingredients will create a potion of purification.
+  const isPotionOfPurification = selectedIngredients.every(ingredient => ingredient.effects.includes("cleanse_parchment")) && selectedIngredients.length >= 2;
 
   // Handle scroll to calculate the index of the centered item
   const handleScroll = Animated.event(
@@ -317,12 +322,6 @@ const LaboratoryScreen = () => {
     const zIndex = scrollX.interpolate({
       inputRange,
       outputRange: [0, 1, 0],
-      extrapolate: 'clamp',
-    });
-
-    const opacity = scrollX.interpolate({
-      inputRange,
-      outputRange: [1, 1, 1],  // Fully visible only when centered
       extrapolate: 'clamp',
     });
 
@@ -387,6 +386,14 @@ const LaboratoryScreen = () => {
         />
       )}
 
+      {/* CREATED POTION MODAL */}
+      <CreatedPotionModal 
+        isModalVisible={potionModalVisible}
+        potionDetails={potionDetails}
+        isPotionOfPurification={isPotionOfPurification}
+        closeModal={closePotionModal}
+      />
+
       {/* POTION CREATION SCREEN CONTENT */}
       <MainContainer>
 
@@ -397,9 +404,9 @@ const LaboratoryScreen = () => {
               <KaotikaText>Filter</KaotikaText>
             </FilterButton>
             {isFilterApplied && 
-            <FilterButton onPress={handleClearFilter}>
-              <KaotikaText>Clear Filter</KaotikaText>
-            </FilterButton>
+              <FilterButton onPress={handleClearFilter}>
+                <KaotikaText>Clear Filter</KaotikaText>
+              </FilterButton>
             }
           </Row>
           {isFilterApplied ? (
@@ -435,7 +442,6 @@ const LaboratoryScreen = () => {
           />
         </IngredientsContainer>
 
-
         {/* SELECTED INGREDIENTS ROW */}
         <SelectedIngredientsContainer>
           {Array.from({ length: 4 }, (_, index) => (
@@ -456,11 +462,12 @@ const LaboratoryScreen = () => {
 
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
-          {allCleanseParchment && selectedIngredients.length > 1 ? (
-            <PotionOfPurity resetIngredients={resetIngredients}/>
-          ) : (
-            <CreatePotionButton potionDetails={potionDetails} handleCreatePotion={handleCreatePotion} />
-          )}
+          <MainButton onPress={handleCreatePotion}>
+            {isPotionOfPurification ?
+             <KaotikaText fontSize={20}>CREATE POTION OF PURIFICATION</KaotikaText>
+             :
+             <KaotikaText fontSize={22}>CREATE POTION</KaotikaText>}
+          </MainButton>
         </ButtonContainer>
 
       </MainContainer>
@@ -476,6 +483,7 @@ const LaboratoryScreen = () => {
 
 const MainContainer = styled.View`
   height: 95%;
+  align-items:center;
 `;
 
 const Row = styled.View`
@@ -524,6 +532,7 @@ const SelectedIngredientsContainer = styled.View`
   justify-content: space-around; 
   align-items: center; 
   padding: 10px;
+  gap:5px;
 `;
 
 // Ingredinets container
@@ -554,5 +563,12 @@ const ButtonContainer = styled.View`
   align-items: center;
   justify-content: space-around;
 `
+const MainButton = styled.TouchableOpacity`
+  background: ${BLUE_BACKGROUND};
+  justify-content: center;
+  padding: 4%;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 5px;
+`;
 
 export default LaboratoryScreen;
