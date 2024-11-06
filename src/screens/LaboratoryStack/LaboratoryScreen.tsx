@@ -65,11 +65,6 @@ const LaboratoryScreen = () => {
   // -- Tower ingredients states -- //
   const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useParchmentContext();
 
-  // ESTO ES PA PRUEBAS, BORRA ESTE USEEFFECT
-  useEffect(() => {
-    setParchmentStatus(true);
-    setTowerIngredientsStatus(true);
-  });
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
