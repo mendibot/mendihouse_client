@@ -15,7 +15,7 @@ export default class Purification extends Potion {
     static create() {
 
         // Se crea el String completo del nombre de la pocion
-        const name = "Poiton of Purification";
+        const name = "Potion of Purification";
 
         // Se crea el objeto modifiers con valor 0, porque no tiene efecto en los atributos del player
         const modifiers: Modifiers = {
