@@ -45,8 +45,8 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, isPotionOfPurificat
 
                 {isPotionOfPurification ? (
                   <Image
-                    // source={require('../../assets/img/blurred_parchment.png')}
-                    style={styles.potionImage}
+                    source={require('../../assets/img/LaboratoryStack/clear_parchment.png')}
+                    style={styles.parchmentImage}
                   />
                 ) : potionHasModifiers() ? (
                   <>
@@ -117,6 +117,11 @@ const styles = StyleSheet.create({
     width: scale(150), // Adjust size as needed
     height: scale(150), // Adjust size as needed
     marginTop: scale(10),
+  },
+  parchmentImage: {
+    height: scale(400), // Adjust size as needed
+    resizeMode: 'contain',
+    marginTop: scale(10), 
   },
 });
 
