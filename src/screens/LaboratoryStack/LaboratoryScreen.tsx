@@ -19,8 +19,6 @@ import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 
-
-
 interface IngredientType {
   key: string;
   name: string;
@@ -71,6 +69,7 @@ const LaboratoryScreen = () => {
   // --------------------------- //
 
   useEffect(() => {
+
     setLoading(true);
     setLoadingMessage('Getting ingredients for laboratory');
     let isMounted = true; 

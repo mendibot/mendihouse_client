@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   iconImage: {
     width: '90%',
     height: '50%',
-    resizeMode: 'cover',
+    resizeMode: 'contain',
   },
   ingredientsText: {
     color: 'white',
