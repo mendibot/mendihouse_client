@@ -14,9 +14,9 @@ export const getIngredients = async () => {
             description,
             value,
             effects,
-            image: require('./src/assets/img/ingredient.png'),
+            image: (`https://kaotika.vercel.app`+ image),
             type
-        }));
+        }));        
         return { success: true, data: ingredients }; // Return success response with ingredients
     } catch (error) {
         console.error("Failed to fetch ingredients:", error);
@@ -51,7 +51,7 @@ export const getParchmentIngredients = async () => {
             description,
             value,
             effects,
-            image: require('./src/assets/img/ingredient.png'),
+            image: (`https://kaotika.vercel.app`+ image),
             type
         }));
 
