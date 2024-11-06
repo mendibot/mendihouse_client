@@ -13,8 +13,8 @@ import { getParchmentIngredients } from '../../../api';
 
 // -- IMAGES -- //;
 const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');
-const iconParchment = require('../../assets/img/blurred_parchment.png');
-const iconIngredientsBag = require('../../assets/img/ingredientsBag.png');
+const iconParchment = require('../../assets/img/TowerStack/blured_parchment.png');
+const iconIngredientsBag = require('../../assets/img/TowerStack/ingredients_bag.png');
 
 function TowerDoorScreen() {
   const { socket, socketId } = useSocket();

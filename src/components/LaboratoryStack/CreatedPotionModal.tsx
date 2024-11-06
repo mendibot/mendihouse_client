@@ -45,7 +45,7 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, isPotionOfPurificat
 
                 {isPotionOfPurification ? (
                   <Image
-                    source={require('../../assets/img/blurred_parchment.png')}
+                    // source={require('../../assets/img/blurred_parchment.png')}
                     style={styles.potionImage}
                   />
                 ) : potionHasModifiers() ? (
