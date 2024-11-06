@@ -9,3 +9,9 @@ export function getCurrentRoute() {
   }
   return null;
 }
+
+export function navigate(name, param){
+  if (navigationRef.isReady()) {
+    navigationRef.navigate(name, param)
+  }
+}
