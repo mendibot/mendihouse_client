@@ -5,8 +5,11 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { useSocket } from '../../context/SocketContext';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { scale } from '../../utils/scaling';
-import IconDisplay from '../../components/IconDisplay';
+import TowerItemsModal from '../../components/TowerStack/TowerItemsModal';
 import { useParchmentContext } from '../../context/ParchmentContext';
+import styled from 'styled-components/native';
+import { BLUE_BACKGROUND } from '../../constants/constants';
+import { getParchmentIngredients } from '../../../api';
 
 // -- IMAGES -- //;
 const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');
@@ -19,6 +22,29 @@ function TowerDoorScreen() {
   const { parchmentStatus, setParchmentStatus, towerIngredientsStatus, setTowerIngredientsStatus } = useParchmentContext();
   const [activeIcon, setActiveIcon] = useState(null); // Track which icon is active
   const [isIngredientsBagVisible, setIngredientsBagVisible] = useState(false); // Track Ingredients Bag visibility
+  const [parchmentIngredients, setParchmentIngredients] = useState(null);
+
+  // --------------------------- //
+  // -----   USE EFFECTS   ----- //
+  // --------------------------- //
+
+  useEffect(() => {
+
+    (async () => {
+      // Get the parchment ingredients
+      const parchemntIngredientsResponse = await getParchmentIngredients();
+
+      // Valide if the response is successful
+      if (!parchemntIngredientsResponse?.success) return;
+      let parchmentIngredients = parchemntIngredientsResponse.data;
+      
+      // We want to store just the name of the ingredient
+      parchmentIngredients = parchmentIngredients.map((ingredient: { name: string; }) => ingredient.name);
+
+      setParchmentIngredients(parchmentIngredients);
+    })();
+
+  }, []);
 
   useEffect(() => {
     if (socket) {
@@ -42,15 +68,13 @@ function TowerDoorScreen() {
     };
   }, [socket]);
 
+  // ------------------------------- //
+  // -----   MODAL FUNCTIONS   ----- //
+  // ------------------------------- //
+
   const handleCollect = () => {
-    console.log("Collect button pressed!");
-    if (activeIcon === 'parchment') {
-      setParchmentStatus(true);
-      console.log("parchment: true");
-    } else if (activeIcon === 'ingredientsBag') {
-      setTowerIngredientsStatus(true);
-      console.log("ingredientsBag: true");
-    }
+    if (activeIcon === 'parchment') setParchmentStatus(true)
+    if (activeIcon === 'ingredientsBag') setTowerIngredientsStatus(true)
     setActiveIcon(null); // Close the modal after collecting
   };
 
@@ -64,69 +88,109 @@ function TowerDoorScreen() {
   };
 
   return (
-    <KaotikaBackground source={backgroundImage}>
-      <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>
-        Inside Tower.
-      </KaotikaText>
+    <KaotikaBackground source={backgroundImage}> 
 
-      {/* Parchment Button */}
-      {!activeIcon && (
-        <TouchableOpacity
-          onPress={handleParchmentClick}
-          style={styles.smallParchmentButton}
-        >
-          <Image source={iconParchment} style={styles.smallParchmentImage} />
-        </TouchableOpacity>
-      )}
-
-      {/* Ingredients Bag Button */}
-      {isIngredientsBagVisible && !activeIcon && (
-        <TouchableOpacity
-          style={styles.ingredientsBagButton}
-          onPress={handleIngredientsBagClick}
-        >
-          <Image source={iconIngredientsBag} style={styles.smallIngredientsBagImage} />
-        </TouchableOpacity>
-      )}
-
-      {/* IconDisplay component for active icon */}
-      <IconDisplay
+      {/* Modal component for active icon */}
+      <TowerItemsModal
         image={activeIcon === 'parchment' ? iconParchment : iconIngredientsBag}
-        visible={!!activeIcon} //active icon has a value
+        isVisible={!!activeIcon} // Wether active icon has a value or not
         onClose={() => setActiveIcon(null)}
-        onDecode={handleCollect}
-        showIngredientsText={activeIcon === 'parchment'} // Show text only for Parchment
+        handleCollect={handleCollect}
+        parchmentIngredients={parchmentIngredients}
+        showIngredientsText={activeIcon === 'parchment'}
+        collected={activeIcon === 'parchment' ? parchmentStatus : towerIngredientsStatus}
       />
+      
+      <View style={styles.view}>
+      
+        <Row flexDirection='row'>
+          <KaotikaText fontSize={28}>You have to collect the <KaotikaText fontSize={28} color='brown'>parchment</KaotikaText> and the <KaotikaText fontSize={28} color='brown'>ingredients bag</KaotikaText> to be able to create the <KaotikaText fontSize={28} color='purple'>Purification Potion</KaotikaText></KaotikaText>
+        </Row>
+
+        <Row flexDirection='row'>
+
+          {/* Parchment Button */}
+          {!activeIcon && (
+            <TouchableOpacity
+              onPress={handleParchmentClick}
+              style={styles.parchmentButton}
+              >
+              <Image source={iconParchment} style={styles.parchmentButtonImage} />
+            </TouchableOpacity>
+          )}
+
+          {/* Ingredients Bag Button */}
+          {isIngredientsBagVisible && !activeIcon && (
+            <TouchableOpacity
+            style={styles.ingredientsBagButton}
+            onPress={handleIngredientsBagClick}
+            >
+              <Image source={iconIngredientsBag} style={styles.ingredientsBagButtonImage} />
+            </TouchableOpacity>
+          )}
+        </Row>
+
+        <Row background={true}> 
+
+          {parchmentStatus ? 
+            <KaotikaText color='green'>You have collected the parchment</KaotikaText>
+            :
+            <KaotikaText color='red'>You have not collected the parchment</KaotikaText>
+          }
+
+          {towerIngredientsStatus ? 
+            <KaotikaText color='green'>You have collected the ingredients bag</KaotikaText>
+            :
+            <KaotikaText color='red'>You have not collected the ingredients bag</KaotikaText>
+          }
+        </Row>
+
+
+      </View> 
+
     </KaotikaBackground>
   );
 }
 
+const Row = styled.View<{ flexDirection?: string; background?: boolean}>`
+	flex-direction: ${props => props.flexDirection};
+	align-items:center;
+	justify-content:center;
+	gap: 10px;
+  margin: 10px 0px;
+  padding: ${scale(15)}px;
+  background: ${props => props.background ? 'rgba(0,0,0,.7)' : 'transparent'}
+`
+
 const styles = StyleSheet.create({
-  smallParchmentButton: {
-    position: 'absolute',
-    bottom: scale(50),
-    left: '30%', // Position it more to the left
-    transform: [{ translateX: -scale(75) }],
-    zIndex: 0,
+  view:  {
+    flex:1, 
+    alignItems: 'center',
+    justifyContent: 'center', 
+    flexDirection: 'column'
   },
-  smallParchmentImage: {
+  parchmentButton: {
     width: scale(150),
     height: scale(150),
-    resizeMode: 'contain',
-  },
-  smallIngredientsBagImage: {
-    width: scale(100),
-    height: scale(100),
-    resizeMode: 'contain',
   },
   ingredientsBagButton: {
-    position: 'absolute',
-    bottom: scale(50), // Align with parchment button
-    left: '50%', // Position it to the right of the parchment icon
-    transform: [{ translateX: -scale(-30) }], // Adjust to center relative to left position
-    zIndex: 1,
+    width: scale(150),
+    height: scale(150),
   },
+  parchmentButtonImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+  },
+  ingredientsBagButtonImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+  },
+ 
+ 
 });
+
 
 export default TowerDoorScreen;
 
