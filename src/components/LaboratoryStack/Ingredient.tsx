@@ -14,7 +14,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnab
 
         <Card>
             {/* Ingredient Image */}
-            <Image source={image} />
+            <Image src={image} />
 
             {/*ATTRIBUTES */}
             <Content>
