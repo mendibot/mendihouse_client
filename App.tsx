@@ -1,14 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid, ToastAndroid } from 'react-native';
-
+ 
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
 import { ReactNativeFirebase } from '@react-native-firebase/app';
 import messaging from '@react-native-firebase/messaging';
-import { getCurrentRoute, navigationRef } from './src/utils/navigationRef.js';
+import { getCurrentRoute, navigate, navigationRef } from './src/utils/navigationRef.js';
 
 // -- REACT NAVIGATION -- //
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, useNavigation } from '@react-navigation/native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import 'react-native-gesture-handler';
@@ -114,7 +114,12 @@ function AppContent() {
 
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       // Process the received message here
-      console.log('Received background message:', remoteMessage);
+      if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
+        // Add action when you tap the notification and open de app
+        messaging().onNotificationOpenedApp(async remoteMessage => {
+          navigate("Tower Acolytes List", {});
+        })
+      }
     });
     
   }, []);
