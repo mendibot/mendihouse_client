@@ -44,7 +44,6 @@ export const getParchmentIngredients = async () => {
       
       let ingredientsApi = json.data["Zachariah's herbal"].ingredients;
       const ingredients = ingredientsApi
-        .filter(ingredient => ingredient.effects.includes("cleanse_parchment")) // Filter for "cleanse_parchment"
         .map(({ _id, name, description, value, effects, image, type }) => ({
             key: String(_id),
             name,

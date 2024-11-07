@@ -42,6 +42,8 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 		if (isAntiodeOrPoison(filteredPotionType)) {setAttributes(POTION_TYPES_ATTRIBUTES[0])}
 		if (isElixirOrVenom(filteredPotionType))   {setAttributes(POTION_TYPES_ATTRIBUTES[1])}
 		if (isEssenceOrStench(filteredPotionType)) {setAttributes(POTION_TYPES_ATTRIBUTES[2])}
+		if (isRare(filteredPotionType)) {setAttributes(POTION_TYPES_ATTRIBUTES[3])}
+		setFilteredAttribute(null)
 	}, [filteredPotionType]);
 
 	// (Debugging purpose) Each time displayed ingredients object is changed show data 
@@ -97,8 +99,8 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("hit_points"));
 		}
 
-		if (isPurification(filteredPotionType)) {
-			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("cleanse_parchment"));
+		if (isRare(filteredPotionType)) {
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("cleanse_parchment") || ingredient.effects[0].includes("unknown"));
 		}
 	
 		// -- ATTRIBUTE FILTERS -- //
@@ -154,7 +156,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 								</Row>
 								<Row>
 									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.essence)} style={{backgroundColor: filteredPotionType === potionTypes.essence ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Essence</KaotikaText></PotionTypeFilter>
-									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.purification)} style={{backgroundColor: filteredPotionType === potionTypes.purification ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Purification</KaotikaText></PotionTypeFilter>
+									<PotionTypeFilter onPress={() => handlePotionTypePress(potionTypes.rare)} style={{backgroundColor: filteredPotionType === potionTypes.rare ? MAIN_BORDER_COLOR : BLUE_BACKGROUND }}><KaotikaText>Rare</KaotikaText></PotionTypeFilter>
 								</Row>
 								</>
 								:
@@ -213,15 +215,15 @@ const isEssenceOrStench = (potionType) => {
 	return potionType === ACOLYTE_POTION_TYPES.essence || potionType === VILLAIN_POTION_TYPES.stench;
 }
 
-const isPurification = (potionType) => {
-    return potionType === ACOLYTE_POTION_TYPES.purification; //only for acolyte
+const isRare = (potionType) => {
+    return potionType === ACOLYTE_POTION_TYPES.rare; //only for acolyte
 };
 
 const ACOLYTE_POTION_TYPES = {
 	"antidote": "antidote",
 	"elixir": "elixir",
 	"essence": "essence",
-	"purification": "purification",
+	"rare": "rare",
 
 }
 
@@ -234,6 +236,7 @@ const VILLAIN_POTION_TYPES = {
 // Index 1: Antidote / Poison (All types)
 // Index 2: Elixir / Venom (All types but Hit Points)
 // Index 3: Essence / Stench (Only Hit Points)
+// Index 4: Rare (Parchment)
 // Used as DropDown options in Potion Creation screen filter modal.
 const POTION_TYPES_ATTRIBUTES = [
 	[
@@ -257,6 +260,11 @@ const POTION_TYPES_ATTRIBUTES = [
 	],
 	[
 		{label: 'Hit Points', value: 'hit_points'},
+		{label: 'Select an Attribute (no filter)', value: null},
+	],
+	[
+		{label: 'Cleanse Parchment', value: 'cleanse_parchment'},
+		{label: 'Unknown', value: 'unknown'},
 		{label: 'Select an Attribute (no filter)', value: null},
 	],
 ]
