@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, FlatList, Animated, ActivityIndicator, StatusBar, ToastAndroid } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Animated, ActivityIndicator, StatusBar, ToastAndroid, ImageBackgroundComponent } from 'react-native';
 import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
@@ -412,28 +412,34 @@ const LaboratoryScreen = () => {
 
         {/* INGREDIENTS WHEEL */}
         <IngredientsContainer>
-          <Animated.FlatList
-            ref={flatListRef}
-            showsHorizontalScrollIndicator={false}
-            data={[
-              { key: 'left-spacer' },
-              ...displayedIngredients,
-              { key: 'right-spacer' }
-            ]}
-            keyExtractor={(item) => item.key}
-            horizontal
-            snapToInterval={CONSTANTS.ITEM_SIZE}
-            getItemLayout={getItemLayout}
-            initialNumToRender={3}  // Set the number of items to render initially
-            windowSize={3}  // Number of items FlatList keeps in memory outside of the visible window
-            decelerationRate={0}
-            scrollEventThrottle={16}
-            contentContainerStyle={{
-              alignItems: 'center'
-            }}
-            onScroll={handleScroll}
-            renderItem={({ item, index }) => renderItem(item, index)}
-          />
+        {
+          displayedIngredients.length>0 
+          ?
+            <Animated.FlatList
+              ref={flatListRef}
+              showsHorizontalScrollIndicator={false}
+              data={[
+                { key: 'left-spacer' },
+                ...displayedIngredients,
+                { key: 'right-spacer' }
+              ]}
+              keyExtractor={(item) => item.key}
+              horizontal
+              snapToInterval={CONSTANTS.ITEM_SIZE}
+              getItemLayout={getItemLayout}
+              initialNumToRender={3}  // Set the number of items to render initially
+              windowSize={3}  // Number of items FlatList keeps in memory outside of the visible window
+              decelerationRate={0}
+              scrollEventThrottle={16}
+              contentContainerStyle={{
+                alignItems: 'center'
+              }}
+              onScroll={handleScroll}
+              renderItem={({ item, index }) => renderItem(item, index)}
+            />
+            :
+            <KaotikaText fontSize={35} style={{backgroundColor: BLUE_BACKGROUND, margin: scale(20), padding: scale(20), borderColor: MAIN_BORDER_COLOR, borderWidth: 1, borderRadius: 3}}>You have no ingredient that match the filter.</KaotikaText>
+          }
         </IngredientsContainer>
 
         {/* SELECTED INGREDIENTS ROW */}
@@ -509,6 +515,9 @@ const FilterButton = styled.TouchableOpacity`
 // -- INGREDIENTS WHEEL -- //
 const IngredientsContainer = styled.View`
   height: 50%;  
+  flex:1;
+  align-items: center;
+  justify-content: center;
 `
 
 const IngredientCard = styled.View`
