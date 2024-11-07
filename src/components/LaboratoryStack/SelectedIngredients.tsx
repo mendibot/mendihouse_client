@@ -42,7 +42,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove }) => {
 			<IngredientContainer>
 				{/* Ingredient Image as Info Button */}
 				<InfoButton onPress={handleMoreInfo}>
-						<IngredientImage source={image} />
+						<IngredientImage src={image} />
 				</InfoButton>
 
 				{/* Remove Button Below the Image */}
