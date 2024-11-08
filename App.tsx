@@ -201,7 +201,12 @@ function HomeStack({ navigation, route }) {
       <Tab.Screen name="Home" component={HomeScreen} />
 
       {/* MAP SCREEN */}
-      <Tab.Screen name="Map" component={MapStack} />
+      {role === 'ACOLYTE' || role === 'MORTIMER' 
+      ? 
+        <Tab.Screen name="Map" component={MapStack} />
+      :
+        null
+      }
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
