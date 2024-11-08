@@ -6,7 +6,7 @@ import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.ts
 import { scale } from '../../utils/scaling.js';
 import { capitalizeFirstLetter } from '../../utils/utils.js';
 
-const CreatedPotionModal = ({ isModalVisible, potionDetails, isPotionOfPurification, closeModal }) => {
+const CreatedPotionModal = ({ isModalVisible, potionDetails, closeModal }) => {
 
   const potionHasModifiers = () => {
     return potionDetails.modifier && Object.values(potionDetails.modifier).some(value => value!=0);
@@ -43,12 +43,7 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, isPotionOfPurificat
               <>
                 <KaotikaText style={styles.potionName} fontSize={35} color={MAIN_BORDER_COLOR}>{potionDetails.name}</KaotikaText>
 
-                {isPotionOfPurification ? (
-                  <Image
-                    source={require('../../assets/img/LaboratoryStack/clear_parchment.png')}
-                    style={styles.parchmentImage}
-                  />
-                ) : potionHasModifiers() ? (
+                {potionHasModifiers() ? (
                   <>
                     <KaotikaText style={styles.potionModifiers} color="white">Modifiers</KaotikaText>
                     {renderPotionModifiers()}
@@ -58,7 +53,6 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, isPotionOfPurificat
                     Drinking this potion has no effect.
                   </KaotikaText>
                 )}
-
               </>
 
               <CloseButton>
