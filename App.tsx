@@ -201,7 +201,7 @@ function HomeStack({ navigation, route }) {
       <Tab.Screen name="Home" component={HomeScreen} />
 
       {/* MAP SCREEN */}
-      {role === 'ACOLYTE' || role === 'MORTIMER' 
+      {role === 'ACOLYTE' || role === 'MORTIMER' || role === 'VILLAIN' 
       ? 
         <Tab.Screen name="Map" component={MapStack} />
       :
@@ -240,6 +240,24 @@ function MapStack() {
       }}
     >
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+
+      {role === 'VILLAIN' && (
+        <MapStackNavigator.Screen
+          name="QRScreen"
+          component={QRScreen}
+          options={{
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleStyle: {
+              color: '#FFFFFF',
+            },
+            headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+          }}
+          />
+      )}
 
       {role === 'ACOLYTE' && (
         <>

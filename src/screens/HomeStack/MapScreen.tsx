@@ -18,10 +18,15 @@ const MapScreen = () => {
     <ImageBackground source={backgroundImage} style={styles.background}>
       {role === 'ACOLYTE' && <AcolyteStack />}
       {role === 'MORTIMER' && <MortimerStack />}
-      {/* {role === 'VILLAIN' && <VillainStack />} */}
+      {role === 'VILLAIN' && <VillainStack />}
     </ImageBackground>
   );
 };
+
+
+// --------------------------//
+// ----  ACOLYTE STACK  ---- //
+// ------------------------- //
 
 const AcolyteStack = () => {
 
@@ -49,6 +54,31 @@ const AcolyteStack = () => {
   );
 }
 
+// --------------------------//
+// ----  ACOLYTE STACK  ---- //
+// ------------------------- //
+
+const VillainStack = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressLaboratory = () => {
+    navigation.navigate('QRScreen');
+  };
+
+  return (
+    <>
+      <Container style={styles.laboratoryPosition} onPress={handlePressLaboratory} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
+      </Container>
+    </>
+  );
+}
+
+// -------------------------- //
+// ----  MORTIMER STACK  ---- //
+// -------------------------- //
 
 const MortimerStack = () => {
 
@@ -75,6 +105,11 @@ const MortimerStack = () => {
     </>
   );
 }
+
+// ------------------ //
+// ----  STYLES  ---- //
+// ------------------ //
+
 
 const Container = styled.TouchableOpacity`
   width: 82px;
