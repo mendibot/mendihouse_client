@@ -9,6 +9,7 @@ import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
 import CreatedPotionModal from '../../components/LaboratoryStack/CreatedPotionModal.tsx';
+import PurificationModal from '../../components/LaboratoryStack/PurificationModal.tsx';
 import PotionIngredients from '../../classes/ingredients.mjs';
 import Cauldron from '../../classes/cauldron.mjs';
 import { CONTAINER_TYPES, MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
@@ -380,14 +381,20 @@ const LaboratoryScreen = () => {
         />
       )}
 
-      {/* CREATED POTION MODAL */}
-      <CreatedPotionModal 
-        isModalVisible={potionModalVisible}
-        potionDetails={potionDetails}
-        isPotionOfPurification={isPotionOfPurification}
-        closeModal={closePotionModal}
-      />
-
+      {/* Conditional rendering based on isPotionOfPurification */}
+      {isPotionOfPurification ? (
+        <PurificationModal
+          isModalVisible={potionModalVisible}
+          closeModal={closePotionModal}
+          potionDetails={potionDetails}
+        />
+      ) : (
+        <CreatedPotionModal
+          isModalVisible={potionModalVisible}
+          closeModal={closePotionModal}
+          potionDetails={potionDetails}
+        />
+      )}
       {/* POTION CREATION SCREEN CONTENT */}
       <MainContainer>
 
