@@ -38,6 +38,9 @@ function TowerDoorScreen() {
       if (!parchemntIngredientsResponse?.success) return;
       let parchmentIngredients = parchemntIngredientsResponse.data;
       
+      // We want to show only the ingredients with cleanse_parchment effect.
+      parchmentIngredients = parchmentIngredients.filter(ingredient => ingredient.effects.includes("cleanse_parchment"));
+
       // We want to store just the name of the ingredient
       parchmentIngredients = parchmentIngredients.map((ingredient: { name: string; }) => ingredient.name);
 
