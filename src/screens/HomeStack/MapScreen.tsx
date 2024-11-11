@@ -8,6 +8,7 @@ import styled from 'styled-components';
 const backgroundImage = require('../../assets/img/backgrounds/Map.png');
 const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
 const TowerIcon = require('../../assets/icons/TowerIcon.png');
+const SwampIcon = require('../../assets/icons/SwampIcon.png');
 
 const MapScreen = () => {
 
@@ -40,6 +41,10 @@ const AcolyteStack = () => {
     navigation.navigate('TowerDoorScreen');
   };
 
+  const handlePressSwamp = () => {
+    navigation.navigate('SwampScreen');
+  }
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressLaboratory} activeOpacity={0.7}>
@@ -49,6 +54,10 @@ const AcolyteStack = () => {
       <Container style={styles.towerPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
+      </Container>
+      <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
+        <Image source={SwampIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
       </Container>
     </>
   );
@@ -133,6 +142,10 @@ const styles = StyleSheet.create({
   towerPosition: {
     bottom: 350,
     right: 245,
+  },
+  swampPosition: {
+    bottom: 350,
+    left: 245,
   },
   icon: {
     width: 82,

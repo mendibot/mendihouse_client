@@ -37,6 +37,7 @@ import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen.tsx'
 import TowerListScreen, { updateAcolyteOnTowerList } from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
+import SwampScreen from './src/screens/HomeStack/SwampScreen.tsx';
 
 // Player Profile Stack
 import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
@@ -195,6 +196,7 @@ function HomeStack({ navigation, route }) {
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,
+        headerShown: false  
       }}
     >
       {/* HOME SCREEN */}
@@ -234,12 +236,24 @@ function MapStack() {
   const role = playerData?.role;
 
   return (
-    <MapStackNavigator.Navigator
-      screenOptions={{
-        ...headerStyles,
-      }}
-    >
+    <MapStackNavigator.Navigator>
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+      
+      <MapStackNavigator.Screen
+            name="SwampScreen"
+            component={SwampScreen}
+            options={{
+              headerShown: false,
+              headerStyle: {
+                backgroundColor: '#123456',
+              },
+              headerTintColor: '#FFFFFF',
+              headerTitleStyle: {
+                color: '#FFFFFF',
+              },
+              headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
+            }}
+          />
 
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
@@ -398,8 +412,26 @@ function TowerStack({ navigation, route }) {
 // -----   TAB BAR   ----- //
 // ----------------------- //
 
+const getRouteName = (route) => {
+  if (route.state) {
+    // If thte  route has an state, calls recursively.
+    return getRouteName(route.state.routes[route.state.index]);
+  }
+  return route.name;
+};
+
 
 function TabBar({ state, descriptors, navigation }) {
+
+  const route = state.routes[state.index];
+  
+  // Hide Tab bar in certain screens.
+  const routeName = getRouteName(route);
+  const hideTabBarRoutes = ['SwampScreen'];
+  if (hideTabBarRoutes.includes(routeName)) {
+    return null;
+  }
+
   return (
     <View style={styles.tabBarMainContainer}>
       <View style={styles.tabBarContainer}>
@@ -460,11 +492,18 @@ function TabBar({ state, descriptors, navigation }) {
 // -----   HEADER   ----- //
 // ---------------------- //
 
+function Header({options, navigation}) {
 
-function Header(props) {
-
-  const { options } = props;
   const pageTitle = options?.headerTitle ?? '';
+
+  // Hide Header in certain screens.
+  const state = navigation.getState();
+  const route = state.routes[state.index];
+  const routeName = getRouteName(route);
+  const hideTabBarRoutes = ['SwampScreen'];
+  if (hideTabBarRoutes.includes(routeName)) {
+    return null;
+  }
 
   return (
     <View style={styles.headerContainer}>
