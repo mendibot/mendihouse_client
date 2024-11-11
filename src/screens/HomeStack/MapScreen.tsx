@@ -75,11 +75,19 @@ const VillainStack = () => {
     navigation.navigate('QRScreen');
   };
 
+  const handlePressSwamp = () => {
+    navigation.navigate('SwampScreen');
+  }
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressLaboratory} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
+      </Container>
+      <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
+        <Image source={SwampIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
       </Container>
     </>
   );
@@ -101,6 +109,10 @@ const MortimerStack = () => {
     navigation.navigate('Tower Acolytes List');
   };
   
+  const handlePressSwamp = () => {
+    navigation.navigate('SwampScreen');
+  }
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressLaboratoryList} activeOpacity={0.7}>
@@ -110,6 +122,10 @@ const MortimerStack = () => {
       <Container style={styles.towerPosition} onPress={handlePressTowerList} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower Acolytes</KaotikaText>
+      </Container>
+      <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
+        <Image source={SwampIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
       </Container>
     </>
   );
