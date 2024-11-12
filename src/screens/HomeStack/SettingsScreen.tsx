@@ -5,6 +5,7 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import ImageButton from '../../components/ImageButton';
 import { signOut } from '../../services/AuthService';
 import SplashScreen from 'react-native-splash-screen';
+import { useAuth } from '../../context/AuthContext';
 
 
 
@@ -13,10 +14,11 @@ const backgroundImage = require('../../assets/img/backgrounds/SettingsBackground
 
 function SettingsScreen() {
 
+  const { setIsLoggedIn } = useAuth();
+
   const signOutFromYourAccount = () => {
     signOut();
-    NativeModules.DevSettings.reload();
-    SplashScreen.show();
+    setIsLoggedIn(false);
   };
 
   return (
