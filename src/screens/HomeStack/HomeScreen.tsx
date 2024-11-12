@@ -41,7 +41,9 @@ function HomeScreen() {
     
     const fetchData = async () => {
 
-      await getPlayerData();
+      if (!playerData) {
+        await getPlayerData();
+      }
 
       if (!socket) {
         const newSocket = io(`${SERVER_URL}`);
