@@ -44,10 +44,16 @@ export default class Essence extends Potion {
 
 
 // Funcion que calcula los puntos del atributo 'hit_points' que se van a incrementar
-function calculateIncreaseHitPoints(ingredients:[]) {
+function calculateIncreaseHitPoints(ingredients: []) {
 
-    let value:number = 0;
-    const ingredientsQuantity:number = ingredients.length;
+    let value: number = 0;
+    const ingredientsQuantity: number = ingredients.length;
+
+    // Variables para controlar cuantos de cada potencia hay
+    let greaterQuantity: number = 0;
+    let nothingQuantity: number = 0;
+    let lesserQuantity: number = 0;
+    let leastQuantity: number = 0;
 
     // Se recorre el array de ingredientes
     for (let i = 0; i < ingredientsQuantity; i++) {
@@ -59,53 +65,60 @@ function calculateIncreaseHitPoints(ingredients:[]) {
 
             // Se obtiene el efecto del array de la posicion i
             const effect = ingredient.effects[i];
-            
+
             // Si el efecto es de tipo 'increase' y afecta al atributo 'hit_points'
             if ((effect.attribute === "hit_points") && (effect.effect === "increase")) {
 
                 // Dependiendo del modificador sumar el valor correspondiente
                 switch (effect.modifier) {
-    
+
                     case "greater":
                         value += Essence_Value.GREATER;
+                        greaterQuantity++;
                         break;
-    
+
                     case "nada":
                         value += Essence_Value.NADA;
+                        nothingQuantity++;
                         break;
-    
+
                     case "lesser":
                         value += Essence_Value.LESSER;
+                        lesserQuantity++;
                         break;
-    
+
                     case "least":
                         value += Essence_Value.LEAST;
+                        leastQuantity++;
                         break;
-    
+
                     default:
                         break;
                 }
             }
         }
-        
+
     }
 
-    // Se calcula el porcentaje correspondiente a la cantidad de ingredientes
-    switch (ingredientsQuantity) {
-        case 2:
-            value = value*(1.2);
-            break;
-        case 3:
-            value = value*(1.4);
-            break;
-        case 4:
-            value = value*(1.8);
-            break;
-    
-        default:
-            break;
-    }
+    // Si todos los ingredientes tienen la misma potencia, calcular el modificador correspondiente
+    if ((greaterQuantity === ingredientsQuantity) || (nothingQuantity === ingredientsQuantity) || (lesserQuantity === ingredientsQuantity) || (leastQuantity === ingredientsQuantity)) {
 
+        // Se calcula el porcentaje correspondiente a la cantidad de ingredientes
+        switch (ingredientsQuantity) {
+            case 2:
+                value = value * (1.2);
+                break;
+            case 3:
+                value = value * (1.4);
+                break;
+            case 4:
+                value = value * (1.8);
+                break;
+
+            default:
+                break;
+        }
+    }
     // Se devuelve el valor redondeando hacia arriba
     return (Math.ceil(value));
 }
