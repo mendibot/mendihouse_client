@@ -241,8 +241,13 @@ function MapStack({route, setIsInSwamp}) {
   const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
 
-  const routeName = getFocusedRouteNameFromRoute(route);
-  setIsInSwamp(routeName === 'SwampScreen');
+    //get current route
+    const routeName = getFocusedRouteNameFromRoute(route);
+
+    // Update `isInSwamp` when the route changes
+    useEffect(() => {
+      setIsInSwamp(routeName === 'SwampScreen');
+    }, [routeName, setIsInSwamp]);
 
   return (
     <MapStackNavigator.Navigator>
