@@ -62,7 +62,7 @@ export default function LaboratoryAcolytesList() {
 
     const [acolytes, setAcolytes] = useState(null);
     const {socket} = useSocket();
-    const { loading, setLoading, loadingMessage } = useLoading();
+    const { loading, setLoading, setLoadingMessage } = useLoading();
 
     useEffect(() => {
         
@@ -84,6 +84,7 @@ export default function LaboratoryAcolytesList() {
 
     useEffect(() => {
       (async () => {
+        setLoadingMessage('Fetching the list of acolytes');
         setLoading(true);
         await fetchAcolytesList(setAcolytes);
         setLoading(false);

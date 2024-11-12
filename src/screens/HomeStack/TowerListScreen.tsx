@@ -17,11 +17,12 @@ const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
 export default function TowerListScreen() {
 
-  const { loading, setLoading, loadingMessage } = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
   const [acolytes, setAcolytes] = useState(null);
 
   useEffect(() => {
       (async () => {
+        setLoadingMessage('Fetching the list of acolytes');
         setLoading(true);
         await fetchAcolytesList(setAcolytes);
         setLoading(false);
