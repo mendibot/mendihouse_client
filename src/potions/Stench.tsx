@@ -21,8 +21,8 @@ export default class Stench extends Potion {
         // Se crea el String completo del nombre de la pocion
         const name = "Stench of " + ingredientModifier + "damage";
 
-         // Calcular el valor que se va a incrementar de hitpoints
-         const decreaseHitPointsValue = calculateDecreaseHitPoints(ingredients);
+        // Calcular el valor que se va a incrementar de hitpoints
+        const decreaseHitPointsValue = calculateDecreaseHitPoints(ingredients);
 
         // Se crea el objeto modifiers para la creacion de la pocion con el valor calculado anteriormente
         const modifiers: Modifiers = {
@@ -43,10 +43,16 @@ export default class Stench extends Potion {
 
 
 // Funcion que calcula los puntos del atributo 'hit_points' que se van a disminuir
-function calculateDecreaseHitPoints(ingredients:[]) {
+function calculateDecreaseHitPoints(ingredients: []) {
 
-    let value:number = 0;
-    const ingredientsQuantity:number = ingredients.length;
+    let value: number = 0;
+    const ingredientsQuantity: number = ingredients.length;
+
+    // Variables para controlar cuantos de cada potencia hay
+    let greaterQuantity: number = 0;
+    let nothingQuantity: number = 0;
+    let lesserQuantity: number = 0;
+    let leastQuantity: number = 0;
 
     // Se recorre el array de ingredientes
     for (let i = 0; i < ingredientsQuantity; i++) {
@@ -58,51 +64,59 @@ function calculateDecreaseHitPoints(ingredients:[]) {
 
             // Se obtiene el efecto del array de la posicion i
             const effect = ingredient.effects[i];
-            
+
             // Si el efecto es de tipo 'decrease' y afecta al atributo 'hit_points'
             if ((effect.attribute === "hit_points") && (effect.effect === "decrease")) {
 
                 // Dependiendo del modificador sumar el valor correspondiente
                 switch (effect.modifier) {
-    
+
                     case "greater":
                         value += Stench_Value.GREATER;
+                        greaterQuantity++;
                         break;
-    
+
                     case "nada":
                         value += Stench_Value.NADA;
+                        nothingQuantity++;
                         break;
-    
+
                     case "lesser":
                         value += Stench_Value.LESSER;
+                        lesserQuantity++;
                         break;
-    
+
                     case "least":
                         value += Stench_Value.LEAST;
+                        leastQuantity++;
                         break;
-    
+
                     default:
                         break;
                 }
             }
         }
-        
+
     }
 
-    // Se calcula el porcentaje correspondiente a la cantidad de ingredientes
-    switch (ingredientsQuantity) {
-        case 2:
-            value = value*(1.2);
-            break;
-        case 3:
-            value = value*(1.4);
-            break;
-        case 4:
-            value = value*(1.8);
-            break;
-    
-        default:
-            break;
+    // Si todos los ingredientes tienen la misma potencia, calcular el modificador correspondiente
+    if ((greaterQuantity === ingredientsQuantity) || (nothingQuantity === ingredientsQuantity) || (lesserQuantity === ingredientsQuantity) || (leastQuantity === ingredientsQuantity)) {
+
+        // Se calcula el porcentaje correspondiente a la cantidad de ingredientes
+        switch (ingredientsQuantity) {
+            case 2:
+                value = value * (1.2);
+                break;
+            case 3:
+                value = value * (1.4);
+                break;
+            case 4:
+                value = value * (1.8);
+                break;
+
+            default:
+                break;
+        }
     }
 
     // Se devuelve el valor redondeando hacia arriba
