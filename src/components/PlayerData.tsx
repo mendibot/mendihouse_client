@@ -14,6 +14,7 @@ const PlayerData = ({ playerData }) => {
                     <KaotikaText style={styles.text}>Nickname: {playerData.nickname}</KaotikaText>
                     <KaotikaText style={styles.text}>Email: {playerData.email}</KaotikaText>
                     <KaotikaText style={styles.text}>Level: {playerData.level}</KaotikaText>
+                    <KaotikaText style={styles.text}>Role: {playerData.role}</KaotikaText>
                 </View>
             ) : (
                 <KaotikaText style={styles.text}>No player data found.</KaotikaText>
