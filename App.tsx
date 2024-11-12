@@ -180,6 +180,8 @@ function AppContent() {
 
 function HomeStack({ navigation, route }) {
 
+  const [isInSwamp, setIsInSwamp] = useState(false);
+
   const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
 
@@ -196,7 +198,8 @@ function HomeStack({ navigation, route }) {
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,
-        headerShown: false  
+        headerShown: false,
+        swipeEnabled: !isInSwamp,
       }}
     >
       {/* HOME SCREEN */}
@@ -205,7 +208,10 @@ function HomeStack({ navigation, route }) {
       {/* MAP SCREEN */}
       {role === 'ACOLYTE' || role === 'MORTIMER' || role === 'VILLAIN' 
       ? 
-        <Tab.Screen name="Map" component={MapStack} />
+      <Tab.Screen name="Map">
+        {props => <MapStack {...props} setIsInSwamp={setIsInSwamp} />}
+      </Tab.Screen>
+    
       :
         null
       }
@@ -230,10 +236,13 @@ function HomeStack({ navigation, route }) {
   );
 }
 
-function MapStack() {
+function MapStack({route, setIsInSwamp}) {
 
   const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
+
+  const routeName = getFocusedRouteNameFromRoute(route);
+  setIsInSwamp(routeName === 'SwampScreen');
 
   return (
     <MapStackNavigator.Navigator>
