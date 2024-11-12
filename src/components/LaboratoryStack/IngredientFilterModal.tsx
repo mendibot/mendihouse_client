@@ -179,6 +179,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 							setValue={setFilteredAttribute}
 							items={attributes}
 							setItems={setAttributes}
+							dropDownDirection='TOP'
 							/>
 					</Row>
 
