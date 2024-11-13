@@ -18,9 +18,36 @@ export default function AncientHallOfSagesScreen() {
 
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const [players, setPlayers] = useState(null);
-  const {socket} = useSocket();
+  const { socket } = useSocket();
 
- 
+  useEffect(() => {
+
+    if (socket) {
+      socket.on("refreshAncientHallOfSagesList", (players) => {
+
+        console.log("UPDATING ACOLYTE LIST");
+        const playersMappedList = mapPlayersData(players);
+        setPlayers(playersMappedList);
+
+      });
+    }
+    return () => {
+      if (socket) {
+        socket.off('refreshAncientHallOfSagesList');
+      }
+    };
+  }, [socket]);
+
+  useEffect(() => {
+    (async () => {
+      setLoadingMessage('Fetching the list of players');
+      setLoading(true);
+      await fetchInsidePlayersList(setPlayers);
+      setLoading(false);
+    })();
+  }, []);
+
+
   if (loading) {
     return <CustomSpinner loading={loading} />
   }
@@ -28,21 +55,21 @@ export default function AncientHallOfSagesScreen() {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
       {
-        players?.length>0
-        ?
-        <View style={styles.view}>
-          <KaotikaText>List of players inside the Ancient Hall Of the Sages.</KaotikaText>
-          <FlatList
-            style={styles.flatList}
-            contentContainerStyle={styles.flatListContainer}
-            data={players}
-            renderItem={({ item }) => <PlayerItem player={item} />}
-            keyExtractor={item => item.key} 
-            numColumns={2}
-          />
+        players?.length > 0
+          ?
+          <View style={styles.view}>
+            <KaotikaText>List of players inside the Ancient Hall Of the Sages.</KaotikaText>
+            <FlatList
+              style={styles.flatList}
+              contentContainerStyle={styles.flatListContainer}
+              data={players}
+              renderItem={({ item }) => <PlayerItem player={item} />}
+              keyExtractor={item => item.key}
+              numColumns={2}
+            />
           </View>
-        :
-        <KaotikaText fontSize={scale(40)} style={{padding: scale(10)}}>There is no one in the Ancient Hall Of the Sages</KaotikaText>
+          :
+          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>There is no one in the Ancient Hall Of the Sages</KaotikaText>
       }
     </KaotikaBackground>
   );
@@ -71,16 +98,28 @@ const parseInsidePlayers = (playersList) => {
 const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
   return (
-      <ItemContainer>
-          <Avatar 
-              source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
-              style={styles.image}
-              onError={() => setImageError(true)}
-          />
-          <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
-      </ItemContainer>
+    <ItemContainer>
+      <Avatar
+        source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
+        style={styles.image}
+        onError={() => setImageError(true)}
+      />
+      <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
+    </ItemContainer>
   );
 };
+
+const mapPlayersData = (playersArray) => {
+    
+  // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+  return playersArray.map((playerJSON, index) => ({
+      key: index, // Will be used in the key attribute of FlastList
+      nickname: playerJSON.nickname, 
+      avatar: playerJSON.avatar, 
+      isInsideHall: playerJSON.isInsideLab
+  }));
+
+} 
 
 
 // ---------------------- //
@@ -108,12 +147,12 @@ const Avatar = styled.Image`
 
 const styles = StyleSheet.create({
   view: {
-    flex:1,
+    flex: 1,
     justifyContent: 'space-evenly',
     alignItems: 'center',
   },
   flatList: {
-    flex:1,
+    flex: 1,
     width: '90%',
     maxHeight: '80%',
     padding: scale(20),
