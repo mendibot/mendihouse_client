@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import { View, SafeAreaView, StyleSheet, Image } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
@@ -16,6 +15,7 @@ import { PermissionsAndroid } from 'react-native';
 
 
 const SwampScreen = ({ navigation }) => {
+  const [mapLoading, setMapLoading] = useState(true); 
   const [isMapReady, setIsMapReady] = useState(false);
   const {playerData} = usePlayerData();
   const mapRef = useRef(null); 
@@ -25,14 +25,9 @@ const SwampScreen = ({ navigation }) => {
     { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
   ]);
 
-  // Geolocation.setRNConfiguration(
-  //   config: {
-  //     skipPermissionRequests: boolean;
-  //     authorizationLevel?: 'always' | 'whenInUse' | 'auto';
-  //     enableBackgroundLocationUpdates?: boolean;
-  //     locationProvider?: 'playServices' | 'android' | 'auto';
-  //   }
-  // ) => void
+  const { artefacts, setArtefacts } = useArtefats();
+  const {loading,setLoading ,setLoadingMessage} = useLoading();
+
 
   // Request Location Permission
   const requestLocationPermission = async () => {
@@ -64,15 +59,29 @@ const SwampScreen = ({ navigation }) => {
     const initializeMap = async () => {
       const hasPermission = await requestLocationPermission();
       if (!hasPermission) return;
-
-      // Get the user's current location
+      setLoading(true);
+      setLoadingMessage("Loading high-accuracy map...");
+    
+      // Attempt high-accuracy location with a timeout, then fall back if it takes too long
       Geolocation.getCurrentPosition(
         (position) => {
           setUserLocation(position.coords);
           setIsMapReady(true);
         },
-        (error) => console.error("Error getting location: ", error),
-        { enableHighAccuracy: true, timeout: 30000, maximumAge: 10000 }
+        (error) => {
+          console.warn("High-accuracy GPS timed out, using low accuracy:", error);
+          setLoadingMessage("Loading low-accuracy map...");
+          // Fallback to lower accuracy to get a faster response
+          Geolocation.getCurrentPosition(
+            (position) => {
+              setUserLocation(position.coords);
+              setIsMapReady(true);
+            },
+            (fallbackError) => console.error("Low accuracy failed:", fallbackError),
+            { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
+          );
+        },
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 } // Reduced timeout for high accuracy
       );
     };
 
@@ -91,9 +100,6 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-const { artefacts, setArtefacts } = useArtefats();
-const {loading,setLoading ,setLoadingMessage} = useLoading();
-
 useEffect(() => {
   const fetchArtefacts = async () => {
     try {
@@ -104,7 +110,7 @@ useEffect(() => {
       console.error("Error in obtaining artefacts:", error);
       setLoadingMessage("Error when loading artefacts");
     } finally {
-      setLoading(false);
+      //setLoading(false);
     }
   };
 
@@ -115,6 +121,13 @@ useEffect(() => {
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
   };
+
+  useEffect(() => {
+    if (isMapReady && userLocation && artefacts) {
+      setLoading(false);
+    }
+  }, [isMapReady, userLocation, artefacts]);
+
 
   if (loading) {
     return <CustomSpinner loading={loading} />;
