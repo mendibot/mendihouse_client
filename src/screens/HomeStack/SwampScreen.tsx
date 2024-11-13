@@ -9,6 +9,7 @@ import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
 import { getArtefacts } from '../../../api';
 import { useArtefats } from '../../context/Artefats';
 import { useLoading } from '../../context/LoadingContext';
+import { useSocket } from '../../context/SocketContext';
 import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { PermissionsAndroid } from 'react-native';
@@ -21,17 +22,19 @@ const artefactImages = {
 };
 
 const SwampScreen = ({ navigation }) => {
-  const [mapLoading, setMapLoading] = useState(true); 
   const [isMapReady, setIsMapReady] = useState(false);
   const { playerData } = usePlayerData();
   const mapRef = useRef(null);
+  const playersRef = useRef([]);
   const [userLocation, setUserLocation] = useState(null); // User's current location
-  const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
-    { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
-    { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
-  ]);
+  // const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
+  //   { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
+  //   { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
+  // ]);
+  const [players, setPlayers] = useState([]); // Initialize as empty array
   const { artefacts, setArtefacts } = useArtefats();
   const { loading, setLoading, setLoadingMessage } = useLoading();
+  const { socket } = useSocket();
 
   useEffect(() => {
     const fetchArtefacts = async () => {
@@ -123,6 +126,60 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
+  // Set up geolocation watcher to track position
+  useEffect(() => {
+    const watchId = Geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+
+        // Emit updated position to the server
+        socket.emit("updatePosition", {
+          coordinates: { latitude, longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname
+        });
+      },
+      (error) => {
+        console.error('Error getting location:', error);
+      },
+      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 } //how big need to be the change to trigger
+    );
+
+    // Clean up the watcher on unmount
+    return () => Geolocation.clearWatch(watchId);
+  }, []);
+
+
+  // Listen for player position updates from the server
+  useEffect(() => {
+    const handlePlayerLocationUpdate = (updatedPlayerData) => {
+      console.log('Updated player location:', updatedPlayerData);
+
+        // Find player by email in the current players array
+        const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
+        console.log("entra");
+        console.log("Los jugadores1:", JSON.stringify(players, null, 2));
+        if (playerIndex !== -1) {
+          // Update existing player coordinates
+          playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
+        } else {
+          // Add new player to playersRef
+          playersRef.current.push(updatedPlayerData);
+        }
+      };
+  
+    // Listen for player position updates from the server
+    socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
+  
+    // Cleanup listener on component unmount
+    return () => {
+      socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
+    };
+  }, [socket]);
+
+
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
   };
@@ -165,11 +222,10 @@ const SwampScreen = ({ navigation }) => {
               )}
             </Marker>
 
-            {players.map(player => (
+            {playersRef.current.map(player => (
               <Marker
-                key={player.id}
-                coordinate={{ latitude: player.latitude, longitude: player.longitude }}
-                title={`Player ${player.id}`}
+                key={player.email}
+                coordinate={player.coordinates}
                 pinColor="red"
               />
             ))}
