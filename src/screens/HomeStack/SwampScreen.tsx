@@ -13,20 +13,43 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { PermissionsAndroid } from 'react-native';
 
+const artefactImages = {
+  "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
+  "Obsidian Heart": require('../../assets/icons/ObsidianHeart.png'),
+  "The Heart of Aetherion": require('../../assets/icons/TheHearOfAetherion.png'),
+  "The Spider's Fang": require('../../assets/icons/TheSpidersFang.png'),
+};
 
 const SwampScreen = ({ navigation }) => {
   const [mapLoading, setMapLoading] = useState(true); 
   const [isMapReady, setIsMapReady] = useState(false);
-  const {playerData} = usePlayerData();
-  const mapRef = useRef(null); 
+  const { playerData } = usePlayerData();
+  const mapRef = useRef(null);
   const [userLocation, setUserLocation] = useState(null); // User's current location
   const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
     { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
     { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
   ]);
-
   const { artefacts, setArtefacts } = useArtefats();
-  const {loading,setLoading ,setLoadingMessage} = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
+
+  useEffect(() => {
+    const fetchArtefacts = async () => {
+      try {
+        setLoadingMessage("Loading artefacts...");
+        setLoading(true);
+        await getArtefacts(setArtefacts);
+      } catch (error) {
+        console.error("Error in obtaining artefacts:", error);
+        setLoadingMessage("Error when loading artefacts");
+      } finally {
+        // setLoading(false);
+      }
+    };
+
+    fetchArtefacts();
+  }, [setArtefacts, setLoading, setLoadingMessage]);
+
 
 
   // Request Location Permission
@@ -59,7 +82,7 @@ const SwampScreen = ({ navigation }) => {
     const initializeMap = async () => {
       const hasPermission = await requestLocationPermission();
       if (!hasPermission) return;
-      setLoading(true);
+
       setLoadingMessage("Loading high-accuracy map...");
     
       // Attempt high-accuracy location with a timeout, then fall back if it takes too long
@@ -88,8 +111,8 @@ const SwampScreen = ({ navigation }) => {
     initializeMap();
   }, []);
 
-   // Center map on user's location
-   const centerMapOnUserLocation = () => {
+  // Center map on user's location
+  const centerMapOnUserLocation = () => {
     if (userLocation && mapRef.current) {
       mapRef.current.animateToRegion({
         latitude: userLocation.latitude,
@@ -99,24 +122,6 @@ const SwampScreen = ({ navigation }) => {
       }, 1000); // 1000 ms for smooth animation
     }
   };
-
-useEffect(() => {
-  const fetchArtefacts = async () => {
-    try {
-      setLoadingMessage("Loading artefacts...");
-      setLoading(true);
-      await getArtefacts(setArtefacts);     
-    } catch (error) {
-      console.error("Error in obtaining artefacts:", error);
-      setLoadingMessage("Error when loading artefacts");
-    } finally {
-      //setLoading(false);
-    }
-  };
-
-  fetchArtefacts();
-}, [setArtefacts, setLoading, setLoadingMessage]);
-
 
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
@@ -132,10 +137,13 @@ useEffect(() => {
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
+  const getArtefactImage = (artefactName) => {
+    return artefactImages[artefactName];
+  };
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-        <MapContainer>
+      <MapContainer>
         <ReturnButton onPress={handleReturnButtonPress}>
           <KaotikaText>Return to Map</KaotikaText>
         </ReturnButton>
@@ -165,6 +173,21 @@ useEffect(() => {
                 pinColor="red"
               />
             ))}
+
+            {/* Marcadores de Artefactos No Coleccionados */}
+            {artefacts
+              .filter(artefact => !artefact.collected)
+              .map(artefact => (
+                <Marker
+                  key={artefact._id}
+                  coordinate={{
+                    latitude: artefact.coordinates.latitude,
+                    longitude: artefact.coordinates.longitude,
+                  }}
+                  title={artefact.name}
+                  image={getArtefactImage(artefact.name)}
+                />
+              ))}
           </MapView>
         )}
 
