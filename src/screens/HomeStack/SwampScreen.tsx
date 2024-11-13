@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { View, SafeAreaView, StyleSheet, Image } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import styled from 'styled-components/native';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 import KaotikaText from '../../components/KaotikaText';
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
 import { usePlayerData } from '../../context/PlayerDataContext';
@@ -12,6 +13,7 @@ import { PermissionsAndroid } from 'react-native';
 const SwampScreen = ({ navigation }) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const {playerData} = usePlayerData();
+  const mapRef = useRef(null); 
   const [userLocation, setUserLocation] = useState(null); // User's current location
   const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
     { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
@@ -72,52 +74,62 @@ const SwampScreen = ({ navigation }) => {
     initializeMap();
   }, []);
 
+   // Center map on user's location
+   const centerMapOnUserLocation = () => {
+    if (userLocation && mapRef.current) {
+      mapRef.current.animateToRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.01,  // Zoom level for a closer view
+        longitudeDelta: 0.01,
+      }, 1000); // 1000 ms for smooth animation
+    }
+  };
+
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      {/* Return button */}
-      <ReturnButton onPress={handleReturnButtonPress}>
-        <KaotikaText>Return to Map</KaotikaText>
-      </ReturnButton>
+    <SafeAreaView style={{ flex: 1 }}>
+        <MapContainer>
+        <ReturnButton onPress={handleReturnButtonPress}>
+          <KaotikaText>Return to Map</KaotikaText>
+        </ReturnButton>
 
-      {/* Map */}
-      {isMapReady && userLocation && (
-        <MapView style={styles.mapViewStyle}
-          initialRegion={{
-            latitude: userLocation.latitude,
-            longitude: userLocation.longitude,
-            latitudeDelta: 0.0922,
-            longitudeDelta: 0.0421,
-          }}
-        >
-          {/* User's Location Marker */}
-          <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
-            {playerData.avatar ? (
-              <Image
-                source={{ uri: playerData.avatar }}  // Assuming avatar is a URL or local path
-                style={styles.avatarStyle}
+        {isMapReady && userLocation && (
+          <MapView ref={mapRef} style={StyleSheet.absoluteFillObject}
+            initialRegion={{
+              latitude: userLocation.latitude,
+              longitude: userLocation.longitude,
+              latitudeDelta: 0.0922,
+              longitudeDelta: 0.0421,
+            }}
+          >
+            <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
+              {playerData.avatar ? (
+                <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
+              ) : (
+                <View style={styles.defaultMarkerStyle} />
+              )}
+            </Marker>
+
+            {players.map(player => (
+              <Marker
+                key={player.id}
+                coordinate={{ latitude: player.latitude, longitude: player.longitude }}
+                title={`Player ${player.id}`}
+                pinColor="red"
               />
-            ) : (
-              <View style={styles.defaultMarkerStyle} />  // Fallback for missing avatar
-            )}
-          </Marker>
+            ))}
+          </MapView>
+        )}
 
-          {/* Player Location Markers */}
-          {players.map(player => (
-            <Marker
-              key={player.id}
-              coordinate={{ latitude: player.latitude, longitude: player.longitude }}
-              title={`Player ${player.id}`}
-              pinColor="red" // Customize marker color
-            />
-          ))}
-        </MapView>
-      )}
+        <CenterButton onPress={centerMapOnUserLocation}>
+          <FontAwesome name="location-arrow" size={40} color={"white"} />
+        </CenterButton>
+      </MapContainer>
 
-      {/* Ingredients Pouch */}
       <IngredientsPouch>
         <IngredientContainer />
         <IngredientContainer />
@@ -131,6 +143,23 @@ const SwampScreen = ({ navigation }) => {
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
+
+const MapContainer = styled.View`
+  flex: 1;
+  position: relative;
+`;
+
+/* ---- Center button ---- */
+const CenterButton = styled.TouchableOpacity`
+  position: absolute;
+  bottom: 30px; /* Place at bottom */
+  right: 10px; /* Align to the right */
+  z-index: 1;
+  background: ${BLUE_BACKGROUND};
+  padding: 10px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 30px; /* Rounded for circular button */
+`;
 
 /* ---- Return button ---- */
 const ReturnButton = styled.TouchableOpacity`
