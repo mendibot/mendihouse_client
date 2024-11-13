@@ -6,8 +6,8 @@ const ParchmentContext = createContext();
 
 // Proveedor del contexto
 export const ParchmentProvider = ({ children }) => {
-  const [parchmentStatus, setParchmentStatus] = useState(false);
-  const [towerIngredientsStatus, setTowerIngredientsStatus] = useState(false);
+  const [parchmentStatus, setParchmentStatus] = useState(true);
+  const [towerIngredientsStatus, setTowerIngredientsStatus] = useState(true);
 
   return (
     <ParchmentContext.Provider

@@ -128,3 +128,31 @@ export const getAcolyteList = async () => {
     throw error;
   }
 }
+
+export const getArtefacts = async (setArtefacts) => {
+  console.log('========== GET ARTEFACTS ==========');
+  console.log('Fetching artefacts from server...');
+  try {
+    const artefacts = await fetch(`${SERVER_URL}/api/artefacts`);
+    const responseData = await artefacts.json();
+
+    // Validar si la respuesta de la API fue correcta.
+    if (artefacts.ok) {   
+      setArtefacts(responseData.data);
+    } else {
+      throw new Error('Network response not correct in getArtefacts.');
+    }
+
+    // Si la respuesta es correcta, actualizar los datos.
+    if (!responseData?.data) {
+      throw new Error('There was an error getting the data from response in getArtefacts().');
+    }
+
+    console.log('Artefacts fetched correctly');
+    let artefactsList = responseData?.data;
+    return artefactsList;
+
+  } catch (error) {
+    throw error;
+  }
+}

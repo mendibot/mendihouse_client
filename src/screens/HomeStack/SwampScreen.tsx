@@ -1,79 +1,240 @@
-import React from 'react';
-import { View } from 'react-native';
+
+import React, { useEffect, useState, useRef } from 'react';
+import { View, SafeAreaView, StyleSheet, Image } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
+import Geolocation from '@react-native-community/geolocation';
 import styled from 'styled-components/native';
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 import KaotikaText from '../../components/KaotikaText';
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
+import { getArtefacts } from '../../../api';
+import { useArtefats } from '../../context/Artefats';
+import { useLoading } from '../../context/LoadingContext';
+import CustomSpinner from '../../components/CustomSpinner';
+import { usePlayerData } from '../../context/PlayerDataContext';
+import { PermissionsAndroid } from 'react-native';
 
-const SwampScreen = ({navigation}) => {
+
+const SwampScreen = ({ navigation }) => {
+  const [isMapReady, setIsMapReady] = useState(false);
+  const {playerData} = usePlayerData();
+  const mapRef = useRef(null); 
+  const [userLocation, setUserLocation] = useState(null); // User's current location
+  const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
+    { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
+    { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
+  ]);
+
+  // Geolocation.setRNConfiguration(
+  //   config: {
+  //     skipPermissionRequests: boolean;
+  //     authorizationLevel?: 'always' | 'whenInUse' | 'auto';
+  //     enableBackgroundLocationUpdates?: boolean;
+  //     locationProvider?: 'playServices' | 'android' | 'auto';
+  //   }
+  // ) => void
+
+  // Request Location Permission
+  const requestLocationPermission = async () => {
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        {
+          title: 'Location Permission',
+          message: 'App needs access to your location for better accuracy.',
+          buttonPositive: 'OK',       // Add this line to meet the Rationale type requirements
+          buttonNegative: 'Cancel',   // Optional: Customize negative button text
+        }
+      );
+      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+        console.log('Location permission granted');
+        return true;
+      } else {
+        console.log('Location permission denied');
+        return false;
+      }
+    } catch (err) {
+      console.warn(err);
+      return false;
+    }
+  };
+
+  // Ensure MapView renders only after component mounts
+  useEffect(() => {
+    const initializeMap = async () => {
+      const hasPermission = await requestLocationPermission();
+      if (!hasPermission) return;
+
+      // Get the user's current location
+      Geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation(position.coords);
+          setIsMapReady(true);
+        },
+        (error) => console.error("Error getting location: ", error),
+        { enableHighAccuracy: true, timeout: 30000, maximumAge: 10000 }
+      );
+    };
+
+    initializeMap();
+  }, []);
+
+   // Center map on user's location
+   const centerMapOnUserLocation = () => {
+    if (userLocation && mapRef.current) {
+      mapRef.current.animateToRegion({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        latitudeDelta: 0.01,  // Zoom level for a closer view
+        longitudeDelta: 0.01,
+      }, 1000); // 1000 ms for smooth animation
+    }
+  };
+
+const { artefacts, setArtefacts } = useArtefats();
+const {loading,setLoading ,setLoadingMessage} = useLoading();
+
+useEffect(() => {
+  const fetchArtefacts = async () => {
+    try {
+      setLoadingMessage("Loading artefacts...");
+      setLoading(true);
+      await getArtefacts(setArtefacts);     
+    } catch (error) {
+      console.error("Error in obtaining artefacts:", error);
+      setLoadingMessage("Error when loading artefacts");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchArtefacts();
+}, [setArtefacts, setLoading, setLoadingMessage]);
+
 
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
+  };
+
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-     
-      {/* Return button */}
-      <ReturnButton onPress={handleReturnButtonPress}>
-        <KaotikaText>Return to Map</KaotikaText>
-      </ReturnButton>
+    <SafeAreaView style={{ flex: 1 }}>
+        <MapContainer>
+        <ReturnButton onPress={handleReturnButtonPress}>
+          <KaotikaText>Return to Map</KaotikaText>
+        </ReturnButton>
 
-      {/* Map */}
-      <MapView></MapView>
+        {isMapReady && userLocation && (
+          <MapView ref={mapRef} style={StyleSheet.absoluteFillObject}
+            initialRegion={{
+              latitude: userLocation.latitude,
+              longitude: userLocation.longitude,
+              latitudeDelta: 0.0922,
+              longitudeDelta: 0.0421,
+            }}
+          >
+            <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
+              {playerData.avatar ? (
+                <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
+              ) : (
+                <View style={styles.defaultMarkerStyle} />
+              )}
+            </Marker>
 
-      {/* Ingredients Pouch */}
+            {players.map(player => (
+              <Marker
+                key={player.id}
+                coordinate={{ latitude: player.latitude, longitude: player.longitude }}
+                title={`Player ${player.id}`}
+                pinColor="red"
+              />
+            ))}
+          </MapView>
+        )}
+
+        <CenterButton onPress={centerMapOnUserLocation}>
+          <FontAwesome name="location-arrow" size={40} color={"white"} />
+        </CenterButton>
+      </MapContainer>
+
       <IngredientsPouch>
         <IngredientContainer />
         <IngredientContainer />
         <IngredientContainer />
         <IngredientContainer />
       </IngredientsPouch>
-    </View>
+    </SafeAreaView>
   );
-}
+};
 
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
 
-/* ---- Return button ---- */
+const MapContainer = styled.View`
+  flex: 1;
+  position: relative;
+`;
 
+/* ---- Center button ---- */
+const CenterButton = styled.TouchableOpacity`
+  position: absolute;
+  bottom: 30px; /* Place at bottom */
+  right: 10px; /* Align to the right */
+  z-index: 1;
+  background: ${BLUE_BACKGROUND};
+  padding: 10px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 30px; /* Rounded for circular button */
+`;
+
+/* ---- Return button ---- */
 const ReturnButton = styled.TouchableOpacity`
-  position:absolute;
-  top:10px;
-  right:10px;
-  z-index:1;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
   background: ${BLUE_BACKGROUND};
   padding: 8px;
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 4px; 
-`
-
-/* ---- Map ---- */
-
-const MapView = styled.View`
-  width: 100%;
-  height: 85%;
-  background: blue;
-`
+  border-radius: 4px;
+`;
 
 /* ---- Ingredients Pouch ---- */
-
 const IngredientsPouch = styled.View`
   width: 100%;
   height: 15%;
   background: red;
-  flex:1;
-  flex-direction:row;
-`
+  flex-direction: row;
+`;
 
 const IngredientContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   background: ${BLUE_BACKGROUND};
-`
+`;
 
-
+/* ---- Map View ----*/
+const styles = StyleSheet.create({
+  mapViewStyle: {
+    width: "100%",
+    height: "85%",
+  },
+  avatarStyle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,  // Makes the avatar circular
+  },
+  defaultMarkerStyle: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'blue',
+    borderRadius: 20,  // Circular fallback marker
+  },
+});
 
 export default SwampScreen;
