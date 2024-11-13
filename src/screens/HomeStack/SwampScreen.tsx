@@ -25,6 +25,7 @@ const SwampScreen = ({ navigation }) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const { playerData } = usePlayerData();
   const mapRef = useRef(null);
+  const userLocationRef = useRef(null);
   const playersRef = useRef([]);
   const [userLocation, setUserLocation] = useState(null); // User's current location
   // const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
@@ -92,6 +93,7 @@ const SwampScreen = ({ navigation }) => {
       Geolocation.getCurrentPosition(
         (position) => {
           setUserLocation(position.coords);
+          userLocationRef.current = position.coords;
           setIsMapReady(true);
         },
         (error) => {
@@ -101,6 +103,7 @@ const SwampScreen = ({ navigation }) => {
           Geolocation.getCurrentPosition(
             (position) => {
               setUserLocation(position.coords);
+              userLocationRef.current = position.coords;
               setIsMapReady(true);
             },
             (fallbackError) => console.error("Low accuracy failed:", fallbackError),
@@ -132,6 +135,7 @@ const SwampScreen = ({ navigation }) => {
       (position) => {
         const { latitude, longitude } = position.coords;
         setUserLocation({ latitude, longitude });
+        userLocationRef.current = {latitude, longitude};
 
         // Emit updated position to the server
         socket.emit("updatePosition", {
@@ -214,7 +218,7 @@ const SwampScreen = ({ navigation }) => {
               longitudeDelta: 0.0421,
             }}
           >
-            <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
+            <Marker coordinate={{ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude }} title="You">
               {playerData.avatar ? (
                 <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
               ) : (
