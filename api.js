@@ -156,3 +156,4 @@ export const getArtefacts = async (setArtefacts) => {
     throw error;
   }
 }
+
