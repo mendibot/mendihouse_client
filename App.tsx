@@ -54,6 +54,7 @@ import KaotikaText from './src/components/KaotikaText';
 import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
 import { ParchmentProvider } from './src/context/ParchmentContext.tsx';
+import { ArtefactsProvider } from './src/context/Artefats.tsx';
 
 
 // -- IMAGES -- //
@@ -71,6 +72,7 @@ export default function App() {
   return (
     <AuthProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
+        <ArtefactsProvider>
         <ParchmentProvider>
           <PlayerDataProvider>
             <SocketProvider>
@@ -80,6 +82,7 @@ export default function App() {
             </SocketProvider>
           </PlayerDataProvider>
         </ParchmentProvider>
+        </ArtefactsProvider>
       </NavigationContainer>
     </AuthProvider>
   );
