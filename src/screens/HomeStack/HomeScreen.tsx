@@ -41,7 +41,9 @@ function HomeScreen() {
     
     const fetchData = async () => {
 
-      await getPlayerData();
+      if (!playerData) {
+        await getPlayerData();
+      }
 
       if (!socket) {
         const newSocket = io(`${SERVER_URL}`);
@@ -142,7 +144,6 @@ function HomeScreen() {
         playerData.fcm_token = fcm_token;
 
         setPlayerData(playerData);
-        console.log(playerData);
 
         // We pass playerData as an argument instead of using the 'playerData' state because
         // the state change is not instantaneous and there would be data consistency issues.

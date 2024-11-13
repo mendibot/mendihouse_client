@@ -45,8 +45,8 @@ export default Ingredient;
 
 export const ModifierAttribute = ({effect}) => {
 
-    const MODIFIERS = ['least', 'lesser', 'greater', 'cleanse'];
-    const ATTRIBUTES = ['intelligence', 'dexterity', 'charisma', 'constitution', 'strength', 'insanity', 'hit_points', 'parchment'];
+    const MODIFIERS = ['least', 'lesser', 'greater'];
+    const ATTRIBUTES = ['cleanse_parchment', 'unknown', 'intelligence', 'dexterity', 'charisma', 'constitution', 'strength', 'insanity', 'hit_points'];
          
     let modifier = MODIFIERS.find(modifier => effect.includes(modifier));
     modifier = capitalizeFirstLetter(modifier);

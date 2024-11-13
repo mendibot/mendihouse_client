@@ -89,14 +89,19 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 		
 		// -- POTION TYPE FILTERS -- //
 
-		// If is Elixir or Venom, exclude ingredients that affect to hit_points
+		// If is Antidote or Poison, include only restore and damage ingredients.
+		if (isAntiodeOrPoison(filteredPotionType)) {
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("restore") || ingredient.effects[0].includes("damage"));
+		}
+
+		// If is Elixir or Venom, exclude ingredients that affect to hit_points and are boost, setback, frenzy and calm
 		if (isElixirOrVenom(filteredPotionType)) {
-			filtered = filtered.filter(ingredient => !ingredient.effects[0].includes("hit_points"));
+			filtered = filtered.filter(ingredient => !ingredient.effects[0].includes("hit_points") && (ingredient.effects[0].includes("boost") || ingredient.effects[0].includes("setback") || ingredient.effects[0].includes("frenzy") || ingredient.effects[0].includes("calm")));
 		}
 	
-		// If is Essence o Stench, includes ingredients that only affect hit_points
+		// If is Essence o Stench, includes ingredients that only affect hit_points and are increase or decrase
 		if (isEssenceOrStench(filteredPotionType)) {
-			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("hit_points"));
+			filtered = filtered.filter(ingredient => ingredient.effects[0].includes("hit_points") && (ingredient.effects[0].includes("increase") || ingredient.effects[0].includes("decrease")));
 		}
 
 		if (isRare(filteredPotionType)) {
@@ -140,8 +145,6 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 			<FadeInView style={{flex:1, justifyContent: 'center' }}>
 				<ModalContainer>
 					
-					{/* <CloseButton onPress={closeModal}><KaotikaText style={{fontSize: 20}}>X</KaotikaText></CloseButton> */}
-
 					<KaotikaText style={{paddingTop: 10}}>Ingredients Filter</KaotikaText>
 
 					<View style={styles.container}>
@@ -176,6 +179,7 @@ export default function IngredientFilterModal({scrollToStart, handleClearFilter,
 							setValue={setFilteredAttribute}
 							items={attributes}
 							setItems={setAttributes}
+							dropDownDirection='TOP'
 							/>
 					</Row>
 

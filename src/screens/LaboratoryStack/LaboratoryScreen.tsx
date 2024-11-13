@@ -94,16 +94,15 @@ const LaboratoryScreen = () => {
         }
       } catch (error) {
         console.error("Error fetching ingredients:", error);
-      }finally {
+      } finally {
         if (isMounted) {
           //setLoading(false);
         }
-        }
+      }
     };
 
     fetchData();
    
-
     return () => {
       isMounted = false; 
     };
@@ -115,7 +114,6 @@ const LaboratoryScreen = () => {
   useEffect(() => {
     const roleFilteredIngredients = applyRoleFilter();
     setRoleIngredients(roleFilteredIngredients);   
-    console.log("displayedIngredients after fetching:", displayedIngredients);
   }, [allIngredients]);
   
   // Update displayedIngredients when roleIngredients change
@@ -251,8 +249,6 @@ const LaboratoryScreen = () => {
 
     const potionResult = cauldron.createPotion(ingredients);
 
-    console.log(potionResult);
-
     setPotionDetails(potionResult);
 
     console.log('Cauldron created with ingredients:', selectedIngredients);
@@ -265,11 +261,12 @@ const LaboratoryScreen = () => {
     setPotionModalVisible(false);
   }
 
-  console.log("selectedIngredients");
-  console.log(selectedIngredients.length);
-
   // Check if the selected ingredients will create a potion of purification.
-  const isPotionOfPurification = selectedIngredients.every(ingredient => ingredient.effects.includes("cleanse_parchment")) && selectedIngredients.length >= 2;
+  const isPotionOfPurification = () => {
+    const requiredIngredientsName = ["Dragon's Blood Resin", 'Gloomshade Moss']; // Required ingredients to create a Potion of Purification.
+    const areCorrectIngredients = requiredIngredientsName.every(requiredIngredientName => selectedIngredients.some(ingredient => ingredient.name === requiredIngredientName));
+    return (selectedIngredients.length === 2 && areCorrectIngredients); 
+  }
 
   // Handle scroll to calculate the index of the centered item
   const handleScroll = Animated.event(
@@ -382,7 +379,7 @@ const LaboratoryScreen = () => {
       )}
 
       {/* Conditional rendering based on isPotionOfPurification */}
-      {isPotionOfPurification ? (
+      {potionDetails.constructor.name === "Purification" ? (
         <PurificationModal
           isModalVisible={potionModalVisible}
           closeModal={closePotionModal}
@@ -470,7 +467,7 @@ const LaboratoryScreen = () => {
         {/* CREATE POTION BUTTON ROW */}
         <ButtonContainer>
           <MainButton onPress={handleCreatePotion}>
-            {isPotionOfPurification ?
+            {isPotionOfPurification() ?
              <KaotikaText fontSize={20}>CREATE POTION OF PURIFICATION</KaotikaText>
              :
              <KaotikaText fontSize={22}>CREATE POTION</KaotikaText>}

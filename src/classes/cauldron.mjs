@@ -55,16 +55,24 @@ class Cauldron {
         return FailedPotion.create(this.playerData);
     }
 
+    isPotionOfPurification() {
+        const ingredients = this.ingredients.ingredients;
+        const requiredIngredientsName = ["Dragon's Blood Resin", 'Gloomshade Moss']; // Required ingredients to create a Potion of Purification.
+        const areCorrectIngredients = requiredIngredientsName.every(requiredIngredientName => ingredients.some(ingredient => ingredient.name === requiredIngredientName));
+        return (ingredients.length === 2 && areCorrectIngredients); 
+    }
+
     createPotionType(commonAttributeEffects) {
         if (commonAttributeEffects.length > 0) {
             for (let effect of commonAttributeEffects) {
 
-                //Creation of Purification   
-                if (effect.attribute === 'cleanse_parchment') {
-                        console.log("create PurificationPotion");
-                        const potion = Purification.create(this.ingredients.ingredients);
-                        return potion;
+                // Creation of Purification   
+                if (this.isPotionOfPurification()) {
+                    console.log("create PurificationPotion");
+                    const potion = Purification.create(this.ingredients.ingredients);
+                    return potion;
                 }
+
                 //Creation of Essence/Stench     
                 if (effect.attribute === 'hit_points') {
                     if (effect.effect === 'increase') {
