@@ -28,24 +28,22 @@ export default function AncientHallOfSagesScreen({navigation}) {
     if (socket) {
       socket.on("refreshAncientHallOfSagesList", (acolytesList) => {
 
-        console.log("UPDATING ACOLYTE LIST");
-        acolytesList = parseInsideAcolytes(acolytesList);
+        console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
+        acolytesList = parseInsideAcolytes(acolytesList);        
         const acolytesMappedList = mapAcolytesData(acolytesList);
         setAcolytes(acolytesMappedList);
       });
     }
     return () => {
       if (socket) {
+        socket.emit('refreshAncientHallOfSagesListForPlayers');
         socket.off('refreshAncientHallOfSagesList');
       }
     };
   }, [socket]);
 
   useEffect(() => {
-    
     socket.emit('refreshAncientHallOfSagesListForPlayers');
-    acolytes.push(playerData)
-
   }, []);
 
   if (loading) {
