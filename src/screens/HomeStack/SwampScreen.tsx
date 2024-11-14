@@ -90,6 +90,14 @@ const SwampScreen = ({ navigation }) => {
           setUserLocation(position.coords);
           userLocationRef.current = position.coords;
           setIsMapReady(true);
+
+          // Emit initial position to the server for other users
+          socket.emit("updatePosition", {
+            coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+            email: playerData.email,
+            avatar: playerData.avatar,
+            nickname: playerData.nickname
+            });
         },
         (error) => {
           console.warn("High-accuracy GPS timed out, using low accuracy:", error);
@@ -100,6 +108,14 @@ const SwampScreen = ({ navigation }) => {
               setUserLocation(position.coords);
               userLocationRef.current = position.coords;
               setIsMapReady(true);
+
+              // Emit initial position to the server for other users
+              socket.emit("updatePosition", {
+                coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+                email: playerData.email,
+                avatar: playerData.avatar,
+                nickname: playerData.nickname
+                });
             },
             (fallbackError) => console.error("Low accuracy failed:", fallbackError),
             { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
