@@ -312,13 +312,6 @@ function MapStack({route, setIsInSwamp}) {
         component={OldSchoolScreen}
         options={{
           headerShown: false,
-          headerStyle: {
-            backgroundColor: '#123456',
-          },
-          headerTintColor: '#FFFFFF',
-          headerTitleStyle: {
-            color: '#FFFFFF',
-          },
           headerTitle: () => <KaotikaText>Old School</KaotikaText>,
         }}
         />
@@ -328,13 +321,6 @@ function MapStack({route, setIsInSwamp}) {
         component={SwampScreen}
         options={{
           headerShown: false,
-          headerStyle: {
-            backgroundColor: '#123456',
-          },
-          headerTintColor: '#FFFFFF',
-          headerTitleStyle: {
-            color: '#FFFFFF',
-          },
           headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
         }}
         />
@@ -344,14 +330,7 @@ function MapStack({route, setIsInSwamp}) {
           name="Laboratory Entrance"
           component={QRScreen}
           options={{
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            },
-            headerTintColor: '#FFFFFF',
-            headerTitleStyle: {
-              color: '#FFFFFF',
-            },
+            headerShown: false,
             headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
           }}
           />
@@ -363,14 +342,7 @@ function MapStack({route, setIsInSwamp}) {
             name="Tower Entrance"
             component={TowerDoorScreen}
             options={{
-              headerShown: true,
-              headerStyle: {
-                backgroundColor: '#123456',
-              },
-              headerTintColor: '#FFFFFF',
-              headerTitleStyle: {
-                color: '#FFFFFF',
-              },
+              headerShown: false,
               headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>,
             }}
           />
@@ -379,14 +351,7 @@ function MapStack({route, setIsInSwamp}) {
             name="Laboratory Entrance"
             component={QRScreen}
             options={{
-              headerShown: true,
-              headerStyle: {
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              },
-              headerTintColor: '#FFFFFF',
-              headerTitleStyle: {
-                color: '#FFFFFF',
-              },
+              headerShown: false,
               headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
             }}
           />
@@ -400,14 +365,7 @@ function MapStack({route, setIsInSwamp}) {
             name="Laboratory Acolytes List"
             component={LaboratoryAcolytesList}
             options={{
-              headerShown: true,
-              headerStyle: {
-                backgroundColor: '#123456',
-              },
-              headerTintColor: '#FFFFFF',
-              headerTitleStyle: {
-                color: '#FFFFFF',
-              },
+              headerShown: false,
               headerTitle: () => <KaotikaText>Laboratory Acolytes List</KaotikaText>,
             }}
           />
@@ -416,14 +374,7 @@ function MapStack({route, setIsInSwamp}) {
             name="Tower Acolytes List"
             component={TowerListScreen}
             options={{
-              headerShown: true,
-              headerStyle: {
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              },
-              headerTintColor: '#FFFFFF',
-              headerTitleStyle: {
-                color: '#FFFFFF',
-              },
+              headerShown: false,
               headerTitle: () => <KaotikaText>Tower Acolytes List</KaotikaText>
             }}
           />
@@ -437,14 +388,7 @@ function MapStack({route, setIsInSwamp}) {
           name="Laboratory Scanner"
           component={CameraScreen}
           options={{
-            headerShown: true,
-            headerStyle: {
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            },
-            headerTintColor: '#FFFFFF',
-            headerTitleStyle: {
-              color: '#FFFFFF',
-            },
+            headerShown: false,
             headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
           }}
         />

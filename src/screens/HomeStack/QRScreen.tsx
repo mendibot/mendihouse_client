@@ -8,6 +8,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { useLoading } from '../../context/LoadingContext';
 import { toggleLaboratoryEntrance } from '../../api/api';
 import { useNavigation } from '@react-navigation/native';
+import NavigateButton from '../../components/NavigateButton';
 
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/QRBackground.png');
@@ -37,9 +38,8 @@ function QRScreen({travelToLaboratory}) {
 
   return (
     <KaotikaBackground source={backgroundImage}>
-        <View style={styles.view}>
-          <LaboratoryQR />
-        </View>
+        <NavigateButton label='Return to Old School' screenName='Old School' />
+        <LaboratoryQR />
     </KaotikaBackground>
   );
 }

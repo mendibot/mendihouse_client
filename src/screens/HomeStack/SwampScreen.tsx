@@ -13,6 +13,7 @@ import { useSocket } from '../../context/SocketContext';
 import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
+import NavigateButton from '../../components/NavigateButton';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -204,10 +205,6 @@ const SwampScreen = ({ navigation }) => {
   }, [socket]);
 
 
-  const handleReturnButtonPress = () => {
-    navigation.navigate("Map");
-  };
-
   const handleArtefactPress = (artefact) => {
     if (!userLocation) {
       console.log('Location not available', 'Your current location is not available.');
@@ -325,11 +322,8 @@ const SwampScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
+      <NavigateButton label='Return to Map' screenName='Map'  />
       <MapContainer>
-        <ReturnButton onPress={handleReturnButtonPress}>
-          <KaotikaText>Return to Map</KaotikaText>
-        </ReturnButton>
-
         {isMapReady && userLocation && (
           <MapView
             ref={mapRef}
@@ -455,18 +449,6 @@ const CenterButton = styled.TouchableOpacity`
   padding: 10px;
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 30px;
-`;
-
-/* ---- Botón de volver ---- */
-const ReturnButton = styled.TouchableOpacity`
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  background: ${BLUE_BACKGROUND};
-  padding: 8px;
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 4px;
 `;
 
 /* ---- Bolsa de ingredientes ---- */
