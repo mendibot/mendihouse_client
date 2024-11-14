@@ -6,7 +6,7 @@ import { scale } from '../../utils/scaling';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import CustomSpinner from '../../components/CustomSpinner';
 import { useLoading } from '../../context/LoadingContext';
-import { toggleLaboratoryEntrance } from '../../../api';
+import { toggleLaboratoryEntrance } from '../../api/api';
 import { useNavigation } from '@react-navigation/native';
 
 // -- IMAGES -- //

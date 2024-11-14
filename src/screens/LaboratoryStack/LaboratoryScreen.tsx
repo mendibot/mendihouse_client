@@ -4,7 +4,7 @@ import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale, verticalScale, moderateScale } from '../../utils/scaling';
-import { getIngredients, getParchmentIngredients, getDiseases} from '../../../api';
+import { getIngredients, getParchmentIngredients, getDiseases} from '../../api/api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
@@ -17,7 +17,7 @@ import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFi
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
-import { capitalizeFirstLetter } from '../../utils/utils.js';
+import { capitalizeFirstLetter } from '../../utils/utils';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 
 interface IngredientType {
@@ -379,7 +379,7 @@ const LaboratoryScreen = () => {
       )}
 
       {/* Conditional rendering based on isPotionOfPurification */}
-      {potionDetails.constructor.name === "Purification" ? (
+      {potionDetails?.constructor.name === "Purification" ? (
         <PurificationModal
           isModalVisible={potionModalVisible}
           closeModal={closePotionModal}

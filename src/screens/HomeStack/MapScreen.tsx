@@ -4,14 +4,15 @@ import KaotikaText from '../../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import styled from 'styled-components';
+import { scale } from '../../utils/scaling';
 
 const backgroundImage = require('../../assets/img/backgrounds/Map.png');
-const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
 const TowerIcon = require('../../assets/icons/TowerIcon.png');
 const SwampIcon = require('../../assets/icons/SwampIcon.png');
+const OldSchoolIcon = require('../../assets/icons/HouseIcon.png');
 
 const MapScreen = () => {
-
+  
   const { playerData } = usePlayerData() || {}; 
   const role = playerData?.role;
 
@@ -20,6 +21,7 @@ const MapScreen = () => {
       {role === 'ACOLYTE' && <AcolyteStack />}
       {role === 'MORTIMER' && <MortimerStack />}
       {role === 'VILLAIN' && <VillainStack />}
+      {role === 'ISTVAN' && <IstvanStack />}
     </ImageBackground>
   );
 };
@@ -33,63 +35,52 @@ const AcolyteStack = () => {
 
   const navigation = useNavigation();
 
-  const handlePressLaboratory = () => {
-    navigation.navigate('QRScreen');
-  };
-
   const handlePressTower = () => {
     navigation.navigate('TowerDoorScreen');
   };
 
-  const handlePressSwamp = () => {
-    navigation.navigate('SwampScreen');
-  }
-
   return (
     <>
-      <Container style={styles.laboratoryPosition} onPress={handlePressLaboratory} activeOpacity={0.7}>
-        <Image source={LaboratoryIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
-      </Container>
       <Container style={styles.towerPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
       </Container>
-      <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
-        <Image source={SwampIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
-      </Container>
+      <CommonLocations />
     </>
   );
 }
 
 // --------------------------//
-// ----  ACOLYTE STACK  ---- //
+// ----  VILLAIN STACK  ---- //
 // ------------------------- //
 
 const VillainStack = () => {
 
   const navigation = useNavigation();
 
-  const handlePressLaboratory = () => {
-    navigation.navigate('QRScreen');
-  };
-
   const handlePressSwamp = () => {
     navigation.navigate('SwampScreen');
+  }
+  
+  const handlePressOldSchool = () => {
+    navigation.navigate('HomeScreen');
   }
 
   return (
     <>
-      <Container style={styles.laboratoryPosition} onPress={handlePressLaboratory} activeOpacity={0.7}>
-        <Image source={LaboratoryIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Laboratory</KaotikaText>
-      </Container>
-      <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
-        <Image source={SwampIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
-      </Container>
+      <CommonLocations />
     </>
+  );
+}
+
+// --------------------------//
+// ----  ISTVAN STACK  ---- //
+// ------------------------- //
+
+const IstvanStack = () => {
+
+  return (
+    <CommonLocations />
   );
 }
 
@@ -101,27 +92,42 @@ const MortimerStack = () => {
 
   const navigation = useNavigation();
 
-  const handlePressLaboratoryList = () => {
-    navigation.navigate('Laboratory Acolytes List');
-  };
-
   const handlePressTowerList = () => {
     navigation.navigate('Tower Acolytes List');
   };
   
-  const handlePressSwamp = () => {
-    navigation.navigate('SwampScreen');
-  }
-
   return (
     <>
-      <Container style={styles.laboratoryPosition} onPress={handlePressLaboratoryList} activeOpacity={0.7}>
-        <Image source={LaboratoryIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Laboratory Acolytes</KaotikaText>
-      </Container>
       <Container style={styles.towerPosition} onPress={handlePressTowerList} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower Acolytes</KaotikaText>
+      </Container>
+      <CommonLocations />
+    </>
+  );
+}
+
+// ---------------------------- //
+// ----  COMMON LOCATIONS  ---- //
+// ---------------------------- //
+
+// Locations that share all the roles. 
+const CommonLocations = () => {
+  
+  const navigation = useNavigation();
+
+  const handlePressSwamp = () => {
+    navigation.navigate('SwampScreen');
+  }
+  
+  const handlePressOldSchool = () => {
+    navigation.navigate('HomeScreen');
+  }
+  return (
+    <>
+      <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
+        <Image source={OldSchoolIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Old School</KaotikaText>
       </Container>
       <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
         <Image source={SwampIcon} style={styles.icon} />
@@ -129,6 +135,7 @@ const MortimerStack = () => {
       </Container>
     </>
   );
+
 }
 
 // ------------------ //
@@ -151,27 +158,27 @@ const styles = StyleSheet.create({
     flex: 1,
     resizeMode: 'cover',
   },
-  laboratoryPosition: {
-    bottom: 220,
-    right: 145,
+  oldSchoolPosition: {
+    bottom: scale(210),
+    right: scale(130),
   },
   towerPosition: {
-    bottom: 350,
-    right: 245,
+    bottom: scale(350),
+    right: scale(245),
   },
   swampPosition: {
-    bottom: 350,
-    left: 245,
+    bottom: scale(350),
+    left: scale(245),
   },
   icon: {
-    width: 82,
-    height: 95,
+    width: scale(82),
+    height: scale(95),
     resizeMode: 'contain',
   },
   buttonText: {
     color: '#fff',
     fontSize: 23,
-    marginTop: -10, 
+    marginTop: scale(-10), 
   },
 });
 

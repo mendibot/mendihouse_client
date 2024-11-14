@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, View, Image, ToastAndroid } from "react-native";
 import { Text } from "react-native";
-import { getAcolyteList } from "../../../api";
+import { getAcolyteList } from "../../api/api";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";

@@ -3,8 +3,8 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet, Image } from 'react-na
 import styled from 'styled-components/native';
 import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
-import { scale } from '../../utils/scaling.js';
-import { capitalizeFirstLetter } from '../../utils/utils.js';
+import { scale } from '../../utils/scaling';
+import { capitalizeFirstLetter } from '../../utils/utils';
 
 const CreatedPotionModal = ({ isModalVisible, potionDetails, closeModal }) => {
 

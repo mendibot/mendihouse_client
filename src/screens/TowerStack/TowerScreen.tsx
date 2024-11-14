@@ -9,7 +9,7 @@ import TowerItemsModal from '../../components/TowerStack/TowerItemsModal';
 import { useParchmentContext } from '../../context/ParchmentContext';
 import styled from 'styled-components/native';
 import { BLUE_BACKGROUND } from '../../constants/constants';
-import { getParchmentIngredients } from '../../../api';
+import { getParchmentIngredients } from '../../api/api';
 
 // -- IMAGES -- //;
 const backgroundImage = require('../../assets/img/backgrounds/TowerBackground.png');

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { Modal, Animated } from 'react-native';
 import styled from 'styled-components/native';
 import * as CONSTANTS from '../../constants/constants.tsx';
-import { capitalizeFirstLetter } from '../../utils/utils.js';
+import { capitalizeFirstLetter } from '../../utils/utils';
 import LinearGradient from 'react-native-linear-gradient';
-import { scale, verticalScale } from '../../utils/scaling.js';
+import { scale, verticalScale } from '../../utils/scaling';
 
 const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnabled }) => {
     const { _id, name, description, value, effects, image } = ingredient;

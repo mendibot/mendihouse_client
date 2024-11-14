@@ -6,7 +6,7 @@ import { useSocket } from '../../context/SocketContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale } from '../../utils/scaling';
 import { SERVER_URL } from '@env'
-import { getAcolyteList } from '../../../api';
+import { getAcolyteList } from '../../api/api';
 import { useLoading } from '../../context/LoadingContext';
 
 // -- IMAGES -- //

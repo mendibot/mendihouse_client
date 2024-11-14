@@ -1,33 +1,29 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid, ToastAndroid } from 'react-native';
- 
+import { getPlayerData } from './src/api/api';
+import { io } from 'socket.io-client';
+import { SERVER_URL } from '@env';
+
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
-import { ReactNativeFirebase } from '@react-native-firebase/app';
 import messaging from '@react-native-firebase/messaging';
-import { getCurrentRoute, navigate, navigationRef } from './src/utils/navigationRef.js';
+import { navigationRef } from './src/utils/navigationRef';
 
 // -- REACT NAVIGATION -- //
 import { NavigationContainer, DefaultTheme, useNavigation } from '@react-navigation/native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import 'react-native-gesture-handler';
-
-import { scale } from './src/utils/scaling.js';
-
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
-import { useLayoutEffect } from 'react';
+import { scale } from './src/utils/scaling';
 
 // -- CONTEXTS -- // 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { SocketProvider } from './src/context/SocketContext';
+import { SocketProvider, useSocket } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
-import LoadingProvider from './src/context/LoadingContext';
+import LoadingProvider, { useLoading } from './src/context/LoadingContext';
 
 // -- SCREENS -- // 
-// Other screens
-import SplashScreen from 'react-native-splash-screen';
-import WelcomeScreen from './src/screens/WelcomeScreen';
 
 // HomeStack
 import CameraScreen from './src/screens/HomeStack/CameraScreen';
@@ -35,7 +31,7 @@ import HomeScreen from './src/screens/HomeStack/HomeScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen.tsx'
-import TowerListScreen, { updateAcolyteOnTowerList } from './src/screens/HomeStack/TowerListScreen';
+import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen.tsx';
 
@@ -49,17 +45,23 @@ import LaboratoryScreen from './src/screens/LaboratoryStack/LaboratoryScreen';
 // Tower Stack
 import TowerScreen from './src/screens/TowerStack/TowerScreen';
 
+// Other screens
+import SplashScreen from 'react-native-splash-screen';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
-import { MAIN_BORDER_COLOR } from './src/constants/constants.tsx';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
 import { ParchmentProvider } from './src/context/ParchmentContext.tsx';
 import { ArtefactsProvider } from './src/context/Artefats.tsx';
 
+// -- UTILS -- //
+import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
+import { savePlayerRole } from './src/utils/player.tsx';
+
 
 // -- IMAGES -- //
 const headerImage = require('./src/assets/img/RockHeader.png');
-
 
 const Stack = createNativeStackNavigator();
 const Tab = createMaterialTopTabNavigator();
@@ -88,45 +90,109 @@ export default function App() {
   );
 }
 
-
 function AppContent() {
+  const { playerData, setPlayerData } = usePlayerData();
+  const {setLoading, setLoadingMessage} = useLoading();
+  const {isLoggedIn, authUser } = useAuth();
+  const { socket, setSocket, socketId, setSocketId } = useSocket();
 
-  const { isLoggedIn } = useAuth();
-  const { playerData } = usePlayerData();
+  // ---------------------------- //
+  // -  Player Data useEffects  - //
+  // ---------------------------- //
+
+  // When isLoggedIn changes, fetch the player data according to the logged email.
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!playerData) {
+          setLoadingMessage('Getting player data...');
+          setLoading(true);
+          await getPlayerData(authUser.email, setPlayerData);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.log("Error getting playerData :" , error);
+      }
+    })();
+  }, [isLoggedIn, authUser, playerData]);
+
+  // Update the role each time 'playerData' state is changed
+  useEffect(() => {
+    if (playerData?.role) {
+      savePlayerRole(playerData.role);
+    }
+  }, [playerData]);
+
+
+  // -------------------------- //
+  // -  Socket.io useEffects  - //
+  // -------------------------- //
 
   useEffect(() => {
+    
+    (async () => {
+      if (!socket && authUser?.email) {
+        const newSocket = io(`${SERVER_URL}`);
+        setSocket(newSocket);
+
+        newSocket.on('connection', () => {
+          setSocketId(newSocket.id);
+          console.log("Connected with socket ID: ", newSocket.id);
+
+          let emailSocketId = {
+            socketId: newSocket.id,
+            email: authUser.email,
+          };
+
+          newSocket.emit('updateSocketId', emailSocketId);
+        });
+      
+        return () => {
+          newSocket.disconnect();
+        };
+      }   
+    })();
+
+  }, [authUser, setSocket, setSocketId]);
+  
+  useEffect(() => {
+    if (socketId) {
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> " + socketId + "\n");
+    }
+  }, [socketId]);
+
+    useEffect(() => {
+      console.log("\n  ======== socketId update on the state ======== ");
+      console.log("The new socket id ---> "+ socketId +"\n");
+  }, [socketId]);
+
+
+  // ------------------------------------ //
+  // -  useEffect without dependencies  - //
+  // ------------------------------------ //
+
+  useEffect(() => {
+
     if (Platform.OS === 'android') SplashScreen.hide();
 
     // Call the function to know the permissions
     requestMessagingPermission();
 
     messaging().onMessage(async remoteMessage => {
-      console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
-      console.log("Notification Received: ", remoteMessage);
-      console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
-      ToastAndroid.show(remoteMessage.notification?.body! , 8000);
-      
-      if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
-        if (getCurrentRoute() !== "Tower Acolytes List") {
-          ToastAndroid.show(remoteMessage.notification?.body! , 8000);
-        }
-      }else{
-        ToastAndroid.show(remoteMessage.notification?.body! , 8000);
-      }
-      
+      await foregroundPushHandle(remoteMessage);     
     });
-
+    
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-      // Process the received message here
-      if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
-        // Add action when you tap the notification and open de app
-        messaging().onNotificationOpenedApp(async remoteMessage => {
-          navigate("Tower Acolytes List", {});
-        })
-      }
+      await backgroundPushHandle(remoteMessage);
     });
     
   }, []);
+
+
+  // ------------------------------- //
+  // -----  RENDER COMPONENT   ----- //
+  // ------------------------------- //
 
   return (
     <Stack.Navigator
@@ -175,11 +241,9 @@ function AppContent() {
   );
 }
 
-
 // ---------------------- //
 // -----   STACKS   ----- //
 // ---------------------- //
-
 
 function HomeStack({ navigation, route }) {
 
@@ -197,7 +261,7 @@ function HomeStack({ navigation, route }) {
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar {...props} />} // Custom component as header
-      initialRouteName="Home"
+      initialRouteName="Map"
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,
@@ -205,24 +269,11 @@ function HomeStack({ navigation, route }) {
         swipeEnabled: !isInSwamp,
       }}
     >
-      {/* HOME SCREEN */}
-      <Tab.Screen name="Home" component={HomeScreen} />
 
       {/* MAP SCREEN */}
-      {role === 'ACOLYTE' || role === 'MORTIMER' || role === 'VILLAIN' 
-      ? 
       <Tab.Screen name="Map">
         {props => <MapStack {...props} setIsInSwamp={setIsInSwamp} />}
       </Tab.Screen>
-    
-      :
-        null
-      }
-
-      {/* ISTVAN (QR Scanner) */}
-      {role === 'ISTVAN' && (
-        <Tab.Screen name="Laboratory Entrance" component={CameraScreen} />
-      )}
 
       {/* PLAYER PROFILE */}
       {role === 'ACOLYTE' && (
@@ -252,28 +303,45 @@ function MapStack({route, setIsInSwamp}) {
   }, [routeName, setIsInSwamp]);
 
   return (
-    <MapStackNavigator.Navigator>
+    <MapStackNavigator.Navigator initialRouteName="HomeScreen"> 
+
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
-      
+
       <MapStackNavigator.Screen
-            name="SwampScreen"
-            component={SwampScreen}
-            options={{
-              headerShown: false,
-              headerStyle: {
-                backgroundColor: '#123456',
-              },
-              headerTintColor: '#FFFFFF',
-              headerTitleStyle: {
-                color: '#FFFFFF',
-              },
-              headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
-            }}
-          />
+        name="HomeScreen"
+        component={HomeScreen}
+        options={{
+          headerShown: false,
+          headerStyle: {
+            backgroundColor: '#123456',
+          },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: {
+            color: '#FFFFFF',
+          },
+          headerTitle: () => <KaotikaText>Old School</KaotikaText>,
+        }}
+        />
+
+      <MapStackNavigator.Screen
+        name="SwampScreen"
+        component={SwampScreen}
+        options={{
+          headerShown: false,
+          headerStyle: {
+            backgroundColor: '#123456',
+          },
+          headerTintColor: '#FFFFFF',
+          headerTitleStyle: {
+            color: '#FFFFFF',
+          },
+          headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
+        }}
+        />
 
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
-          name="QRScreen"
+          name="LaboratoryScreen"
           component={QRScreen}
           options={{
             headerShown: true,
@@ -308,7 +376,7 @@ function MapStack({route, setIsInSwamp}) {
           />
 
           <MapStackNavigator.Screen
-            name="QRScreen"
+            name="LaboratoryScreen"
             component={QRScreen}
             options={{
               headerShown: true,
@@ -363,6 +431,24 @@ function MapStack({route, setIsInSwamp}) {
         </>
       )}
 
+      {/* ISTVAN (QR Scanner) */}
+      {role === 'ISTVAN' && (
+          <MapStackNavigator.Screen
+          name="CameraScreen"
+          component={CameraScreen}
+          options={{
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleStyle: {
+              color: '#FFFFFF',
+            },
+            headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
+          }}
+        />
+      )}
 
     </MapStackNavigator.Navigator>
 
@@ -380,7 +466,7 @@ function LabStack({ navigation, route }) {
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar {...props} />} // Custom component as header
-      initialRouteName="Home"
+      initialRouteName="Laboratory"
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,

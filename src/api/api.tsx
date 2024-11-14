@@ -1,5 +1,7 @@
 import { SERVER_URL } from '@env';
-import { decypherParchmentApi } from './decrypt'
+import { decypherParchmentApi } from '../../decrypt'
+import { getFcmToken } from '../utils/cloudMessaging';
+
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
 
@@ -156,3 +158,79 @@ export const getArtefacts = async (setArtefacts) => {
     throw error;
   }
 }
+
+// ------------------------------------------------------------------ //
+// -  Save the current logged-in user's data in playerData context  - //
+// ------------------------------------------------------------------ //
+
+export const getPlayerData = async (email, setPlayerData) => {
+
+  console.log(`Fetching player data from KAOTIKA players API... Email: ${email}`);
+
+  try {
+
+    const kaotikaResponse = await fetch(`https://kaotika-server.fly.dev/players/email/${email}`);
+
+    // Check if the KAOTIKA API responded with NOT FOUND status
+    if (!kaotikaResponse.ok) {
+      const kaotikaResponseData = await kaotikaResponse.json();
+      if (kaotikaResponseData.status === 'NOT FOUND') {
+        console.log(`Email ${email} has not been found on KAOTIKA's players API.`);
+        throw new Error(`Email ${email} has not been found on KAOTIKA's players API.`);
+      } else {
+        throw new Error('Network response was not ok');
+      }
+    }
+
+    // If the response is correct set player data.
+    const kaotikaData = await kaotikaResponse.json();
+    let playerData = kaotikaData.data; 
+    if (playerData)
+    {
+      let fcm_token = await getFcmToken();
+      playerData.fcm_token = fcm_token;
+      await createOrUpdatePlayer(playerData, setPlayerData);
+    }
+  } catch (error) {
+    console.error('Request failed:', error);
+    throw error;
+  }
+}
+
+
+// ------------------------------------------------ //
+// -  Create or update DB document of the Player  - //
+// ------------------------------------------------ //
+
+export const createOrUpdatePlayer = async (player, setPlayerData) => {
+
+  console.log('[createOrUpdatePlayer()] starting player creating / update');
+
+  // console.log('======== OBJECT SENT TO SERVER (createOrUpdatePlayer()) ========');
+  // console.log(player);
+
+  try {
+    const newPlayerResponse = await fetch(`${SERVER_URL}/api/players`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(player), // Convert new player data to JSON
+    });
+
+    // Parse response
+    const newPlayerData = await newPlayerResponse.json();
+
+    if (newPlayerResponse.ok) {
+      console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
+      setPlayerData(newPlayerData.data);
+    } else {
+      const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
+      throw new Error(errorMessage);
+    }
+
+  } catch (error) {
+    console.log('[createOrUpdatePlayer()] Error creating or updating player in MongoDB: ', error);
+    throw error;
+  }
+};

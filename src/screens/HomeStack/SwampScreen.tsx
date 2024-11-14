@@ -6,7 +6,7 @@ import styled from 'styled-components/native';
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import KaotikaText from '../../components/KaotikaText';
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
-import { getArtefacts } from '../../../api';
+import { getArtefacts } from '../../api/api';
 import { useArtefats } from '../../context/Artefats';
 import { useLoading } from '../../context/LoadingContext';
 import { useSocket } from '../../context/SocketContext';

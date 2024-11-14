@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import LaboratoryQR from '../../components/LaboratoryQR';
-import { toggleLaboratoryEntrance } from '../../../api';
+import { toggleLaboratoryEntrance } from '../../api/api';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import ImageButton from '../../components/ImageButton';
