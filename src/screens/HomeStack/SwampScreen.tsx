@@ -193,20 +193,27 @@ const SwampScreen = ({ navigation }) => {
           requesterId, // Include the requester's ID in the data
         });
     });
+
+    // Listen for the remove player event from the server
+    socket.on("removePlayer", ({ email }) => {
+      // Filter out the player from the local playersRef array and automatically deletes it 
+      playersRef.current = playersRef.current.filter((player) => player.email !== email);
+    });
   
     // Cleanup listener on component unmount
     return () => {
       socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
       socket.off("OrderSendThePosition");
+      socket.off("removePlayer");
     };
   }, [socket]); ///how may time receives this 
 
 
   const handleReturnButtonPress = () => {
-    navigation.navigate("MapScreen");
-    //playerData.isInsideSwamp = false
-    //socket emit to server to change in acolyte DB isInsideSwamp to false (add attribute in model? database?)
-    //socket emit 
+    navigation.navigate("Map");
+
+    socket.emit("playerLeft", { email: playerData.email });
+
   };
 
   const handleArtefactPress = (artefact) => {
@@ -357,7 +364,9 @@ const SwampScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <NavigateButton label='Return to Map' screenName='Map'  />
+      <ReturnButton onPress={handleReturnButtonPress}>
+          <KaotikaText>Return to Map</KaotikaText>
+      </ReturnButton>
       <MapContainer>
         {isMapReady && userLocation && (
           <MapView
@@ -472,6 +481,18 @@ const SwampScreen = ({ navigation }) => {
 const MapContainer = styled.View`
   flex: 1;
   position: relative;
+`;
+
+/* ---- Botón de volver ---- */
+const ReturnButton = styled.TouchableOpacity`
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  background: ${BLUE_BACKGROUND};
+  padding: 8px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 4px;
 `;
 
 /* ---- Botón de centrar ---- */
