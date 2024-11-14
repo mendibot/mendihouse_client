@@ -99,14 +99,6 @@ const SwampScreen = ({ navigation }) => {
           setUserLocation(position.coords);
           userLocationRef.current = position.coords;
           setIsMapReady(true);
-
-          // Emit initial position to the server for other users
-          socket.emit("updatePosition", {
-            coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
-            email: playerData.email,
-            avatar: playerData.avatar,
-            nickname: playerData.nickname
-            });
         },
         (error) => {
           console.warn("High-accuracy GPS timed out, using low accuracy:", error);
@@ -117,14 +109,6 @@ const SwampScreen = ({ navigation }) => {
               setUserLocation(position.coords);
               userLocationRef.current = position.coords;
               setIsMapReady(true);
-
-              // Emit initial position to the server for other users
-              socket.emit("updatePosition", {
-                coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
-                email: playerData.email,
-                avatar: playerData.avatar,
-                nickname: playerData.nickname
-                });
             },
             (fallbackError) => console.error("Low accuracy failed:", fallbackError),
             { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
@@ -194,16 +178,32 @@ const SwampScreen = ({ navigation }) => {
   
     // Listen for player position updates from the server
     socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
+
+    // Listen for server request to send the user's position
+    socket.on("orderSendThePosition", ({ requesterId }) => {
+        // Emit current position to the server for the requester
+        socket.emit("sendPositions", {
+          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname,
+          requesterId, // Include the requester's ID in the data
+        });
+    });
   
     // Cleanup listener on component unmount
     return () => {
       socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
+      socket.off("OrderSendThePosition");
     };
-  }, [socket]);
+  }, [socket]); ///how may time receives this 
 
 
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
+    //playerData.isInsideSwamp = false
+    //socket emit to server to change in acolyte DB isInsideSwamp to false (add attribute in model? database?)
+    //socket emit 
   };
 
   const handleArtefactPress = (artefact) => {
@@ -264,8 +264,39 @@ const SwampScreen = ({ navigation }) => {
   useEffect(() => {
     if (isMapReady && userLocation && artefacts) {
       setLoading(false);
+      // playerData.isInsideSwamp = true
+      // also patch that ?
+
+        // Emit initial position to the server for other users
+        socket.emit("updatePosition", {
+          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname,
+          });
+
+        ////////////////////
+        //////////////////////WHEN ENTERING ASK OTHER PLAYERS WHO ARE ALREADY INSIDE THE LOCATION. NEED ISINSIDESWAMP????????????
+
+        socket.emit("requestOtherPositions", /*{ socketId: playerData.socketId }*/);
+
+        //wait until the reply???
+
+        // Listen for responses with 'receiveOtherLocation'
+        socket.on("receiveOtherLocation", (dataReceived) => {
+          // Check if the player is already in playersRef to avoid duplicates
+          const exists = playersRef.current.some(player => player.email === dataReceived.email);
+          if (!exists) {
+            playersRef.current.push(dataReceived);
+          }
+        });
+
+        // Clean up event listener on component unmount
+        return () => {
+          socket.off("receiveOtherLocation");
+        };
     }
-  }, [isMapReady, userLocation, artefacts]);
+  }, [isMapReady, userLocation/*, artefacts*/]);
 
 
   if (loading) {
@@ -294,7 +325,7 @@ const SwampScreen = ({ navigation }) => {
               latitudeDelta: 0.0922,
               longitudeDelta: 0.0421,
             }}
-            showsUserLocation={true}
+            showsUserLocation={false}
             showsMyLocationButton={false}
           >
             {/* Marcador del usuario */}
