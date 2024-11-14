@@ -4,7 +4,7 @@ import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale, verticalScale, moderateScale } from '../../utils/scaling';
-import { getIngredients, getParchmentIngredients, getDiseases} from '../../../api';
+import { getIngredients, getParchmentIngredients, getDiseases} from '../../api/api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';

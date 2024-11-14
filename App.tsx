@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { Platform, Image, StyleSheet, ImageBackground, Text, View, TouchableOpacity, PermissionsAndroid, ToastAndroid } from 'react-native';
-import { getPlayerData } from './api.js';
+import { getPlayerData } from './src/api/api';
 import { io } from 'socket.io-client';
 import { SERVER_URL } from '@env';
 
