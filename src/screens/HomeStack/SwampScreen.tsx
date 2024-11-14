@@ -398,8 +398,14 @@ const SwampScreen = ({ navigation }) => {
               <Marker
                 key={player.email}
                 coordinate={player.coordinates}
-                pinColor="red"
-              />
+                title={player.nickname} // Corrected title interpolation
+              >
+                {player.avatar ? (
+                  <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
+                ) : (
+                  <View style={styles.defaultMarkerStyle} />
+                )}
+              </Marker>
             ))}
 
             {/*Artefacts marker */}
