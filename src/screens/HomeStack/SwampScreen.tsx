@@ -34,7 +34,7 @@ const SwampScreen = ({ navigation }) => {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
-  const [socket] = useSocket();
+  const {socket} = useSocket();
 
   useEffect(() => {
     const fetchArtefacts = async () => {
@@ -136,7 +136,7 @@ const SwampScreen = ({ navigation }) => {
       { latitude: artefact.coordinates.latitude, longitude: artefact.coordinates.longitude }
     );
 
-    if (distance <= 1) {
+    if (distance <= 10000) {
       setSelectedArtefact(artefact);
       setModalVisible(true);
     } else {
@@ -149,8 +149,6 @@ const SwampScreen = ({ navigation }) => {
     try {
   
       console.log("Selected artefact id: ", selectedArtefact._id);
-
-      
       if (socket) {
         socket.emit('collectArtefact', {
           artefactId: selectedArtefact._id,
@@ -159,21 +157,29 @@ const SwampScreen = ({ navigation }) => {
 
         console.log('Emitted collectArtefact event');
       }
-    
-
-      setArtefacts(prevArtefacts => prevArtefacts.map(artefact =>
-        artefact._id === selectedArtefact._id ? { ...artefact, collected: true } : artefact
-      ));
-
+  
       setModalVisible(false);
       setSelectedArtefact(null);
-      console.log('Success', 'You have picked up the artefact!');
+     
     } catch (error) {
       console.error('Error collecting artefact:', error);
       console.log('Error', 'There was a problem picking up the artefact.');
     } 
   };
 
+  useEffect(() => {
+    socket.on('updatedArtefact', ({ artefactId, collected }) => {
+      console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
+
+      console.log("updatedArtefact recived");
+      
+      setArtefacts(prevArtefacts => prevArtefacts.map(artefact =>
+        artefact._id === artefactId ? { ...artefact, collected: collected } : artefact
+      ));
+     });
+     
+  }, [socket,setArtefacts]);
+ 
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
