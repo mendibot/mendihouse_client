@@ -33,6 +33,8 @@ const SwampScreen = ({ navigation }) => {
   const { artefacts, setArtefacts } = useArtefats();
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
+  const [artefactPouch, setArtefactPouch] = useState([]);
+
 
 
   useEffect(() => {
@@ -247,6 +249,25 @@ const SwampScreen = ({ navigation }) => {
       console.log('Error', 'There was a problem picking up the artefact.');
     } 
   };
+  useEffect(() => {
+    if (artefacts && artefacts.length > 0) {
+      const collectedArtefacts = artefacts.filter(artefact => artefact.collected);
+      setArtefactPouch(prevPouch => {
+        const newArtefacts = collectedArtefacts.filter(
+          artefact => !prevPouch.some(pouchArtefact => pouchArtefact._id === artefact._id)
+        );
+        const availableSlots = 4 - prevPouch.length;
+        const artefactsToAdd = newArtefacts.slice(0, availableSlots);
+  
+        if (artefactsToAdd.length > 0) {
+          console.log("Artefactos añadidos al pouch desde la carga inicial:", artefactsToAdd);
+        }
+  
+        return [...prevPouch, ...artefactsToAdd];
+      });
+    }
+  }, [artefacts]);
+
 
   useEffect(() => {
     socket.on('updatedArtefact', ({ artefactId, collected }) => {
@@ -254,12 +275,37 @@ const SwampScreen = ({ navigation }) => {
 
       console.log("updatedArtefact recived");
       
-      setArtefacts(prevArtefacts => prevArtefacts.map(artefact =>
-        artefact._id === artefactId ? { ...artefact, collected: collected } : artefact
-      ));
+      setArtefacts(prevArtefacts => {
+  
+        const updatedArtefacts = prevArtefacts.map(artefact =>
+          artefact._id === artefactId ? { ...artefact, collected: collected } : artefact
+        );
+
+        if (collected) {
+          const collectedArtefact = updatedArtefacts.find(a => a._id === artefactId);
+          console.log(collectedArtefact);
+
+          if (collectedArtefact) {
+            setArtefactPouch(prevPouch => {
+              if (prevPouch.find(a => a._id === artefactId)) {
+                return prevPouch; 
+              }
+              if (prevPouch.length >= 4) {
+                console.log('Pouch Full', 'Your artefact pouch is full.');
+                return prevPouch;
+              } 
+
+              console.log("Artefact added at pouch!");         
+              return [...prevPouch, collectedArtefact];
+            });
+          }
+        }
+        return updatedArtefacts;
+      });
      });
      
   }, [socket,setArtefacts]);
+  
  
   useEffect(() => {
     if (isMapReady && userLocation && artefacts) {
@@ -376,11 +422,16 @@ const SwampScreen = ({ navigation }) => {
       </Modal>
 
       <IngredientsPouch>
-        <IngredientContainer />
-        <IngredientContainer />
-        <IngredientContainer />
-        <IngredientContainer />
-      </IngredientsPouch>
+  {artefactPouch.map((artefact, index) => (
+    <IngredientContainer key={artefact._id}>
+      <Image source={getArtefactImage(artefact.name)} style={styles.ingredientImage} />
+    </IngredientContainer>
+  ))}
+  {/* Renderizar vacíos si hay menos de 4 artefactos */}
+  {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
+    <IngredientContainer key={`empty-${index}`} />
+  ))}
+</IngredientsPouch>
     </SafeAreaView>
   );
 };
@@ -422,10 +473,12 @@ const ReturnButton = styled.TouchableOpacity`
 const IngredientsPouch = styled.View`
   width: 100%;
   height: 15%;
-  background: red;
+  background: black;
   flex-direction: row;
+  padding: 10px;
+  justify-content: space-around;
+  align-items: center;
 `;
-
 const IngredientContainer = styled.View`
   width: 25%;
   height: 100%;
@@ -489,6 +542,11 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontSize: 16,
+  },
+  ingredientImage: {
+    width: 90,
+    height: 90,
+    resizeMode: 'contain',
   },
 });
 
