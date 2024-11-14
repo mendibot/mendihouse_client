@@ -28,11 +28,6 @@ const SwampScreen = ({ navigation }) => {
   const userLocationRef = useRef(null);
   const playersRef = useRef([]);
   const [userLocation, setUserLocation] = useState(null); // User's current location
-  // const [players, setPlayers] = useState([  // Example player locations (replace with actual data)
-  //   { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Player 1
-  //   { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Player 2
-  // ]);
-  const [players, setPlayers] = useState([]); // Initialize as empty array
   const { artefacts, setArtefacts } = useArtefats();
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
@@ -119,10 +114,10 @@ const SwampScreen = ({ navigation }) => {
 
   // Center map on user's location
   const centerMapOnUserLocation = () => {
-    if (userLocation && mapRef.current) {
+    if (userLocation && userLocationRef.current && mapRef.current) {
       mapRef.current.animateToRegion({
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
+        latitude: userLocationRef.current.latitude,
+        longitude: userLocationRef.current.longitude,
         latitudeDelta: 0.01,  // Zoom level for a closer view
         longitudeDelta: 0.01,
       }, 1000); // 1000 ms for smooth animation
@@ -163,8 +158,6 @@ const SwampScreen = ({ navigation }) => {
 
         // Find player by email in the current players array
         const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
-        console.log("entra");
-        console.log("Los jugadores1:", JSON.stringify(players, null, 2));
         if (playerIndex !== -1) {
           // Update existing player coordinates
           playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
