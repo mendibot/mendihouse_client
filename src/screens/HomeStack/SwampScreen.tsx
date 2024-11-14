@@ -9,10 +9,10 @@ import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
 import { getArtefacts} from '../../../api'; 
 import { useArtefats } from '../../context/Artefats';
 import { useLoading } from '../../context/LoadingContext';
+import { useSocket } from '../../context/SocketContext';
 import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
-import { useSocket } from '../../context/SocketContext';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -25,16 +25,15 @@ const SwampScreen = ({ navigation }) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const { playerData } = usePlayerData();
   const mapRef = useRef(null);
-  const [userLocation, setUserLocation] = useState(null); 
-  const [players, setPlayers] = useState([  // Ejemplo de ubicaciones de jugadores
-    { id: 1, latitude: 43.3215, longitude: -1.9855 },  // Jugador 1
-    { id: 2, latitude: 43.3220, longitude: -1.9860 },  // Jugador 2
-  ]);
-  const { artefacts, setArtefacts } = useArtefats();
-  const { loading, setLoading, setLoadingMessage } = useLoading();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
-  const {socket} = useSocket();
+  const userLocationRef = useRef(null);
+  const playersRef = useRef([]);
+  const [userLocation, setUserLocation] = useState(null); // User's current location
+  const { artefacts, setArtefacts } = useArtefats();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
+  const { socket } = useSocket();
+
 
   useEffect(() => {
     const fetchArtefacts = async () => {
@@ -46,7 +45,7 @@ const SwampScreen = ({ navigation }) => {
         console.error('Error in obtaining artefacts:', error);
         setLoadingMessage('Error when loading artefacts');
       } finally {
-        setLoading(false);
+        // setLoading(false);
       }
     };
 
@@ -86,24 +85,52 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
+  // Ensure MapView renders only after component mounts
   useEffect(() => {
     const initializeMap = async () => {
       const hasPermission = await requestLocationPermission();
       if (!hasPermission) return;
 
-      // Obtener la ubicación actual del usuario
+      setLoadingMessage("Loading high-accuracy map...");
+    
+      // Attempt high-accuracy location with a timeout, then fall back if it takes too long
       Geolocation.getCurrentPosition(
         (position) => {
-          console.log("posicion actual del usuario:");
-          console.log(position.coords);
           setUserLocation(position.coords);
+          userLocationRef.current = position.coords;
           setIsMapReady(true);
+
+          // Emit initial position to the server for other users
+          socket.emit("updatePosition", {
+            coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+            email: playerData.email,
+            avatar: playerData.avatar,
+            nickname: playerData.nickname
+            });
         },
         (error) => {
-          console.error('Error getting location: ', error);
-          console.log('Location Error', 'Unable to fetch your location.');
+          console.warn("High-accuracy GPS timed out, using low accuracy:", error);
+          setLoadingMessage("Loading low-accuracy map...");
+          // Fallback to lower accuracy to get a faster response
+          Geolocation.getCurrentPosition(
+            (position) => {
+              setUserLocation(position.coords);
+              userLocationRef.current = position.coords;
+              setIsMapReady(true);
+
+              // Emit initial position to the server for other users
+              socket.emit("updatePosition", {
+                coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
+                email: playerData.email,
+                avatar: playerData.avatar,
+                nickname: playerData.nickname
+                });
+            },
+            (fallbackError) => console.error("Low accuracy failed:", fallbackError),
+            { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
+          );
         },
-        { enableHighAccuracy: true, timeout: 30000, maximumAge: 10000 }
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 } // Reduced timeout for high accuracy
       );
     };
 
@@ -111,15 +138,69 @@ const SwampScreen = ({ navigation }) => {
   }, []);
 
   const centerMapOnUserLocation = () => {
-    if (userLocation && mapRef.current) {
+    if (userLocation && userLocationRef.current && mapRef.current) {
       mapRef.current.animateToRegion({
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-        latitudeDelta: 0.01, 
+
+        latitude: userLocationRef.current.latitude,
+        longitude: userLocationRef.current.longitude,
+        latitudeDelta: 0.01,  // Zoom level for a closer view
         longitudeDelta: 0.01,
       }, 1000); 
     }
   };
+
+  // Set up geolocation watcher to track position
+  useEffect(() => {
+    const watchId = Geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation({ latitude, longitude });
+        userLocationRef.current = {latitude, longitude};
+
+        // Emit updated position to the server
+        socket.emit("updatePosition", {
+          coordinates: { latitude, longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname
+        });
+      },
+      (error) => {
+        console.error('Error getting location:', error);
+      },
+      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 } //how big need to be the change to trigger
+    );
+
+    // Clean up the watcher on unmount
+    return () => Geolocation.clearWatch(watchId);
+  }, []);
+
+
+  // Listen for player position updates from the server
+  useEffect(() => {
+    const handlePlayerLocationUpdate = (updatedPlayerData) => {
+      console.log('Updated player location:', updatedPlayerData);
+
+        // Find player by email in the current players array
+        const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
+        if (playerIndex !== -1) {
+          // Update existing player coordinates
+          playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
+        } else {
+          // Add new player to playersRef
+          playersRef.current.push(updatedPlayerData);
+        }
+      };
+  
+    // Listen for player position updates from the server
+    socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
+  
+    // Cleanup listener on component unmount
+    return () => {
+      socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
+    };
+  }, [socket]);
+
 
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
@@ -180,6 +261,13 @@ const SwampScreen = ({ navigation }) => {
      
   }, [socket,setArtefacts]);
  
+  useEffect(() => {
+    if (isMapReady && userLocation && artefacts) {
+      setLoading(false);
+    }
+  }, [isMapReady, userLocation, artefacts]);
+
+
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
@@ -210,10 +298,8 @@ const SwampScreen = ({ navigation }) => {
             showsMyLocationButton={false}
           >
             {/* Marcador del usuario */}
-            <Marker
-              coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }}
-              title="You"
-            >
+       
+            <Marker coordinate={{ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude }} title="You">
               {playerData.avatar ? (
                 <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
               ) : (
@@ -221,12 +307,13 @@ const SwampScreen = ({ navigation }) => {
               )}
             </Marker>
 
+
             {/* Marcadores de otros jugadores */}
-            {players.map(player => (
+ 
+            {playersRef.current.map(player => (
               <Marker
-                key={player.id}
-                coordinate={{ latitude: player.latitude, longitude: player.longitude }}
-                title={`Jugador ${player.id}`}
+                key={player.email}
+                coordinate={player.coordinates}
                 pinColor="red"
               />
             ))}
