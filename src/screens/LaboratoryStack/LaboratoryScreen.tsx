@@ -379,7 +379,7 @@ const LaboratoryScreen = () => {
       )}
 
       {/* Conditional rendering based on isPotionOfPurification */}
-      {potionDetails.constructor.name === "Purification" ? (
+      {potionDetails?.constructor.name === "Purification" ? (
         <PurificationModal
           isModalVisible={potionModalVisible}
           closeModal={closePotionModal}
