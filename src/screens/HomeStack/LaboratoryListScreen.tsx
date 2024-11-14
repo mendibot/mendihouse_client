@@ -8,6 +8,7 @@ import { scale } from '../../utils/scaling';
 import { SERVER_URL } from '@env'
 import { getAcolyteList } from '../../api/api';
 import { useLoading } from '../../context/LoadingContext';
+import NavigateButton from '../../components/NavigateButton';
 
 // -- IMAGES -- //
 
@@ -98,21 +99,20 @@ export default function LaboratoryAcolytesList() {
     }
 
     return (
-			<KaotikaBackground source={backgroundImage}>
-				<View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-					{(acolytes?.length>0)
-						?
-						<FlatList
+        <KaotikaBackground source={backgroundImage}>
+			      <NavigateButton label='Return to Old School' screenName='Old School' />
+						{(acolytes?.length>0)
+							?
+							<FlatList
 								style={styles.flatList}
 								contentContainerStyle={{justifyContent: 'center', maxWidth:'75%'}}
 								data={acolytes}
 								renderItem={renderItem}
 								keyExtractor={item => item.key} />
-						:
-						<KaotikaText>There are no Acolytes.</KaotikaText>
-					}
-				</View>
-			</KaotikaBackground>
+							:
+							<KaotikaText>There are no Acolytes.</KaotikaText>
+						}
+        </KaotikaBackground>
 	);
 }
 

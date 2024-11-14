@@ -36,7 +36,7 @@ const AcolyteStack = () => {
   const navigation = useNavigation();
 
   const handlePressTower = () => {
-    navigation.navigate('TowerDoorScreen');
+    navigation.navigate('Tower Entrance');
   };
 
   return (
@@ -59,11 +59,11 @@ const VillainStack = () => {
   const navigation = useNavigation();
 
   const handlePressSwamp = () => {
-    navigation.navigate('OldSchool');
+    navigation.navigate('Old School');
   }
   
   const handlePressOldSchool = () => {
-    navigation.navigate('OldSchool');
+    navigation.navigate('Old School');
   }
 
   return (
@@ -117,11 +117,11 @@ const CommonLocations = () => {
   const navigation = useNavigation();
 
   const handlePressSwamp = () => {
-    navigation.navigate('SwampScreen');
+    navigation.navigate('Swamp');
   }
   
   const handlePressOldSchool = () => {
-    navigation.navigate('OldSchool');
+    navigation.navigate('Old School');
   }
   return (
     <>

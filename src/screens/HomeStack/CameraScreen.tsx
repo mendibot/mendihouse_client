@@ -15,6 +15,7 @@ import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 
 import ImageButton from '../../components/ImageButton';
+import NavigateButton from '../../components/NavigateButton';
 
 
 function CameraScreen({ navigation }) {
@@ -147,67 +148,67 @@ function CameraScreen({ navigation }) {
 
     return (
         <KaotikaBackground source={require('../../assets/img/backgrounds/QRBackground.png')}>
-            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <CustomSpinner loading={loading} />
+            <NavigateButton label="Return to Old School" screenName='Old School'  />
+            <CustomSpinner loading={loading} />
+                
 
-                {successMessage ? ( // Show success message when scanned.
-                    <KaotikaText>{successMessage}</KaotikaText>
-                ) : null}
+            {successMessage ? ( // Show success message when scanned.
+                <KaotikaText>{successMessage}</KaotikaText>
+            ) : null}
 
-                {device && hasPermission ? (
-                    <>
-                        {/* Trigger the camera modal */}
-                        <ImageButton title="Open Camera" onPress={openModal} />
+            {device && hasPermission ? (
+							<>
+								{/* Trigger the camera modal */}
+								<ImageButton title="Open Camera" onPress={openModal} />
 
-                        <Modal
-                            visible={isModalVisible}
-                            animationType="slide"
-                            onRequestClose={closeModal}
-                            transparent={true}
-                        >
-                            <View style={styles.modalContainer}>
+								<Modal
+									visible={isModalVisible}
+									animationType="slide"
+									onRequestClose={closeModal}
+									transparent={true}
+								>
+								<View style={styles.modalContainer}>
 
-                                <Camera
-                                    photoQualityBalance={"speed"}
-                                    style={StyleSheet.absoluteFill}
-                                    device={device}
-                                    isActive={hasPermission && !hasScanned && isModalVisible}
-                                    codeScanner={codeScanner}
-                                />
+										<Camera
+												photoQualityBalance={"speed"}
+												style={StyleSheet.absoluteFill}
+												device={device}
+												isActive={hasPermission && !hasScanned && isModalVisible}
+												codeScanner={codeScanner}
+										/>
 
-                                {/* Darken background */}
-                                <View style={[styles.overlay, styles.topOverlay]} />
-                                <View style={[styles.overlay, styles.bottomOverlay]} />
-                                <View style={[styles.overlay, styles.leftOverlay]} />
-                                <View style={[styles.overlay, styles.rightOverlay]} />
+										{/* Darken background */}
+										<View style={[styles.overlay, styles.topOverlay]} />
+										<View style={[styles.overlay, styles.bottomOverlay]} />
+										<View style={[styles.overlay, styles.leftOverlay]} />
+										<View style={[styles.overlay, styles.rightOverlay]} />
 
-                                {/* QR placeholder square */}
-                                <View style={styles.scannerFrame}>
-                                    <Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
-                                </View>
+										{/* QR placeholder square */}
+										<View style={styles.scannerFrame}>
+												<Animated.View style={[styles.animatedLine, { transform: [{ translateY }] }]} />
+										</View>
 
-                                {/* Close the modal */}
-                                <ImageButton title="Close Camera" onPress={closeModal} customStyle={styles.closeButton} />
+										{/* Close the modal */}
+										<ImageButton title="Close Camera" onPress={closeModal} customStyle={styles.closeButton} />
 
-                                {/* User instruction */}
-                                <KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
+										{/* User instruction */}
+										<KaotikaText style={styles.instructionText}>Align the QR code within the frame to scan</KaotikaText>
 
-                                {/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
-                                {successMessage ? (
-                                    <SuccessMessage message={successMessage} />
-                                ) : null}
+										{/* Mostrar el componente SuccessMessage si successMessage tiene valor */}
+										{successMessage ? (
+												<SuccessMessage message={successMessage} />
+										) : null}
 
 
-                            </View>
-                        </Modal>
-                    </>
-                ) : (
-                    <>
-                        <KaotikaText>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
-                        <Button onPress={requestPermission} title="Grant permission" />
-                    </>
-                )}
-            </View>
+								</View>
+							</Modal>
+							</>
+            ) : (
+							<>
+									<KaotikaText>Please grant camera permission to scan the acolyte's QR code.</KaotikaText>
+									<Button onPress={requestPermission} title="Grant permission" />
+							</>
+            )}
         </KaotikaBackground>
     );
 }
