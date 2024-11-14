@@ -234,3 +234,4 @@ export const createOrUpdatePlayer = async (player, setPlayerData) => {
     throw error;
   }
 };
+
