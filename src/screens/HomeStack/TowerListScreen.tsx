@@ -11,6 +11,7 @@ import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components";
 import { getCurrentRoute } from "../../utils/navigationRef";
 import messaging from '@react-native-firebase/messaging';
+import NavigateButton from "../../components/NavigateButton";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -48,6 +49,7 @@ export default function TowerListScreen() {
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/TowerBackground.png')}>
+      <NavigateButton label='Return to Map' screenName='Map' />
       {
         acolytes?.length>0
         ?

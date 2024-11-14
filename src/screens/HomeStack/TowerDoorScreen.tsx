@@ -5,6 +5,7 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { useSocket } from '../../context/SocketContext';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { scale } from '../../utils/scaling';
+import NavigateButton from '../../components/NavigateButton';
 
 // -- IMAGES -- //;
 const backgroundImage = require('../../assets/img/backgrounds/TowerEntranceScreen.png');
@@ -43,7 +44,8 @@ function TowerDoorScreen() {
 
   return (
     <KaotikaBackground source={backgroundImage}>
-        <KaotikaText fontSize={scale(40)} style={{padding: scale(10)}}>Put the key in the tower scanner.</KaotikaText>
+      <NavigateButton label='Return to Map' screenName='Map' />
+      <KaotikaText fontSize={scale(40)} style={{padding: scale(10)}}>Put the key in the tower scanner.</KaotikaText>
     </KaotikaBackground>
   );
 }

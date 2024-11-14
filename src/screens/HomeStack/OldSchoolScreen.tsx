@@ -54,7 +54,7 @@ const CommonLocations = () => {
   const navigation = useNavigation();
 
   const handlePressMap = () => {
-    navigation.navigate("MapScreen");
+    navigation.navigate("Map");
   };
 
   return (
@@ -75,7 +75,7 @@ const AcolyteStack = () => {
   const navigation = useNavigation();
 
   const handlePressTower = () => {
-    navigation.navigate('LaboratoryScreen');
+    navigation.navigate('Laboratory Entrance');
   };
 
   return (
@@ -97,7 +97,7 @@ const IstvanStack = () => {
   const navigation = useNavigation();
 
   const handlePressTower = () => {
-    navigation.navigate('CameraScreen');
+    navigation.navigate('Laboratory Scanner');
   };
 
   return (
@@ -119,7 +119,7 @@ const VillainStack = () => {
   const navigation = useNavigation();
 
   const handlePressTower = () => {
-    navigation.navigate('LaboratoryScreen');
+    navigation.navigate('Laboratory Entrance');
   };
 
   return (
