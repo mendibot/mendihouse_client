@@ -15,7 +15,7 @@ import { useLoading } from '../../context/LoadingContext';
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackground.png');
 const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
-const HallIcon = require('../../assets/icons/TowerIcon.png');
+const HallIcon = require('../../assets/icons/AncientHallOfSagesIcon.png');
 const MapIcon = require('../../assets/icons/MapIcon.png');
 
 function OldSchoolScreen() {
