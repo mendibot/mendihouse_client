@@ -402,7 +402,7 @@ function MapStack({ route, setIsInSwamp }) {
           name="Ancient Hall Of Sages"
           component={AncientHallOfSagesScreen}
           options={{
-            headerShown: true,
+            headerShown: false,
             headerStyle: {
               backgroundColor: 'rgba(0, 0, 0, 0.5)',
             },

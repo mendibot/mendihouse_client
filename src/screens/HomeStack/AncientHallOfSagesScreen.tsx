@@ -11,6 +11,7 @@ import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components";
 import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
+import NavigateButton from "../../components/NavigateButton";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -53,11 +54,12 @@ export default function AncientHallOfSagesScreen({navigation}) {
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
+      <NavigateButton label='Return to Old School' screenName='Old School' />
       {
         acolytes?.length > 0
           ?
           <View style={styles.view}>
-            <KaotikaText>List of players inside the Ancient Hall Of the Sages.</KaotikaText>
+            
             <FlatList
               style={styles.flatList}
               contentContainerStyle={styles.flatListContainer}
@@ -66,9 +68,10 @@ export default function AncientHallOfSagesScreen({navigation}) {
               keyExtractor={item => item.key}
               numColumns={2}
             />
+            <KaotikaText >Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
-          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>There is no one in the Ancient Hall Of the Sages</KaotikaText>
+          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>There is no one in the Ancient Hall Of Sages</KaotikaText>
       }
     </KaotikaBackground>
   );
