@@ -10,25 +10,28 @@ import { scale } from "../../utils/scaling";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components";
 import { useSocket } from "../../context/SocketContext";
+import { usePlayerData } from "../../context/PlayerDataContext";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
-export default function AncientHallOfSagesScreen() {
+export default function AncientHallOfSagesScreen({navigation}) {
 
   const { loading, setLoading, setLoadingMessage } = useLoading();
-  const [players, setPlayers] = useState(null);
+  const [acolytes, setAcolytes] = useState([]);
+  const { playerData } = usePlayerData();
   const { socket } = useSocket();
+
 
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", (players) => {
+      socket.on("refreshAncientHallOfSagesList", (acolytesList) => {
 
         console.log("UPDATING ACOLYTE LIST");
-        const playersMappedList = mapPlayersData(players);
-        setPlayers(playersMappedList);
-
+        acolytesList = parseInsideAcolytes(acolytesList);
+        const acolytesMappedList = mapAcolytesData(acolytesList);
+        setAcolytes(acolytesMappedList);
       });
     }
     return () => {
@@ -39,30 +42,28 @@ export default function AncientHallOfSagesScreen() {
   }, [socket]);
 
   useEffect(() => {
-    (async () => {
-      setLoadingMessage('Fetching the list of players');
-      setLoading(true);
-      await fetchInsidePlayersList(setPlayers);
-      setLoading(false);
-    })();
-  }, []);
+    
+    socket.emit('refreshAncientHallOfSagesListForPlayers');
+    acolytes.push(playerData)
 
+  }, []);
 
   if (loading) {
     return <CustomSpinner loading={loading} />
   }
+  
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
       {
-        players?.length > 0
+        acolytes?.length > 0
           ?
           <View style={styles.view}>
             <KaotikaText>List of players inside the Ancient Hall Of the Sages.</KaotikaText>
             <FlatList
               style={styles.flatList}
               contentContainerStyle={styles.flatListContainer}
-              data={players}
+              data={acolytes}
               renderItem={({ item }) => <PlayerItem player={item} />}
               keyExtractor={item => item.key}
               numColumns={2}
@@ -80,17 +81,23 @@ export default function AncientHallOfSagesScreen() {
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
 
-const fetchInsidePlayersList = async (setPlayers) => {
+const fetchAcolytesList = async (setAcolytes) => {
+
   try {
-    let playersList = await getAcolyteList();
-    playersList = parseInsidePlayers(playersList);
-    setPlayers(playersList);
+    let acolytesList = await getAcolyteList();
+    console.log(acolytesList);
+    
+    acolytesList = parseInsideAcolytes(acolytesList);
+    acolytesList = mapAcolytesData(acolytesList);
+    setAcolytes(acolytesList);
+    console.log(acolytesList);
+    
   } catch (error) {
     console.log(`Error in 'fetchAcolytesList(): `, error);
   }
 }
 
-const parseInsidePlayers = (playersList) => {
+const parseInsideAcolytes = (playersList) => {
   return playersList.filter(player => player.isInsideHall);
 }
 
@@ -109,17 +116,16 @@ const PlayerItem = ({ player }) => {
   );
 };
 
-const mapPlayersData = (playersArray) => {
-    
+const mapAcolytesData = (acolytesArray) => {
+
   // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-  return playersArray.map((playerJSON, index) => ({
-      key: index, // Will be used in the key attribute of FlastList
-      nickname: playerJSON.nickname, 
-      avatar: playerJSON.avatar, 
-      isInsideHall: playerJSON.isInsideLab
+  return acolytesArray.map((acolyteJSON, index) => ({
+    key: index, // Will be used in the key attribute of FlastList
+    nickname: acolyteJSON.nickname,
+    avatar: acolyteJSON.avatar,
   }));
 
-} 
+}
 
 
 // ---------------------- //
@@ -132,9 +138,9 @@ const ItemContainer = styled.View`
   justify-content:center;
   margin: ${scale(5)}px;
   padding: ${scale(7)}px;
-  border: 1px solid ${MAIN_BORDER_COLOR};
+  border: 1px solid rgb(205 168 130);
   border-radius: 5px; 
-  background: ${BLUE_BACKGROUND};
+  background: #232428;
 `
 
 const Avatar = styled.Image`
@@ -160,5 +166,12 @@ const styles = StyleSheet.create({
   flatListContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-  }
+  },
+  image: {
+    width: scale(50), 
+    height: scale(50), 
+    borderRadius: scale(25), 
+    marginRight: scale(10), 
+    borderWidth: scale(2),
+},
 });
