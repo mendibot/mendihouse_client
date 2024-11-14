@@ -341,7 +341,7 @@ function MapStack({route, setIsInSwamp}) {
 
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
-          name="QRScreen"
+          name="LaboratoryScreen"
           component={QRScreen}
           options={{
             headerShown: true,
@@ -376,7 +376,7 @@ function MapStack({route, setIsInSwamp}) {
           />
 
           <MapStackNavigator.Screen
-            name="QRScreen"
+            name="LaboratoryScreen"
             component={QRScreen}
             options={{
               headerShown: true,
@@ -433,7 +433,21 @@ function MapStack({route, setIsInSwamp}) {
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <Tab.Screen name="CameraScreen" component={CameraScreen} />
+          <MapStackNavigator.Screen
+          name="CameraScreen"
+          component={CameraScreen}
+          options={{
+            headerShown: true,
+            headerStyle: {
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleStyle: {
+              color: '#FFFFFF',
+            },
+            headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
+          }}
+        />
       )}
 
     </MapStackNavigator.Navigator>

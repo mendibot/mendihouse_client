@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
-import PlayerData from '../../components/PlayerData';
+import { View, StyleSheet, Image } from 'react-native';
 import CustomSpinner from '../../components/CustomSpinner';
 import KaotikaText from '../../components/KaotikaText';
-
 import styled from 'styled-components/native';
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
+import { scale } from '../../utils/scaling';
+import { useNavigation } from '@react-navigation/native';
 
 // -- CONTEXT -- //
 import {usePlayerData} from '../../context/PlayerDataContext';
@@ -13,30 +13,132 @@ import KaotikaBackground from '../../components/KaotikaBackground';
 import { useLoading } from '../../context/LoadingContext';
 
 // -- IMAGES -- //
-const backgroundImage = require('../../assets/img/backgrounds/HomeBackground.png');
+const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackground.png');
+const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
 
 function HomeScreen({navigation}) {
   
-  const { playerData, setPlayerData } = usePlayerData();
-  const { loading, setLoading, setLoadingMessage } = useLoading();
+  const { loading } = useLoading();
+  const { playerData } = usePlayerData() || {}; 
+  const role = playerData?.role;
 
+  
   const handleReturnButtonPress = () => {
     navigation.navigate("MapScreen");
   };
-
+  
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
-
+  
   return (
     <KaotikaBackground source={backgroundImage}>
+      
       <ReturnButton onPress={handleReturnButtonPress}>
-          <KaotikaText>Open the Map</KaotikaText>
-        </ReturnButton>
-      <PlayerData playerData={playerData}/>
+        <KaotikaText>Open the Map</KaotikaText>
+      </ReturnButton>
+    
+      {role === 'ACOLYTE' && <AcolyteStack />}
+      {role === 'MORTIMER' && <MortimerStack />}
+      {role === 'VILLAIN' && <VillainStack />}
+      {role === 'ISTVAN' && <IstvanStack />}
+      
     </KaotikaBackground>
   );
 }
+
+// --------------------------//
+// ----  ACOLYTE STACK  ---- //
+// ------------------------- //
+
+const AcolyteStack = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressTower = () => {
+    navigation.navigate('LaboratoryScreen');
+  };
+
+  return (
+    <>
+      <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
+      </Container>
+    </>
+  );
+}
+
+
+// --------------------------//
+// ----  ISVTAN STACK  ---- //
+// ------------------------- //
+
+const IstvanStack = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressTower = () => {
+    navigation.navigate('CameraScreen');
+  };
+
+  return (
+    <>
+      <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Laboratory Scanner</KaotikaText>
+      </Container>
+    </>
+  );
+}
+
+// --------------------------//
+// ----  VILLAIN STACK  ---- //
+// ------------------------- //
+
+const VillainStack = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressTower = () => {
+    navigation.navigate('LaboratoryScreen');
+  };
+
+  return (
+    <>
+      <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
+      </Container>
+    </>
+  );
+}
+
+// ---------------------------//
+// ----  MORTIMER STACK  ---- //
+// -------------------------- //
+
+const MortimerStack = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressTower = () => {
+    navigation.navigate('Laboratory Acolytes List');
+  };
+
+  return (
+    <>
+      <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
+        <Image source={LaboratoryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Laboratory Acolytes List</KaotikaText>
+      </Container>
+    </>
+  );
+}
+
+// ------------------ //
+// ----  STYLES  ---- //
+// ------------------ //
 
 /* ---- Return button ---- */
 const ReturnButton = styled.TouchableOpacity`
@@ -50,12 +152,36 @@ const ReturnButton = styled.TouchableOpacity`
   border-radius: 4px;
 `;
 
+
+const Container = styled.TouchableOpacity`
+  width: 82px;
+  height: 95px;
+  position: absolute;
+  backgroundColor: transparent;
+  justifyContent: center;
+  alignItems: center;
+  opacity: 1;
+`
+
 const styles = StyleSheet.create({
-  view: {
-    flex: 1, 
-    justifyContent: 'center',
-    alignItems: 'center',
-  }
-})
+  background: {
+    flex: 1,
+    resizeMode: 'cover',
+  },
+  laboratoryPosition: {
+    bottom: scale(350),
+    left: scale(50),
+  },
+  icon: {
+    width: scale(82),
+    height: scale(95),
+    resizeMode: 'contain',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 23,
+    marginTop: scale(-10), 
+  },
+});
 
 export default HomeScreen;
