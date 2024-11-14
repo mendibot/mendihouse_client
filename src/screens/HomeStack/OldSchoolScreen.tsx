@@ -15,17 +15,13 @@ import { useLoading } from '../../context/LoadingContext';
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackground.png');
 const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
+const MapIcon = require('../../assets/icons/MapIcon.png');
 
-function HomeScreen({navigation}) {
+function OldSchoolScreen() {
   
   const { loading } = useLoading();
   const { playerData } = usePlayerData() || {}; 
   const role = playerData?.role;
-
-  
-  const handleReturnButtonPress = () => {
-    navigation.navigate("MapScreen");
-  };
   
   if (loading) {
     return <CustomSpinner loading={loading} />;
@@ -34,17 +30,40 @@ function HomeScreen({navigation}) {
   return (
     <KaotikaBackground source={backgroundImage}>
       
-      <ReturnButton onPress={handleReturnButtonPress}>
+      {/* <ReturnButton onPress={handleReturnButtonPress}>
         <KaotikaText>Open the Map</KaotikaText>
-      </ReturnButton>
+      </ReturnButton> */}
     
       {role === 'ACOLYTE' && <AcolyteStack />}
       {role === 'MORTIMER' && <MortimerStack />}
       {role === 'VILLAIN' && <VillainStack />}
       {role === 'ISTVAN' && <IstvanStack />}
-      
+      <CommonLocations />
+
     </KaotikaBackground>
   );
+}
+
+
+// ----------------------------- //
+// ----  COMMON LOCATIONS  ----- //
+// ----------------------------- //
+
+const CommonLocations = () => {
+
+  const navigation = useNavigation();
+
+  const handlePressMap = () => {
+    navigation.navigate("MapScreen");
+  };
+
+  return (
+    <Container style={styles.mapPosition} onPress={handlePressMap} activeOpacity={0.7}>
+      <Image source={MapIcon} style={styles.icon} />
+      <KaotikaText style={styles.buttonText} color='black'>Open the Map</KaotikaText>
+    </Container>
+  )
+
 }
 
 // --------------------------//
@@ -69,9 +88,8 @@ const AcolyteStack = () => {
   );
 }
 
-
 // --------------------------//
-// ----  ISVTAN STACK  ---- //
+// ----  ISVTAN STACK  ----- //
 // ------------------------- //
 
 const IstvanStack = () => {
@@ -168,7 +186,13 @@ const styles = StyleSheet.create({
     flex: 1,
     resizeMode: 'cover',
   },
+  mapPosition: {
+    width: scale(150),
+    bottom: scale(40),
+    left: scale(112),
+  },
   laboratoryPosition: {
+    // width: scale(150),
     bottom: scale(350),
     left: scale(50),
   },
@@ -184,4 +208,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HomeScreen;
+export default OldSchoolScreen;

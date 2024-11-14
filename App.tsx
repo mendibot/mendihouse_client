@@ -27,13 +27,13 @@ import LoadingProvider, { useLoading } from './src/context/LoadingContext';
 
 // HomeStack
 import CameraScreen from './src/screens/HomeStack/CameraScreen';
-import HomeScreen from './src/screens/HomeStack/HomeScreen';
+import OldSchoolScreen from './src/screens/HomeStack/OldSchoolScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
-import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen.tsx'
+import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen'
 import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
-import SwampScreen from './src/screens/HomeStack/SwampScreen.tsx';
+import SwampScreen from './src/screens/HomeStack/SwampScreen';
 
 // Player Profile Stack
 import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
@@ -51,9 +51,9 @@ import WelcomeScreen from './src/screens/WelcomeScreen';
 
 // -- CUSTOM COMPONENTS -- //
 import KaotikaText from './src/components/KaotikaText';
-import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen.tsx';
-import { ParchmentProvider } from './src/context/ParchmentContext.tsx';
-import { ArtefactsProvider } from './src/context/Artefats.tsx';
+import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen';
+import { ParchmentProvider } from './src/context/ParchmentContext';
+import { ArtefactsProvider } from './src/context/Artefats';
 
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
@@ -303,13 +303,13 @@ function MapStack({route, setIsInSwamp}) {
   }, [routeName, setIsInSwamp]);
 
   return (
-    <MapStackNavigator.Navigator initialRouteName="HomeScreen"> 
+    <MapStackNavigator.Navigator initialRouteName="OldSchool"> 
 
       <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
 
       <MapStackNavigator.Screen
-        name="HomeScreen"
-        component={HomeScreen}
+        name="OldSchool"
+        component={OldSchoolScreen}
         options={{
           headerShown: false,
           headerStyle: {
