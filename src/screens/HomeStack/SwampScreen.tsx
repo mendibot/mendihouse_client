@@ -203,7 +203,7 @@ const SwampScreen = ({ navigation }) => {
 
 
   const handleReturnButtonPress = () => {
-    navigation.navigate("MapScreen");
+    navigation.navigate("Map");
   };
 
   const handleArtefactPress = (artefact) => {

@@ -61,7 +61,7 @@ import { savePlayerRole } from './src/utils/player.tsx';
 
 
 // -- IMAGES -- //
-const headerImage = require('./src/assets/img/RockHeader.png');
+const rocksImage = require('./src/assets/img/Rocks.png');
 
 const Stack = createNativeStackNavigator();
 const Tab = createMaterialTopTabNavigator();
@@ -271,7 +271,7 @@ function HomeStack({ navigation, route }) {
     >
 
       {/* MAP SCREEN */}
-      <Tab.Screen name="Map">
+      <Tab.Screen name="Map Stack">
         {props => <MapStack {...props} setIsInSwamp={setIsInSwamp} />}
       </Tab.Screen>
 
@@ -299,16 +299,16 @@ function MapStack({route, setIsInSwamp}) {
 
   // Only update `isInSwamp` when `routeName` changes
   useEffect(() => {
-    setIsInSwamp(routeName === 'SwampScreen');
+    setIsInSwamp(routeName === 'Swamp');
   }, [routeName, setIsInSwamp]);
 
   return (
-    <MapStackNavigator.Navigator initialRouteName="OldSchool"> 
+    <MapStackNavigator.Navigator initialRouteName="Old School"> 
 
-      <MapStackNavigator.Screen name="MapScreen" component={MapScreen} options={{ headerShown: false }} />
+      <MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
 
       <MapStackNavigator.Screen
-        name="OldSchool"
+        name="Old School"
         component={OldSchoolScreen}
         options={{
           headerShown: false,
@@ -324,7 +324,7 @@ function MapStack({route, setIsInSwamp}) {
         />
 
       <MapStackNavigator.Screen
-        name="SwampScreen"
+        name="Swamp"
         component={SwampScreen}
         options={{
           headerShown: false,
@@ -341,7 +341,7 @@ function MapStack({route, setIsInSwamp}) {
 
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
-          name="LaboratoryScreen"
+          name="Laboratory Entrance"
           component={QRScreen}
           options={{
             headerShown: true,
@@ -360,7 +360,7 @@ function MapStack({route, setIsInSwamp}) {
       {role === 'ACOLYTE' && (
         <>
           <MapStackNavigator.Screen
-            name="TowerDoorScreen"
+            name="Tower Entrance"
             component={TowerDoorScreen}
             options={{
               headerShown: true,
@@ -376,7 +376,7 @@ function MapStack({route, setIsInSwamp}) {
           />
 
           <MapStackNavigator.Screen
-            name="LaboratoryScreen"
+            name="Laboratory Entrance"
             component={QRScreen}
             options={{
               headerShown: true,
@@ -434,7 +434,7 @@ function MapStack({route, setIsInSwamp}) {
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
           <MapStackNavigator.Screen
-          name="CameraScreen"
+          name="Laboratory Scanner"
           component={CameraScreen}
           options={{
             headerShown: true,
@@ -529,61 +529,67 @@ function TabBar({ state, descriptors, navigation }) {
   
   // Hide Tab bar in certain screens.
   const routeName = getRouteName(route);
-  const hideTabBarRoutes = ['SwampScreen'];
+  const hideTabBarRoutes = ['Swamp'];
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
   }
 
   return (
-    <View style={styles.tabBarMainContainer}>
-      <View style={styles.tabBarContainer}>
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const label = options.tabBarLabel !== undefined
-            ? options.tabBarLabel
-            : options.title !== undefined
-              ? options.title
-              : route.name;
+    <View style={[styles.tabBarHeaderContainer, {height: scale(60), borderTopWidth: scale(2), borderTopColor: '#171717'}]}>
+      <View
+        style={styles.tabBarHeaderImage}
+        // source={rocksImage}
+        // resizeMode="repeat"
+        >
+        <View style={styles.tabBarHeaderView}>
+          {state.routes.map((route, index) => {
+            const { options } = descriptors[route.key];
+            const label = options.tabBarLabel !== undefined
+              ? options.tabBarLabel
+              : options.title !== undefined
+                ? options.title
+                : route.name;
 
-          const isFocused = state.index === index;
+            const isFocused = state.index === index;
 
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
+            const onPress = () => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
 
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
-            }
-          };
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name, route.params);
+              }
+            };
 
-          const onLongPress = () => {
-            navigation.emit({
-              type: 'tabLongPress',
-              target: route.key,
-            });
-          };
+            const onLongPress = () => {
+              navigation.emit({
+                type: 'tabLongPress',
+                target: route.key,
+              });
+            };
 
-          return (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              testID={options.tabBarTestID}
-              onPress={onPress}
-              onLongPress={onLongPress}
-              style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
-              key={index}
-            >
-              <Image
-                style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
-                source={getTabImage(label)}
-              />
-            </TouchableOpacity>
-          );
-        })}
+            return (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={isFocused ? { selected: true } : {}}
+                accessibilityLabel={options.tabBarAccessibilityLabel}
+                testID={options.tabBarTestID}
+                onPress={onPress}
+                onLongPress={onLongPress}
+                style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+                key={index}
+              >
+                <Image
+                  style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
+                  source={getTabImage(label)}
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
     </View>
   );
@@ -594,33 +600,43 @@ function TabBar({ state, descriptors, navigation }) {
 // -----   HEADER   ----- //
 // ---------------------- //
 
+const getActiveRouteName = (state) => {
+  let route = state.routes[state.index];
+
+  while (route.state) {
+    route = route.state.routes[route.state.index];
+  }
+  return route.name;
+};
+
+
 function Header({options, navigation}) {
 
-  const pageTitle = options?.headerTitle ?? '';
+  const state = navigation.getState();
+  const routeName = getActiveRouteName(state);
 
   // Hide Header in certain screens.
-  const state = navigation.getState();
-  const route = state.routes[state.index];
-  const routeName = getRouteName(route);
-  const hideTabBarRoutes = ['SwampScreen'];
+  const hideTabBarRoutes = [''];
+
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
   }
 
   return (
-    <View style={styles.headerContainer}>
+    <View style={[styles.tabBarHeaderContainer, {height: scale(40), borderBottomWidth: scale(2), borderBottomColor: '#171717'}]}>
       <ImageBackground
-        style={styles.headerImage}
-        source={headerImage}
+        style={styles.tabBarHeaderImage}
+        source={rocksImage}
         resizeMode="repeat"
       >
-        <View style={styles.headerView}>
-          <KaotikaText style={styles.headerText} bold>{pageTitle}</KaotikaText>
+        <View style={styles.tabBarHeaderView}>
+          <KaotikaText style={styles.headerText} bold>{routeName}</KaotikaText>
         </View>
       </ImageBackground>
     </View>
   );
 }
+
 
 
 // ------------------------- //
@@ -637,7 +653,7 @@ const getTabImage = (tabName) => {
     'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
-    'Map': require('./src/assets/icons/MapIcon.png'),
+    'Map Stack': require('./src/assets/icons/MapIcon.png'),
     'Tower Screen': require('./src/assets/icons/TowerIcon.png')
   };
   return icons[tabName];
@@ -675,7 +691,7 @@ const NavigationTheme = {
 const headerStyles = {
   headerTitleStyle: {
     fontFamily: 'kaotika-font-bold',
-    fontSize: scale(20),
+    fontSize: scale(0),
     color: 'black',
   },
   headerTintColor: 'black',
@@ -684,56 +700,43 @@ const headerStyles = {
   },
 };
 
+
 const styles = StyleSheet.create({
-  headerContainer: {
+  tabBarHeaderContainer: {
+    flexDirection: 'row',
     width: '100%',
-    height: scale(50), // Header fixed height.
     overflow: 'hidden', // Cut height excess
-    borderBottomWidth: scale(3),
-    borderBottomColor: '#171717',
   },
-  headerImage: {
+  tabBarHeaderImage: {
     width: '100%',
     height: '100%',
-    transform: [{ scale: 2 }], // Transform the whole container to see the rocks bigger.
+    backgroundColor: 'rgba(0,0,0,.4)',
+    flexDirection: 'row',
+    shadowColor: 'white',
+    shadowOpacity: 0.5,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: scale(5),
   },
   headerText: {
-    fontSize: scale(10),
-    color: 'white',
+    fontSize: scale(20),
   },
-  headerView: {
+  tabBarHeaderView: {
+    flexDirection: 'row',
+
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
     height: '100%',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
-  tabBarIcon: {
-    padding: scale(15),
-    width: scale(50),
-    height: scale(50),
-    opacity: 0.3,
-
-  },
   focusedIcon: {
     opacity: 1,
   },
-  tabBarMainContainer: {
-    backgroundColor: '#232428',
-    width: '100%',
+  tabBarIcon: {
+    padding: scale(15),
+    width: scale(45),
+    height: scale(45),
+    opacity: 0.5,
   },
-  tabBarContainer: {
-    borderWidth: scale(2),
-    borderColor: 'black',
-    margin: 'auto',
-    padding: scale(10),
-    backgroundColor: 'rgba(0,0,0,.2)',
-    flexDirection: 'row',
-    width: '100%',
 
-    shadowColor: 'white',
-    shadowOpacity: 0.5,
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: scale(5),
-  },
 });
