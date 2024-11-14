@@ -59,11 +59,11 @@ const VillainStack = () => {
   const navigation = useNavigation();
 
   const handlePressSwamp = () => {
-    navigation.navigate('SwampScreen');
+    navigation.navigate('OldSchool');
   }
   
   const handlePressOldSchool = () => {
-    navigation.navigate('HomeScreen');
+    navigation.navigate('OldSchool');
   }
 
   return (
@@ -121,7 +121,7 @@ const CommonLocations = () => {
   }
   
   const handlePressOldSchool = () => {
-    navigation.navigate('HomeScreen');
+    navigation.navigate('OldSchool');
   }
   return (
     <>
