@@ -36,24 +36,139 @@ const SwampScreen = ({ navigation }) => {
   const { socket } = useSocket();
   const [artefactPouch, setArtefactPouch] = useState([]);
 
+  // --------------------------- //
+  // -----   USE EFFECTS   ----- //
+  // --------------------------- //
 
+  /////////////////////////////////////////////////////////
 
   useEffect(() => {
     const fetchArtefacts = async () => {
       try {
         setLoadingMessage('Loading artefacts...');
         setLoading(true);
-        await getArtefacts(setArtefacts);
+        await getArtefacts(setArtefacts); // Fetch artefacts and update the state
       } catch (error) {
         console.error('Error in obtaining artefacts:', error);
         setLoadingMessage('Error when loading artefacts');
-      } finally {
-        // setLoading(false);
       }
     };
+  
+    const initializeMapAndLocation = async () => {
+      // Initialize the map after fetching artefacts
+      await initializeMap();
+      
+      // Once map is initialized, start watching position
+      const watchId = startWatchingPosition();
+  
+      // Cleanup on unmount
+      return () => {
+        socket.emit("playerLeft", { email: playerData.email });
+        Geolocation.clearWatch(watchId);
+      };
+    };
+  
+    // Fetch artefacts first
+    fetchArtefacts().then(() => {
+      // After artefacts are fetched, initialize map and watch position
+      initializeMapAndLocation();
+    });
+  
+  }, []); 
 
-    fetchArtefacts();
-  }, [setArtefacts, setLoading, setLoadingMessage]);
+  //////////////////////////////////////////////////////
+
+  useEffect(() => {
+
+    // Listen for responses coming from the requestOtherLocations'
+    socket.on("receiveOtherLocation", handleReceiveOtherLocation);
+  
+    // Listen for player position updates from the server
+    socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
+
+    // Listen for server request to send the user's position
+    socket.on("orderSendThePosition", handleOrderSendThePosition);
+
+    // Listen for the remove player event from the server
+    socket.on("removePlayer", handleRemovePlayer);
+
+    // Updates the state of artefacts and artefactPouch
+    socket.on('updatedArtefact', handleUpdatedArtefact);
+  
+    // Cleanup listener on component unmount
+    return () => {
+      socket.off('receiveOtherLocation');
+      socket.off('playerLocationUpdate');
+      socket.off("orderSendThePosition");
+      socket.off("removePlayer");
+      socket.off('updatedArtefact');
+    };
+  }, [socket]); 
+
+
+  ///////////////////////////////////////////////////////
+
+  // Update the pouch when artefacts change
+  useEffect(() => {
+    if (artefacts && artefacts.length > 0) {
+      setArtefactPouch(prevPouch => updateArtefactPouch(artefacts, prevPouch));
+    }
+  }, [artefacts]); 
+
+  ///////////////////////////////////////////////////////
+
+  // ------------------------- //
+  // -----   FUNCTIONS   ----- //
+  // ------------------------- //
+
+  const initializeMap = async () => {
+    playersRef.current = [];
+    const hasPermission = await requestLocationPermission();
+    if (!hasPermission) return;
+
+    setLoadingMessage("Loading high-accuracy map...");
+  
+    // Attempt high-accuracy location with a timeout, then fall back if it takes too long
+    Geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation(position.coords);
+        userLocationRef.current = position.coords;
+        setIsMapReady(true);
+        emitInitials();
+        setLoading(false);
+      },
+      (error) => {
+        console.warn("High-accuracy GPS timed out, using low accuracy:", error);
+        setLoadingMessage("Loading low-accuracy map...");
+        // Fallback to lower accuracy to get a faster response
+        Geolocation.getCurrentPosition(
+          (position) => {
+            setUserLocation(position.coords);
+            userLocationRef.current = position.coords;
+            setIsMapReady(true);
+            emitInitials();
+            setLoading(false);
+          },
+          (fallbackError) => console.error("Low accuracy failed:", fallbackError),
+          { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
+        );
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 } // Reduced timeout for high accuracy
+    );
+  };
+
+  const emitInitials = () => {
+
+    // Emit initial position to the server for other users
+    socket.emit("updatePosition", {
+      coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+      email: playerData.email,
+      avatar: playerData.avatar,
+      nickname: playerData.nickname,
+      });
+
+    socket.emit("requestOtherPositions");
+  }
 
   const requestLocationPermission = async () => {
     try {
@@ -88,47 +203,27 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-  // Ensure MapView renders only after component mounts
-  useEffect(() => {
-    const initializeMap = async () => {
-      playersRef.current = [];
-      const hasPermission = await requestLocationPermission();
-      if (!hasPermission) return;
-
-      setLoadingMessage("Loading high-accuracy map...");
-    
-      // Attempt high-accuracy location with a timeout, then fall back if it takes too long
-      Geolocation.getCurrentPosition(
+  const startWatchingPosition = () => {
+    return Geolocation.watchPosition(
         (position) => {
-          setUserLocation(position.coords);
-          userLocationRef.current = position.coords;
-          setIsMapReady(true);
+            const { latitude, longitude } = position.coords;
+            setUserLocation({ latitude, longitude });
+            userLocationRef.current = { latitude, longitude };
+
+            // Emit updated position to the server
+            socket.emit("updatePosition", {
+                coordinates: { latitude, longitude },
+                email: playerData.email,
+                avatar: playerData.avatar,
+                nickname: playerData.nickname,
+            });
         },
         (error) => {
-          console.warn("High-accuracy GPS timed out, using low accuracy:", error);
-          setLoadingMessage("Loading low-accuracy map...");
-          // Fallback to lower accuracy to get a faster response
-          Geolocation.getCurrentPosition(
-            (position) => {
-              setUserLocation(position.coords);
-              userLocationRef.current = position.coords;
-              setIsMapReady(true);
-            },
-            (fallbackError) => console.error("Low accuracy failed:", fallbackError),
-            { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
-          );
+            console.error('Error getting location:', error);
         },
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 } // Reduced timeout for high accuracy
-      );
-    };
-
-    initializeMap();
-
-    return () => {
-      socket.emit("playerLeft", { email: playerData.email });
-    };
-
-  }, []);
+        { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
+    );
+  };
 
   const centerMapOnUserLocation = () => {
     if (userLocation && userLocationRef.current && mapRef.current) {
@@ -142,105 +237,67 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-  // Set up geolocation watcher to track position
-  useEffect(() => {
-    const watchId = Geolocation.watchPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        setUserLocation({ latitude, longitude });
-        userLocationRef.current = {latitude, longitude};
+  const handlePlayerLocationUpdate = (updatedPlayerData) => {
+    console.log('Updated player location:', updatedPlayerData);
 
-        // Emit updated position to the server
-        socket.emit("updatePosition", {
-          coordinates: { latitude, longitude },
-          email: playerData.email,
-          avatar: playerData.avatar,
-          nickname: playerData.nickname
-        });
-      },
-      (error) => {
-        console.error('Error getting location:', error);
-      },
-      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 } //how big need to be the change to trigger
-    );
-
-    // Clean up the watcher on unmount
-    return () => Geolocation.clearWatch(watchId);
-  }, []);
-
-
-  // Listen for player position updates from the server
-  useEffect(() => {
-    const handlePlayerLocationUpdate = (updatedPlayerData) => {
-      console.log('Updated player location:', updatedPlayerData);
-
-        // Find player by email in the current players array
-        const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
-        if (playerIndex !== -1) {
-          // Update existing player coordinates
-          playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
-        } else {
-          // Add new player to playersRef
-          playersRef.current.push(updatedPlayerData);
-          setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
-          console.log(playersRef.current);
-          
-        }
-      };
-  
-    // Listen for player position updates from the server
-    socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
-
-    // Listen for server request to send the user's position
-    socket.on("orderSendThePosition", ({ requesterId }) => {   
-        // Emit current position to the server for the requester
-        socket.emit("sendPositions", {
-          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
-          email: playerData.email,
-          avatar: playerData.avatar,
-          nickname: playerData.nickname,
-          requesterId, // Include the requester's ID in the data
-        });
-    });
-
-    // Listen for the remove player event from the server
-    socket.on("removePlayer", ({ email }) => {
-      console.log("Recived removePlayer: ");
-      console.log(email);
-      console.log(playersRef.current);
-      
-      
-      // Filter out the player from the local playersRef array and automatically deletes it 
-      playersRef.current = playersRef.current.filter((player) => player.email !== email);
-      setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
-      console.log(playersRef.current);
-      
-    });
-  
-    // Cleanup listener on component unmount
-    return () => {
-      socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
-      socket.off("orderSendThePosition");
-      socket.off("removePlayer");
+      // Find player by email in the current players array
+      const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
+      if (playerIndex !== -1) {
+        // Update existing player coordinates
+        playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
+      } else {
+        // Add new player to playersRef
+        playersRef.current.push(updatedPlayerData);
+        setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
+        console.log(playersRef.current);
+        
+      }
     };
-  }, [socket]); 
 
-  const handleArtefactPress = (artefact) => {
-    if (!userLocation) {
-      console.log('Location not available', 'Your current location is not available.');
-      return;
-    }
+  // Function to handle removing a player
+  const handleRemovePlayer = ({ email }) => {
+    console.log("Received removePlayer: ");
+    console.log(email);
+    console.log(playersRef.current);
+    
+    // Filter out the player from the local playersRef array and automatically delete it
+    playersRef.current = playersRef.current.filter((player) => player.email !== email);
+    setUserLocation({
+        latitude: userLocationRef.current.latitude,
+        longitude: userLocationRef.current.longitude
+    });
+    
+    console.log(playersRef.current);
+  };
 
-    const distance = getDistance(
-      { latitude: userLocation.latitude, longitude: userLocation.longitude },
-      { latitude: artefact.coordinates.latitude, longitude: artefact.coordinates.longitude }
-    );
+  // Function to handle sending the user's position
+  const handleOrderSendThePosition = ({ requesterId }) => {
+    // Emit current position to the server for the requester
+    socket.emit("sendPositions", {
+        coordinates: {
+            latitude: userLocationRef.current.latitude,
+            longitude: userLocationRef.current.longitude
+        },
+        email: playerData.email,
+        avatar: playerData.avatar,
+        nickname: playerData.nickname,
+        requesterId // Include the requester's ID in the data
+    });
+  };
 
-    if (distance <= 10000) {
-      setSelectedArtefact(artefact);
-      setModalVisible(true);
-    } else {
-      console.log('Too Far Away', 'You need to be within 1 meter to pick up this artefact.');
+  // Function to handle receiving other players' locations
+  const handleReceiveOtherLocation = (dataReceived) => {
+    console.log("Other Location received:");
+    console.log(dataReceived);
+
+    // Check if the player is already in playersRef to avoid duplicates
+    const exists = playersRef.current.some(player => player.email === dataReceived.email);
+    if (!exists) {
+        playersRef.current.push(dataReceived);
+        setUserLocation({
+            latitude: userLocationRef.current.latitude,
+            longitude: userLocationRef.current.longitude
+        });
     }
   };
 
@@ -266,115 +323,89 @@ const SwampScreen = ({ navigation }) => {
       console.log('Error', 'There was a problem picking up the artefact.');
     } 
   };
-  useEffect(() => {
-    if (artefacts && artefacts.length > 0) {
-      const collectedArtefacts = artefacts.filter(artefact => artefact.collected);
-      setArtefactPouch(prevPouch => {
-        const newArtefacts = collectedArtefacts.filter(
-          artefact => !prevPouch.some(pouchArtefact => pouchArtefact._id === artefact._id)
-        );
-        const availableSlots = 4 - prevPouch.length;
-        const artefactsToAdd = newArtefacts.slice(0, availableSlots);
-  
-        if (artefactsToAdd.length > 0) {
-          console.log("Artefactos añadidos al pouch desde la carga inicial:", artefactsToAdd);
-        }
-  
-        return [...prevPouch, ...artefactsToAdd];
-      });
+
+  const handleArtefactPress = (artefact) => {
+    if (!userLocation) {
+      console.log('Location not available', 'Your current location is not available.');
+      return;
     }
-  }, [artefacts]);
 
+    const distance = getDistance(
+      { latitude: userLocation.latitude, longitude: userLocation.longitude },
+      { latitude: artefact.coordinates.latitude, longitude: artefact.coordinates.longitude }
+    );
 
-  useEffect(() => {
-    socket.on('updatedArtefact', ({ artefactId, collected }) => {
-      console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
+    if (distance <= 10000) {
+      setSelectedArtefact(artefact);
+      setModalVisible(true);
+    } else {
+      console.log('Too Far Away', 'You need to be within 1 meter to pick up this artefact.');
+    }
+  };
 
-      console.log("updatedArtefact recived");
-      
-      setArtefacts(prevArtefacts => {
+  const handleUpdatedArtefact = ({ artefactId, collected }) => {
+    console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
+    console.log("updatedArtefact received");
   
-        const updatedArtefacts = prevArtefacts.map(artefact =>
-          artefact._id === artefactId ? { ...artefact, collected: collected } : artefact
-        );
-
-        if (collected) {
-          const collectedArtefact = updatedArtefacts.find(a => a._id === artefactId);
-          console.log(collectedArtefact);
-
-          if (collectedArtefact) {
-            setArtefactPouch(prevPouch => {
-              if (prevPouch.find(a => a._id === artefactId)) {
-                return prevPouch; 
-              }
-              if (prevPouch.length >= 4) {
-                console.log('Pouch Full', 'Your artefact pouch is full.');
-                return prevPouch;
-              } 
-
-              console.log("Artefact added at pouch!");         
-              return [...prevPouch, collectedArtefact];
-            });
-          }
-        }
-        return updatedArtefacts;
-      });
-     });
-     
-  }, [socket,setArtefacts]);
+    setArtefacts(prevArtefacts => {
+      const updatedArtefacts = prevArtefacts.map(artefact =>
+        artefact._id === artefactId ? { ...artefact, collected: collected } : artefact
+      );
   
- 
-  useEffect(() => {
-    if (isMapReady && userLocation && artefacts) {
-      setLoading(false);
-      // playerData.isInsideSwamp = true
-      // also patch that ?
-
-        // Emit initial position to the server for other users
-        socket.emit("updatePosition", {
-          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
-          email: playerData.email,
-          avatar: playerData.avatar,
-          nickname: playerData.nickname,
+      if (collected) {
+        const collectedArtefact = updatedArtefacts.find(a => a._id === artefactId);
+        console.log(collectedArtefact);
+  
+        if (collectedArtefact) {
+          setArtefactPouch(prevPouch => {
+            if (prevPouch.find(a => a._id === artefactId)) {
+              return prevPouch;
+            }
+            if (prevPouch.length >= 4) {
+              console.log('Pouch Full', 'Your artefact pouch is full.');
+              return prevPouch;
+            }
+  
+            console.log("Artefact added to pouch!");
+            return [...prevPouch, collectedArtefact];
           });
+        }
+      }
+  
+      return updatedArtefacts;
+    });
+  };
 
-        ////////////////////
-        //////////////////////WHEN ENTERING ASK OTHER PLAYERS WHO ARE ALREADY INSIDE THE LOCATION. NEED ISINSIDESWAMP????????????
-
-        socket.emit("requestOtherPositions" /*{ socketId: playerData.socketId }*/);
-
-        //wait until the reply???
-
-        // Listen for responses with 'receiveOtherLocation'
-        socket.on("receiveOtherLocation", (dataReceived) => {
-          console.log("Other Location recieve:");
-          console.log(dataReceived);
-          
-          
-          // Check if the player is already in playersRef to avoid duplicates
-          const exists = playersRef.current.some(player => player.email === dataReceived.email);
-          if (!exists) {
-            playersRef.current.push(dataReceived);
-            setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
-          }
-        });
-
-        // Clean up event listener on component unmount
-        return () => {
-          socket.off("receiveOtherLocation");
-        };
+  const updateArtefactPouch = (artefacts, prevPouch) => {
+    const collectedArtefacts = artefacts.filter(artefact => artefact.collected);
+    
+    const newArtefacts = collectedArtefacts.filter(
+      artefact => !prevPouch.some(pouchArtefact => pouchArtefact._id === artefact._id)
+    );
+  
+    const availableSlots = 4 - prevPouch.length;
+    const artefactsToAdd = newArtefacts.slice(0, availableSlots);
+  
+    if (artefactsToAdd.length > 0) {
+      console.log("Artefactos añadidos al pouch desde la carga inicial:", artefactsToAdd);
     }
-  }, [isMapReady, setUserLocation/*, artefacts*/]);
-
-
-  if (loading) {
-    return <CustomSpinner loading={loading} />;
-  }
+  
+    return [...prevPouch, ...artefactsToAdd];
+  };
+  
 
   const getArtefactImage = (artefactName) => {
     const image = artefactImages[artefactName];
     return image;
   };
+
+  // -------------------------- //
+  // -----   BODY   ----------- //
+  // ------------------------- //
+
+  if (loading) {
+    return <CustomSpinner loading={loading} />;
+  }
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
