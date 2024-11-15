@@ -466,21 +466,22 @@ const SwampScreen = ({ navigation }) => {
       </Modal>
 
       {playerData?.role === "ACOLYTE" && (
-
-        <IngredientsPouch>
+        <ArtifactPouch>
 
           {artefactPouch.map((artefact, index) => (
-            <IngredientContainer key={artefact._id}>
-              <IngredientImage source={getArtefactImage(artefact.name)} />
-            </IngredientContainer>
+            <ArtifactContainer key={artefact._id}>
+              <ArtifactImage source={getArtefactImage(artefact.name)} />
+            </ArtifactContainer>
           ))}
 
           {/* Render the empty slots */}
           {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
-            <IngredientContainer key={`empty-${index}`} />
+            <ArtifactContainer key={`empty-${index}`}>
+              <ArtifactImage source={require('../../assets/img/InterrogationSign.png')} />
+            </ArtifactContainer>
           ))}
 
-        </IngredientsPouch>
+        </ArtifactPouch>
       )}
 
     </SafeAreaView>
@@ -488,7 +489,7 @@ const SwampScreen = ({ navigation }) => {
 };
 
 // ---------------------- //
-// -----   ESTILOS   ----- //
+// -----   STYLES   ----- //
 // ---------------------- //
 
 const MapContainer = styled.View`
@@ -521,7 +522,7 @@ const CenterButton = styled.TouchableOpacity`
 `;
 
 /* ---- Bolsa de ingredientes ---- */
-const IngredientsPouch = styled.View`
+const ArtifactPouch = styled.View`
   width: 100%;
   height: 15%;
   background: black;
@@ -529,7 +530,7 @@ const IngredientsPouch = styled.View`
   align-items: center;
 `;
 
-const IngredientContainer = styled.View`
+const ArtifactContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
@@ -538,7 +539,7 @@ const IngredientContainer = styled.View`
   align-items:center;
 `;
 
-const IngredientImage = styled.Image`
+const ArtifactImage = styled.Image`
   width: 80%;
   resizeMode: contain;
 `
