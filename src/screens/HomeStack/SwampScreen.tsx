@@ -355,7 +355,6 @@ const SwampScreen = ({ navigation }) => {
           const exists = playersRef.current.some(player => player.email === dataReceived.email);
           if (!exists) {
             playersRef.current.push(dataReceived);
-          }else{
             setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
           }
         });
