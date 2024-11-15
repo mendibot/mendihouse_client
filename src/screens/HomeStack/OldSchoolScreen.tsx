@@ -15,6 +15,7 @@ import { useLoading } from '../../context/LoadingContext';
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackground.png');
 const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
+const HallIcon = require('../../assets/icons/AncientHallOfSagesIcon.png');
 const MapIcon = require('../../assets/icons/MapIcon.png');
 
 function OldSchoolScreen() {
@@ -78,11 +79,20 @@ const AcolyteStack = () => {
     navigation.navigate('Laboratory Entrance');
   };
 
+  const handlePressHall = () => {
+    navigation.navigate('Ancient Hall Of Sages');
+  };
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
+      </Container>
+
+      <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
+        <Image source={HallIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
     </>
   );
@@ -122,11 +132,19 @@ const VillainStack = () => {
     navigation.navigate('Laboratory Entrance');
   };
 
+  const handlePressHall = () => {
+    navigation.navigate('Ancient Hall Of Sages');
+  };
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
+      </Container>
+      <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
+        <Image source={HallIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
     </>
   );
@@ -144,11 +162,19 @@ const MortimerStack = () => {
     navigation.navigate('Laboratory Acolytes List');
   };
 
+  const handlePressHall = () => {
+    navigation.navigate('Ancient Hall Of Sages');
+  };
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory Acolytes List</KaotikaText>
+      </Container>
+      <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
+        <Image source={HallIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
     </>
   );
@@ -195,6 +221,10 @@ const styles = StyleSheet.create({
     // width: scale(150),
     bottom: scale(350),
     left: scale(50),
+  },
+  hallPosition: {
+    bottom: scale(540),
+    left: scale(145),
   },
   icon: {
     width: scale(82),

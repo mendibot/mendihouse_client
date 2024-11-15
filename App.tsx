@@ -58,6 +58,7 @@ import { ArtefactsProvider } from './src/context/Artefats';
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
+import AncientHallOfSagesScreen from './src/screens/HomeStack/AncientHallOfSagesScreen.tsx';
 
 
 // -- IMAGES -- //
@@ -75,15 +76,15 @@ export default function App() {
     <AuthProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
         <ArtefactsProvider>
-        <ParchmentProvider>
-          <PlayerDataProvider>
-            <SocketProvider>
-              <LoadingProvider>
-                <AppContent />
-              </LoadingProvider>
-            </SocketProvider>
-          </PlayerDataProvider>
-        </ParchmentProvider>
+          <ParchmentProvider>
+            <PlayerDataProvider>
+              <SocketProvider>
+                <LoadingProvider>
+                  <AppContent />
+                </LoadingProvider>
+              </SocketProvider>
+            </PlayerDataProvider>
+          </ParchmentProvider>
         </ArtefactsProvider>
       </NavigationContainer>
     </AuthProvider>
@@ -92,8 +93,8 @@ export default function App() {
 
 function AppContent() {
   const { playerData, setPlayerData } = usePlayerData();
-  const {setLoading, setLoadingMessage} = useLoading();
-  const {isLoggedIn, authUser } = useAuth();
+  const { setLoading, setLoadingMessage } = useLoading();
+  const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
 
   // ---------------------------- //
@@ -111,7 +112,7 @@ function AppContent() {
           setLoading(false);
         }
       } catch (error) {
-        console.log("Error getting playerData :" , error);
+        console.log("Error getting playerData :", error);
       }
     })();
   }, [isLoggedIn, authUser, playerData]);
@@ -129,7 +130,7 @@ function AppContent() {
   // -------------------------- //
 
   useEffect(() => {
-    
+
     (async () => {
       if (!socket && authUser?.email) {
         const newSocket = io(`${SERVER_URL}`);
@@ -146,15 +147,15 @@ function AppContent() {
 
           newSocket.emit('updateSocketId', emailSocketId);
         });
-      
+
         return () => {
           newSocket.disconnect();
         };
-      }   
+      }
     })();
 
   }, [authUser, setSocket, setSocketId]);
-  
+
   useEffect(() => {
     if (socketId) {
       console.log("\n  ======== socketId update on the state ======== ");
@@ -162,9 +163,9 @@ function AppContent() {
     }
   }, [socketId]);
 
-    useEffect(() => {
-      console.log("\n  ======== socketId update on the state ======== ");
-      console.log("The new socket id ---> "+ socketId +"\n");
+  useEffect(() => {
+    console.log("\n  ======== socketId update on the state ======== ");
+    console.log("The new socket id ---> " + socketId + "\n");
   }, [socketId]);
 
 
@@ -180,13 +181,13 @@ function AppContent() {
     requestMessagingPermission();
 
     messaging().onMessage(async remoteMessage => {
-      await foregroundPushHandle(remoteMessage);     
+      await foregroundPushHandle(remoteMessage);
     });
-    
+
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       await backgroundPushHandle(remoteMessage);
     });
-    
+
   }, []);
 
 
@@ -290,7 +291,7 @@ function HomeStack({ navigation, route }) {
   );
 }
 
-function MapStack({route, setIsInSwamp}) {
+function MapStack({ route, setIsInSwamp }) {
 
   const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
@@ -303,7 +304,7 @@ function MapStack({route, setIsInSwamp}) {
   }, [routeName, setIsInSwamp]);
 
   return (
-    <MapStackNavigator.Navigator initialRouteName="Old School"> 
+    <MapStackNavigator.Navigator initialRouteName="Old School">
 
       <MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
 
@@ -314,7 +315,7 @@ function MapStack({route, setIsInSwamp}) {
           headerShown: false,
           headerTitle: () => <KaotikaText>Old School</KaotikaText>,
         }}
-        />
+      />
 
       <MapStackNavigator.Screen
         name="Swamp"
@@ -323,7 +324,7 @@ function MapStack({route, setIsInSwamp}) {
           headerShown: false,
           headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
         }}
-        />
+      />
 
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
@@ -333,7 +334,7 @@ function MapStack({route, setIsInSwamp}) {
             headerShown: false,
             headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
           }}
-          />
+        />
       )}
 
       {role === 'ACOLYTE' && (
@@ -384,7 +385,7 @@ function MapStack({route, setIsInSwamp}) {
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-          <MapStackNavigator.Screen
+        <MapStackNavigator.Screen
           name="Laboratory Scanner"
           component={CameraScreen}
           options={{
@@ -393,6 +394,27 @@ function MapStack({route, setIsInSwamp}) {
           }}
         />
       )}
+
+
+      {/* NOT ISTVAN (Ancient Hall Of Sages) */}
+      {role !== 'ISTVAN' && (
+        <MapStackNavigator.Screen
+          name="Ancient Hall Of Sages"
+          component={AncientHallOfSagesScreen}
+          options={{
+            headerShown: false,
+            headerStyle: {
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            },
+            headerTintColor: '#FFFFFF',
+            headerTitleStyle: {
+              color: '#FFFFFF',
+            },
+            headerTitle: () => <KaotikaText>Ancient Hall Of Sages Screen</KaotikaText>
+          }}
+        />
+      )}
+
 
     </MapStackNavigator.Navigator>
 
@@ -470,7 +492,7 @@ const getRouteName = (route) => {
 function TabBar({ state, descriptors, navigation }) {
 
   const route = state.routes[state.index];
-  
+
   // Hide Tab bar in certain screens.
   const routeName = getRouteName(route);
   const hideTabBarRoutes = ['Swamp'];
@@ -479,12 +501,12 @@ function TabBar({ state, descriptors, navigation }) {
   }
 
   return (
-    <View style={[styles.tabBarHeaderContainer, {height: scale(60), borderTopWidth: scale(2), borderTopColor: '#171717'}]}>
+    <View style={[styles.tabBarHeaderContainer, { height: scale(60), borderTopWidth: scale(2), borderTopColor: '#171717' }]}>
       <View
         style={styles.tabBarHeaderImage}
-        // source={rocksImage}
-        // resizeMode="repeat"
-        >
+      // source={rocksImage}
+      // resizeMode="repeat"
+      >
         <View style={styles.tabBarHeaderView}>
           {state.routes.map((route, index) => {
             const { options } = descriptors[route.key];
@@ -554,7 +576,7 @@ const getActiveRouteName = (state) => {
 };
 
 
-function Header({options, navigation}) {
+function Header({ options, navigation }) {
 
   const state = navigation.getState();
   const routeName = getActiveRouteName(state);
@@ -567,7 +589,7 @@ function Header({options, navigation}) {
   }
 
   return (
-    <View style={[styles.tabBarHeaderContainer, {height: scale(40), borderBottomWidth: scale(2), borderBottomColor: '#171717'}]}>
+    <View style={[styles.tabBarHeaderContainer, { height: scale(40), borderBottomWidth: scale(2), borderBottomColor: '#171717' }]}>
       <ImageBackground
         style={styles.tabBarHeaderImage}
         source={rocksImage}
@@ -598,7 +620,8 @@ const getTabImage = (tabName) => {
     'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map Stack': require('./src/assets/icons/MapIcon.png'),
-    'Tower Screen': require('./src/assets/icons/TowerIcon.png')
+    'Tower Screen': require('./src/assets/icons/TowerIcon.png'),
+    'Ancient Hall of Sages Screen': require('./src/assets/icons/TowerIcon.png')
   };
   return icons[tabName];
 }
