@@ -102,14 +102,6 @@ const SwampScreen = ({ navigation }) => {
           setUserLocation(position.coords);
           userLocationRef.current = position.coords;
           setIsMapReady(true);
-
-          // Emit initial position to the server for other users
-          socket.emit("updatePosition", {
-            coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
-            email: playerData.email,
-            avatar: playerData.avatar,
-            nickname: playerData.nickname
-            });
         },
         (error) => {
           console.warn("High-accuracy GPS timed out, using low accuracy:", error);
@@ -120,14 +112,6 @@ const SwampScreen = ({ navigation }) => {
               setUserLocation(position.coords);
               userLocationRef.current = position.coords;
               setIsMapReady(true);
-
-              // Emit initial position to the server for other users
-              socket.emit("updatePosition", {
-                coordinates: { latitude: position.coords.latitude, longitude: position.coords.longitude },
-                email: playerData.email,
-                avatar: playerData.avatar,
-                nickname: playerData.nickname
-                });
             },
             (fallbackError) => console.error("Low accuracy failed:", fallbackError),
             { enableHighAccuracy: false, timeout: 30000, maximumAge: 20000 }
@@ -197,13 +181,40 @@ const SwampScreen = ({ navigation }) => {
   
     // Listen for player position updates from the server
     socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
+
+    // Listen for server request to send the user's position
+    socket.on("orderSendThePosition", ({ requesterId }) => {
+        // Emit current position to the server for the requester
+        socket.emit("sendPositions", {
+          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname,
+          requesterId, // Include the requester's ID in the data
+        });
+    });
+
+    // Listen for the remove player event from the server
+    socket.on("removePlayer", ({ email }) => {
+      // Filter out the player from the local playersRef array and automatically deletes it 
+      playersRef.current = playersRef.current.filter((player) => player.email !== email);
+    });
   
     // Cleanup listener on component unmount
     return () => {
       socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
+      socket.off("OrderSendThePosition");
+      socket.off("removePlayer");
     };
-  }, [socket]);
+  }, [socket]); ///how may time receives this 
 
+
+  const handleReturnButtonPress = () => {
+    navigation.navigate("Map");
+
+    socket.emit("playerLeft", { email: playerData.email });
+
+  };
 
   const handleArtefactPress = (artefact) => {
     if (!userLocation) {
@@ -307,8 +318,39 @@ const SwampScreen = ({ navigation }) => {
   useEffect(() => {
     if (isMapReady && userLocation && artefacts) {
       setLoading(false);
+      // playerData.isInsideSwamp = true
+      // also patch that ?
+
+        // Emit initial position to the server for other users
+        socket.emit("updatePosition", {
+          coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname,
+          });
+
+        ////////////////////
+        //////////////////////WHEN ENTERING ASK OTHER PLAYERS WHO ARE ALREADY INSIDE THE LOCATION. NEED ISINSIDESWAMP????????????
+
+        socket.emit("requestOtherPositions", /*{ socketId: playerData.socketId }*/);
+
+        //wait until the reply???
+
+        // Listen for responses with 'receiveOtherLocation'
+        socket.on("receiveOtherLocation", (dataReceived) => {
+          // Check if the player is already in playersRef to avoid duplicates
+          const exists = playersRef.current.some(player => player.email === dataReceived.email);
+          if (!exists) {
+            playersRef.current.push(dataReceived);
+          }
+        });
+
+        // Clean up event listener on component unmount
+        return () => {
+          socket.off("receiveOtherLocation");
+        };
     }
-  }, [isMapReady, userLocation, artefacts]);
+  }, [isMapReady, userLocation/*, artefacts*/]);
 
 
   if (loading) {
@@ -322,7 +364,9 @@ const SwampScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <NavigateButton label='Return to Map' screenName='Map'  />
+      <ReturnButton onPress={handleReturnButtonPress}>
+          <KaotikaText>Return to Map</KaotikaText>
+      </ReturnButton>
       <MapContainer>
         {isMapReady && userLocation && (
           <MapView
@@ -334,7 +378,7 @@ const SwampScreen = ({ navigation }) => {
               latitudeDelta: 0.0922,
               longitudeDelta: 0.0421,
             }}
-            showsUserLocation={true}
+            showsUserLocation={false}
             showsMyLocationButton={false}
           >
             {/* Marcador del usuario */}
@@ -354,8 +398,14 @@ const SwampScreen = ({ navigation }) => {
               <Marker
                 key={player.email}
                 coordinate={player.coordinates}
-                pinColor="red"
-              />
+                title={player.nickname} // Corrected title interpolation
+              >
+                {player.avatar ? (
+                  <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
+                ) : (
+                  <View style={styles.defaultMarkerStyle} />
+                )}
+              </Marker>
             ))}
 
             {/*Artefacts marker */}
@@ -437,6 +487,18 @@ const SwampScreen = ({ navigation }) => {
 const MapContainer = styled.View`
   flex: 1;
   position: relative;
+`;
+
+/* ---- Botón de volver ---- */
+const ReturnButton = styled.TouchableOpacity`
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  background: ${BLUE_BACKGROUND};
+  padding: 8px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 4px;
 `;
 
 /* ---- Botón de centrar ---- */
