@@ -465,17 +465,24 @@ const SwampScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      <IngredientsPouch>
-  {artefactPouch.map((artefact, index) => (
-    <IngredientContainer key={artefact._id}>
-      <Image source={getArtefactImage(artefact.name)} style={styles.ingredientImage} />
-    </IngredientContainer>
-  ))}
-  {/* Renderizar vacíos si hay menos de 4 artefactos */}
-  {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
-    <IngredientContainer key={`empty-${index}`} />
-  ))}
-</IngredientsPouch>
+      {playerData?.role === "ACOLYTE" && (
+
+        <IngredientsPouch>
+
+          {artefactPouch.map((artefact, index) => (
+            <IngredientContainer key={artefact._id}>
+              <IngredientImage source={getArtefactImage(artefact.name)} />
+            </IngredientContainer>
+          ))}
+
+          {/* Render the empty slots */}
+          {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
+            <IngredientContainer key={`empty-${index}`} />
+          ))}
+
+        </IngredientsPouch>
+      )}
+
     </SafeAreaView>
   );
 };
@@ -519,16 +526,22 @@ const IngredientsPouch = styled.View`
   height: 15%;
   background: black;
   flex-direction: row;
-  padding: 10px;
-  justify-content: space-around;
   align-items: center;
 `;
+
 const IngredientContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   background: ${BLUE_BACKGROUND};
+  justify-content:center;
+  align-items:center;
 `;
+
+const IngredientImage = styled.Image`
+  width: 80%;
+  resizeMode: contain;
+`
 
 /* ---- Estilos adicionales ----*/
 const styles = StyleSheet.create({
@@ -586,11 +599,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontSize: 16,
-  },
-  ingredientImage: {
-    width: 90,
-    height: 90,
-    resizeMode: 'contain',
   },
 });
 
