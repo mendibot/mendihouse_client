@@ -122,6 +122,11 @@ const SwampScreen = ({ navigation }) => {
     };
 
     initializeMap();
+
+    return () => {
+      socket.emit("playerLeft", { email: playerData.email });
+    };
+
   }, []);
 
   const centerMapOnUserLocation = () => {
@@ -207,14 +212,6 @@ const SwampScreen = ({ navigation }) => {
       socket.off("removePlayer");
     };
   }, [socket]); ///how may time receives this 
-
-
-  const handleReturnButtonPress = () => {
-    navigation.navigate("Map");
-
-    socket.emit("playerLeft", { email: playerData.email });
-
-  };
 
   const handleArtefactPress = (artefact) => {
     if (!userLocation) {
@@ -364,9 +361,7 @@ const SwampScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <ReturnButton onPress={handleReturnButtonPress}>
-          <KaotikaText>Return to Map</KaotikaText>
-      </ReturnButton>
+      <NavigateButton label='Return to Map' screenName='Map'  />
       <MapContainer>
         {isMapReady && userLocation && (
           <MapView
@@ -487,18 +482,6 @@ const SwampScreen = ({ navigation }) => {
 const MapContainer = styled.View`
   flex: 1;
   position: relative;
-`;
-
-/* ---- Botón de volver ---- */
-const ReturnButton = styled.TouchableOpacity`
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  background: ${BLUE_BACKGROUND};
-  padding: 8px;
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 4px;
 `;
 
 /* ---- Botón de centrar ---- */
