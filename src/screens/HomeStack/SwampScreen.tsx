@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, SafeAreaView, StyleSheet, Image, Modal, TouchableOpacity, Text, Platform, Alert, PermissionsAndroid, ToastAndroid } from 'react-native';
+import { View, SafeAreaView, StyleSheet, Image, Modal, TouchableOpacity, Text, Platform, Alert, PermissionsAndroid, LogBox } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import styled from 'styled-components/native';
@@ -30,7 +30,7 @@ const SwampScreen = ({ navigation }) => {
   const [selectedArtefact, setSelectedArtefact] = useState(null);
   const userLocationRef = useRef(null);
   const playersRef = useRef([]);
-  const [userLocation, setUserLocation] = useState(null); // User's current location
+  const [userLocation, setUserLocation] = useState(null); 
   const { artefacts, setArtefacts } = useArtefats();
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
@@ -91,6 +91,7 @@ const SwampScreen = ({ navigation }) => {
   // Ensure MapView renders only after component mounts
   useEffect(() => {
     const initializeMap = async () => {
+      playersRef.current = [];
       const hasPermission = await requestLocationPermission();
       if (!hasPermission) return;
 
@@ -181,6 +182,9 @@ const SwampScreen = ({ navigation }) => {
         } else {
           // Add new player to playersRef
           playersRef.current.push(updatedPlayerData);
+          setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
+          console.log(playersRef.current);
+          
         }
       };
   
@@ -188,7 +192,7 @@ const SwampScreen = ({ navigation }) => {
     socket.on('playerLocationUpdate', handlePlayerLocationUpdate);
 
     // Listen for server request to send the user's position
-    socket.on("orderSendThePosition", ({ requesterId }) => {
+    socket.on("orderSendThePosition", ({ requesterId }) => {   
         // Emit current position to the server for the requester
         socket.emit("sendPositions", {
           coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
@@ -201,26 +205,27 @@ const SwampScreen = ({ navigation }) => {
 
     // Listen for the remove player event from the server
     socket.on("removePlayer", ({ email }) => {
+      console.log("Recived removePlayer: ");
+      console.log(email);
+      console.log(playersRef.current);
+      
+      
       // Filter out the player from the local playersRef array and automatically deletes it 
       playersRef.current = playersRef.current.filter((player) => player.email !== email);
+      setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
+      console.log(playersRef.current);
+      
     });
   
     // Cleanup listener on component unmount
     return () => {
       socket.off('playerLocationUpdate', handlePlayerLocationUpdate);
-      socket.off("OrderSendThePosition");
+      socket.off("orderSendThePosition");
       socket.off("removePlayer");
     };
-  }, [socket]); ///how may time receives this 
+  }, [socket]); 
 
   const handleArtefactPress = (artefact) => {
-
-    // If the player is not an acolyte do not allow to pick up.
-    if (playerData?.role != "ACOLYTE") {
-      ToastAndroid.show('Artifacts can only be collected by Acolytes', ToastAndroid.SHORT);
-      return
-    }
-
     if (!userLocation) {
       console.log('Location not available', 'Your current location is not available.');
       return;
@@ -336,16 +341,22 @@ const SwampScreen = ({ navigation }) => {
         ////////////////////
         //////////////////////WHEN ENTERING ASK OTHER PLAYERS WHO ARE ALREADY INSIDE THE LOCATION. NEED ISINSIDESWAMP????????????
 
-        socket.emit("requestOtherPositions", /*{ socketId: playerData.socketId }*/);
+        socket.emit("requestOtherPositions" /*{ socketId: playerData.socketId }*/);
 
         //wait until the reply???
 
         // Listen for responses with 'receiveOtherLocation'
         socket.on("receiveOtherLocation", (dataReceived) => {
+          console.log("Other Location recieve:");
+          console.log(dataReceived);
+          
+          
           // Check if the player is already in playersRef to avoid duplicates
           const exists = playersRef.current.some(player => player.email === dataReceived.email);
           if (!exists) {
             playersRef.current.push(dataReceived);
+          }else{
+            setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
           }
         });
 
@@ -354,7 +365,7 @@ const SwampScreen = ({ navigation }) => {
           socket.off("receiveOtherLocation");
         };
     }
-  }, [isMapReady, userLocation/*, artefacts*/]);
+  }, [isMapReady, setUserLocation/*, artefacts*/]);
 
 
   if (loading) {
@@ -384,6 +395,7 @@ const SwampScreen = ({ navigation }) => {
             showsMyLocationButton={false}
           >
             {/* Marcador del usuario */}
+       
             <Marker coordinate={{ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude }} title="You">
               {playerData.avatar ? (
                 <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
@@ -394,6 +406,7 @@ const SwampScreen = ({ navigation }) => {
 
 
             {/* Marcadores de otros jugadores */}
+ 
             {playersRef.current.map(player => (
               <Marker
                 key={player.email}
@@ -432,42 +445,7 @@ const SwampScreen = ({ navigation }) => {
       </MapContainer>
 
       {/* Modal to confirm artefact pickup */}
-      <PickUpModal 
-        modalVisible={modalVisible}
-        setModalVisible={setModalVisible}
-        selectedArtefact={selectedArtefact}
-        handlePickUpArtefact={handlePickUpArtefact}
-      />
-
-
-      {/* Artifacts Pouch */}
-      {playerData?.role === "ACOLYTE" && (
-        <ArtifactPouch>
-
-          {artefactPouch.map((artefact, index) => (
-            <ArtifactContainer key={artefact._id}>
-              <ArtifactImage source={getArtefactImage(artefact.name)} />
-            </ArtifactContainer>
-          ))}
-
-          {/* Render the empty slots */}
-          {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
-            <ArtifactContainer key={`empty-${index}`}>
-              <ArtifactImage source={require('../../assets/img/InterrogationSign.png')} />
-            </ArtifactContainer>
-          ))}
-
-        </ArtifactPouch>
-      )}
-
-    </SafeAreaView>
-  );
-};
-
-const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePickUpArtefact}) => {
-
-  return (
-    <Modal
+      <Modal
         animationType="slide"
         transparent={true}
         visible={modalVisible}
@@ -475,43 +453,48 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
           setModalVisible(false);
         }}
       >
-        <ModalOverlay>
-          <ModalView>
-
-            {/* Text */}
-            {selectedArtefact && (
-              <KaotikaText style={{marginBottom: 15}}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalView}>
+          {selectedArtefact && (
+              <KaotikaText style={styles.modalText}>
                 Do you want to pick up {selectedArtefact.name}?
               </KaotikaText>
             )}
-
-            {/* Buttons */}
-            <ButtonsView>
-              <ModalButton
-                  style={{backgroundColor: 'green'}}
-                  onPress={handlePickUpArtefact}
-                >
-                <KaotikaText fontSize={20}>Yes</KaotikaText>
-              </ModalButton>
-
-              <ModalButton
-                style={{backgroundColor: 'red'}}
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.button, styles.buttonYes]}
+                onPress={handlePickUpArtefact}
+              >
+                <KaotikaText style={styles.buttonText}>Yes</KaotikaText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, styles.buttonNo]}
                 onPress={() => setModalVisible(false)}
-                >
-                <KaotikaText fontSize={20}>No</KaotikaText>
-              </ModalButton>
-
-            </ButtonsView>
-          </ModalView>
-        </ModalOverlay>
+              >
+                <KaotikaText style={styles.buttonText}>No</KaotikaText>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       </Modal>
+
+      <IngredientsPouch>
+  {artefactPouch.map((artefact, index) => (
+    <IngredientContainer key={artefact._id}>
+      <Image source={getArtefactImage(artefact.name)} style={styles.ingredientImage} />
+    </IngredientContainer>
+  ))}
+  {/* Renderizar vacíos si hay menos de 4 artefactos */}
+  {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
+    <IngredientContainer key={`empty-${index}`} />
+  ))}
+</IngredientsPouch>
+    </SafeAreaView>
   );
-
-
-}
+};
 
 // ---------------------- //
-// -----   STYLES   ----- //
+// -----   ESTILOS   ----- //
 // ---------------------- //
 
 const MapContainer = styled.View`
@@ -519,7 +502,7 @@ const MapContainer = styled.View`
   position: relative;
 `;
 
-/* ---- Button to center map to player  ---- */
+/* ---- Botón de centrar ---- */
 const CenterButton = styled.TouchableOpacity`
   position: absolute;
   bottom: 30px;
@@ -531,59 +514,24 @@ const CenterButton = styled.TouchableOpacity`
   border-radius: 30px;
 `;
 
-/* ---- Artifact Pouch ---- */
-const ArtifactPouch = styled.View`
+/* ---- Bolsa de ingredientes ---- */
+const IngredientsPouch = styled.View`
   width: 100%;
   height: 15%;
   background: black;
   flex-direction: row;
+  padding: 10px;
+  justify-content: space-around;
   align-items: center;
 `;
-
-const ArtifactContainer = styled.View`
+const IngredientContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   background: ${BLUE_BACKGROUND};
-  justify-content:center;
-  align-items:center;
 `;
 
-const ArtifactImage = styled.Image`
-  width: 80%;
-  resizeMode: contain;
-`
-
-/* ---- Artifact Pick Up Modal  ---- */
-const ModalOverlay = styled.View`
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(0, 0, 0, 0.5);
-`
-
-const ModalView = styled.View`
-  width: 80%;
-  background-color: black;
-  border-radius: 8px;
-  padding: 20px;
-  align-items: center;
-  elevation: 5;
-  background: ${BLUE_BACKGROUND};
-  border: 2px solid ${MAIN_BORDER_COLOR};
-`
-
-const ButtonsView = styled.View`
-  flex-direction: row;
-`
-
-const ModalButton = styled.TouchableOpacity`
-  margin: 0px 10px;
-  padding: 10px 20px;
-  border-radius: 5px;
-`
-
-/* ---- Additional Styles ----*/
+/* ---- Estilos adicionales ----*/
 const styles = StyleSheet.create({
   mapViewStyle: {
     width: "100%",
@@ -599,6 +547,51 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: 'blue',
     borderRadius: 20,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalView: {
+    width: '80%',
+    backgroundColor: 'black',
+    borderRadius: 8,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 5,
+  },
+  modalText: {
+    fontSize: 18,
+    marginBottom: 15,
+    textAlign: 'center',
+    fontSize: 25,
+    color: 'white',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+  },
+  button: {
+    marginHorizontal: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 5,
+  },
+  buttonYes: {
+    backgroundColor: 'green',
+  },
+  buttonNo: {
+    backgroundColor: 'red',
+  },
+  buttonText: {
+    color: 'white',
+    fontSize: 16,
+  },
+  ingredientImage: {
+    width: 90,
+    height: 90,
+    resizeMode: 'contain',
   },
 });
 
