@@ -14,6 +14,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
+import PlayerMarker from '../../components/PlayerMarker';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -29,6 +30,7 @@ const SwampScreen = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
   const userLocationRef = useRef(null);
+  const userDataRef = useRef({ ...playerData, coordinates: null });
   const playersRef = useRef([]);
   const [userLocation, setUserLocation] = useState(null); 
   const [players, setPlayers] = useState([]);
@@ -134,6 +136,10 @@ const SwampScreen = ({ navigation }) => {
       (position) => {
         setUserLocation(position.coords);
         userLocationRef.current = position.coords;
+        userDataRef.current = {
+          ...userDataRef.current, 
+          coordinates: {latitude: position.coords.latitude, longitude: position.coords.longitude},
+        };
         setIsMapReady(true);
         emitInitials();
         setLoading(false);
@@ -146,6 +152,10 @@ const SwampScreen = ({ navigation }) => {
           (position) => {
             setUserLocation(position.coords);
             userLocationRef.current = position.coords;
+            userDataRef.current = {
+              ...userDataRef.current, 
+              coordinates: {latitude: position.coords.latitude, longitude: position.coords.longitude},
+            };
             setIsMapReady(true);
             emitInitials();
             setLoading(false);
@@ -210,6 +220,10 @@ const SwampScreen = ({ navigation }) => {
             const { latitude, longitude } = position.coords;
             setUserLocation(position.coords);
             userLocationRef.current = { latitude, longitude };
+            userDataRef.current = {
+              ...userDataRef.current, 
+              coordinates: {latitude: position.coords.latitude, longitude: position.coords.longitude},
+            };
 
             // Emit updated position to the server
             socket.emit("updatePosition", {
@@ -401,62 +415,45 @@ const SwampScreen = ({ navigation }) => {
       <NavigateButton label='Return to Map' screenName='Map'  />
       <MapContainer>
         {isMapReady && userLocation && (
-          <MapView
-            ref={mapRef}
-            style={StyleSheet.absoluteFillObject}
-            initialRegion={{
-              latitude: userLocation.latitude,
-              longitude: userLocation.longitude,
-              latitudeDelta: 0.0922,
-              longitudeDelta: 0.0421,
-            }}
-            showsUserLocation={false}
-            showsMyLocationButton={false}
-          >
-            {/* Marcador del usuario */}
-       
-            <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
-              {playerData.avatar ? (
-                <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
-              ) : (
-                <View style={styles.defaultMarkerStyle} />
-              )}
-            </Marker>
+         <MapView
+         ref={mapRef}
+         style={StyleSheet.absoluteFillObject}
+         initialRegion={{
+           latitude: userLocation.latitude,
+           longitude: userLocation.longitude,
+           latitudeDelta: 0.0922,
+           longitudeDelta: 0.0421,
+         }}
+         showsUserLocation={false}
+         showsMyLocationButton={false}
+       >
+        {/* User Marker */}
+        <PlayerMarker player={userDataRef.current} />
 
+        {/* Player Markers */}
+        {players && players.length > 0 &&
+          players.map(player => (
+            <PlayerMarker key={`player-${player.email}`} player={player} />
+          ))
+        }
 
-            {/* Marcadores de otros jugadores */}
- 
-            {players.map(player => (
-              <Marker
-                key={player.email}
-                coordinate={player.coordinates}
-                title={player.nickname} // Corrected title interpolation
-              >
-                {player.avatar ? (
-                  <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
-                ) : (
-                  <View style={styles.defaultMarkerStyle} />
-                )}
-              </Marker>
-            ))}
-
-            {/*Artefacts marker */}
-            {artefacts
-              .filter(artefact => !artefact.collected)
-              .map(artefact => (
-                <Marker
-                  key={artefact._id}
-                  coordinate={{
-                    latitude: artefact.coordinates.latitude,
-                    longitude: artefact.coordinates.longitude,
-                  }}
-                  title={artefact.name}
-                  image={getArtefactImage(artefact.name)}
-                  onPress={() => handleArtefactPress(artefact)}
-                />
-              ))}
-          </MapView>
-        )}
+         {/*Artefacts marker */}
+         {artefacts
+           .filter(artefact => !artefact.collected)
+           .map(artefact => (
+             <Marker
+               key={artefact._id}
+               coordinate={{
+                 latitude: artefact.coordinates.latitude,
+                 longitude: artefact.coordinates.longitude,
+               }}
+               title={artefact.name}
+               image={getArtefactImage(artefact.name)}
+               onPress={() => handleArtefactPress(artefact)}
+             />
+           ))}
+       </MapView>
+     )}
 
         <CenterButton onPress={centerMapOnUserLocation}>
           <FontAwesome name="location-arrow" size={40} color={"white"} />
@@ -524,7 +521,7 @@ const MapContainer = styled.View`
 /* ---- Botón de centrar ---- */
 const CenterButton = styled.TouchableOpacity`
   position: absolute;
-  bottom: 30px;
+  bottom: 69px;
   right: 10px;
   z-index: 1;
   background: ${BLUE_BACKGROUND};
