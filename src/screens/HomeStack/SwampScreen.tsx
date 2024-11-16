@@ -31,6 +31,7 @@ const SwampScreen = ({ navigation }) => {
   const userLocationRef = useRef(null);
   const playersRef = useRef([]);
   const [userLocation, setUserLocation] = useState(null); 
+  const [players, setPlayers] = useState([]);
   const { artefacts, setArtefacts } = useArtefats();
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
@@ -122,7 +123,7 @@ const SwampScreen = ({ navigation }) => {
   // ------------------------- //
 
   const initializeMap = async () => {
-    playersRef.current = [];
+    // playersRef.current = [];
     const hasPermission = await requestLocationPermission();
     if (!hasPermission) return;
 
@@ -207,7 +208,7 @@ const SwampScreen = ({ navigation }) => {
     return Geolocation.watchPosition(
         (position) => {
             const { latitude, longitude } = position.coords;
-            setUserLocation({ latitude, longitude });
+            setUserLocation(position.coords);
             userLocationRef.current = { latitude, longitude };
 
             // Emit updated position to the server
@@ -239,35 +240,25 @@ const SwampScreen = ({ navigation }) => {
 
   const handlePlayerLocationUpdate = (updatedPlayerData) => {
     console.log('Updated player location:', updatedPlayerData);
-
+    setPlayers(prevPlayers => {
       // Find player by email in the current players array
-      const playerIndex = playersRef.current.findIndex(player => player.email === updatedPlayerData.email);
+      const playerIndex = prevPlayers.findIndex(player => player.email === updatedPlayerData.email);
+  
       if (playerIndex !== -1) {
         // Update existing player coordinates
-        playersRef.current[playerIndex].coordinates = updatedPlayerData.coordinates;
+        const updatedPlayers = [...prevPlayers];
+        updatedPlayers[playerIndex].coordinates = updatedPlayerData.coordinates;
+        return updatedPlayers;
       } else {
-        // Add new player to playersRef
-        playersRef.current.push(updatedPlayerData);
-        setUserLocation({ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude });
-        console.log(playersRef.current);
-        
+        // Add new player to the players array
+        return [...prevPlayers, updatedPlayerData];
       }
-    };
+    });
+  };
 
   // Function to handle removing a player
   const handleRemovePlayer = ({ email }) => {
-    console.log("Received removePlayer: ");
-    console.log(email);
-    console.log(playersRef.current);
-    
-    // Filter out the player from the local playersRef array and automatically delete it
-    playersRef.current = playersRef.current.filter((player) => player.email !== email);
-    setUserLocation({
-        latitude: userLocationRef.current.latitude,
-        longitude: userLocationRef.current.longitude
-    });
-    
-    console.log(playersRef.current);
+    setPlayers(prevPlayers => prevPlayers.filter(player => player.email !== email));
   };
 
   // Function to handle sending the user's position
@@ -290,15 +281,13 @@ const SwampScreen = ({ navigation }) => {
     console.log("Other Location received:");
     console.log(dataReceived);
 
-    // Check if the player is already in playersRef to avoid duplicates
-    const exists = playersRef.current.some(player => player.email === dataReceived.email);
-    if (!exists) {
-        playersRef.current.push(dataReceived);
-        setUserLocation({
-            latitude: userLocationRef.current.latitude,
-            longitude: userLocationRef.current.longitude
-        });
-    }
+    setPlayers(prevPlayers => {
+      const exists = prevPlayers.some(player => player.email === dataReceived.email);
+      if (!exists) {
+        return [...prevPlayers, dataReceived]; // Add new player to the array
+      }
+      return prevPlayers; // Return the array unchanged if player already exists
+    });
   };
 
   const handlePickUpArtefact = async () => {
@@ -426,7 +415,7 @@ const SwampScreen = ({ navigation }) => {
           >
             {/* Marcador del usuario */}
        
-            <Marker coordinate={{ latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude }} title="You">
+            <Marker coordinate={{ latitude: userLocation.latitude, longitude: userLocation.longitude }} title="You">
               {playerData.avatar ? (
                 <Image source={{ uri: playerData.avatar }} style={styles.avatarStyle} />
               ) : (
@@ -437,7 +426,7 @@ const SwampScreen = ({ navigation }) => {
 
             {/* Marcadores de otros jugadores */}
  
-            {playersRef.current.map(player => (
+            {players.map(player => (
               <Marker
                 key={player.email}
                 coordinate={player.coordinates}
