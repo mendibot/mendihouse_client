@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, SafeAreaView, StyleSheet, Image, Modal, TouchableOpacity, Text, Platform, Alert, PermissionsAndroid, LogBox } from 'react-native';
+import { View, SafeAreaView, StyleSheet, Image, Modal, TouchableOpacity, Text, Platform, Alert, PermissionsAndroid, LogBox, ToastAndroid } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import Geolocation from '@react-native-community/geolocation';
 import styled from 'styled-components/native';
@@ -275,6 +275,13 @@ const SwampScreen = ({ navigation }) => {
   };
 
   const handleArtefactPress = (artefact) => {
+
+    // If the player is not an acolyte do not allow to pick up.
+    if (playerData?.role != "ACOLYTE") {
+      ToastAndroid.show('Artifacts can only be collected by Acolytes', ToastAndroid.SHORT);
+      return
+    }
+
     if (!userLocation) {
       console.log('Location not available', 'Your current location is not available.');
       return;
@@ -285,11 +292,14 @@ const SwampScreen = ({ navigation }) => {
       { latitude: artefact.coordinates.latitude, longitude: artefact.coordinates.longitude }
     );
 
-    if (distance <= 10000) {
+    let requiredDistance = 10000;
+
+    if (distance <= requiredDistance) {
       setSelectedArtefact(artefact);
       setModalVisible(true);
     } else {
-      console.log('Too Far Away', 'You need to be within 1 meter to pick up this artefact.');
+      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artefact.`, ToastAndroid.SHORT);
+      console.log('Too Far Away', `You need to be within ${requiredDistance} meter to pick up this artefact.`);
     }
   };
 
@@ -422,9 +432,9 @@ const SwampScreen = ({ navigation }) => {
     } 
   };
 
-  // -------------------- //
-  // -----   BODY   ----- //
-  // -------------------- //
+  // ---------------------- //
+  // -----   RENDER   ----- //
+  // ---------------------- //
 
   if (loading) {
     return <CustomSpinner loading={loading} />;
@@ -432,21 +442,23 @@ const SwampScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
+      
       <NavigateButton label='Return to Map' screenName='Map'  />
+      
       <MapContainer>
         {isMapReady && userLocation && (
          <MapView
-         ref={mapRef}
-         style={StyleSheet.absoluteFillObject}
-         initialRegion={{
-           latitude: userLocation.latitude,
-           longitude: userLocation.longitude,
-           latitudeDelta: 0.0922,
-           longitudeDelta: 0.0421,
-         }}
-         showsUserLocation={false}
-         showsMyLocationButton={false}
-       >
+          ref={mapRef}
+          style={StyleSheet.absoluteFillObject}
+          initialRegion={{
+            latitude: userLocation.latitude,
+            longitude: userLocation.longitude,
+            latitudeDelta: 0.0922,
+            longitudeDelta: 0.0421,
+          }}
+          showsUserLocation={false}
+          showsMyLocationButton={false}
+        >
 
         {/* Current Player Marker */}
         {playerData?.role === "ACOLYTE" && (
@@ -488,54 +500,28 @@ const SwampScreen = ({ navigation }) => {
       )}
 
     </MapContainer>
-
+  
     {/* Modal to confirm artefact pickup */}
-    <Modal
-      animationType="slide"
-      transparent={true}
-      visible={modalVisible}
-      onRequestClose={() => {
-        setModalVisible(false);
-      }}
-    >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalView}>
-        {selectedArtefact && (
-            <KaotikaText style={styles.modalText}>
-              Do you want to pick up {selectedArtefact.name}?
-            </KaotikaText>
-          )}
-          <View style={styles.modalButtons}>
-            <TouchableOpacity
-              style={[styles.button, styles.buttonYes]}
-              onPress={handlePickUpArtefact}
-            >
-              <KaotikaText style={styles.buttonText}>Yes</KaotikaText>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, styles.buttonNo]}
-              onPress={() => setModalVisible(false)}
-            >
-              <KaotikaText style={styles.buttonText}>No</KaotikaText>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    <PickUpModal 
+      modalVisible={modalVisible}
+      setModalVisible={setModalVisible}
+      selectedArtefact={selectedArtefact}
+      handlePickUpArtefact={handlePickUpArtefact}
+    />
 
     {playerData?.role === "ACOLYTE" && (
       <ArtifactsPouch>
         {artefactPouch.map((artefact, index) => (
-          <ArtifactsContainer key={artefact._id}>
+          <ArtifactContainer key={artefact._id}>
             <ArtifactImage source={getArtefactImage(artefact.name)} />
-          </ArtifactsContainer>
+          </ArtifactContainer>
         ))}
 
         {/* Render the empty slots */}
         {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
-          <ArtifactsContainer key={`empty-${index}`}>
+          <ArtifactContainer key={`empty-${index}`}>
             <ArtifactImage source={require('../../assets/img/InterrogationSign.png')} />
-          </ArtifactsContainer>
+          </ArtifactContainer>
         ))}
 
       </ArtifactsPouch>
@@ -544,6 +530,51 @@ const SwampScreen = ({ navigation }) => {
     </SafeAreaView>
   );
 };
+
+
+const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePickUpArtefact}) => {
+
+  return (
+    <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(false);
+        }}
+      >
+        <ModalOverlay>
+          <ModalView>
+
+            {/* Text */}
+            {selectedArtefact && (
+              <KaotikaText style={{marginBottom: 15}}>
+                Do you want to pick up {selectedArtefact.name}?
+              </KaotikaText>
+            )}
+
+            {/* Buttons */}
+            <ButtonsView>
+              <ModalButton
+                  style={{backgroundColor: 'green'}}
+                  onPress={handlePickUpArtefact}
+                >
+                <KaotikaText fontSize={20}>Yes</KaotikaText>
+              </ModalButton>
+
+              <ModalButton
+                style={{backgroundColor: 'red'}}
+                onPress={() => setModalVisible(false)}
+                >
+                <KaotikaText fontSize={20}>No</KaotikaText>
+              </ModalButton>
+
+            </ButtonsView>
+          </ModalView>
+        </ModalOverlay>
+      </Modal>
+  );
+}
 
 // ---------------------- //
 // -----   STYLES   ----- //
@@ -566,21 +597,22 @@ const CenterButton = styled.TouchableOpacity`
   border-radius: 30px;
 `;
 
-/* ---- Ingredients pouch ---- */
+/* ---- Artifact Pouch ---- */
 const ArtifactsPouch = styled.View`
   width: 100%;
   height: 15%;
   background: black;
   flex-direction: row;
-  padding: 10px;
-  justify-content: space-around;
   align-items: center;
 `;
-const ArtifactsContainer = styled.View`
+
+const ArtifactContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   background: ${BLUE_BACKGROUND};
+  justify-content:center;
+  align-items:center;
 `;
 
 const ArtifactImage = styled.Image`
@@ -588,68 +620,32 @@ const ArtifactImage = styled.Image`
   resizeMode: contain;
 `
 
-/* ---- Additional styles ----*/
-const styles = StyleSheet.create({
-  mapViewStyle: {
-    width: "100%",
-    height: "85%",
-  },
-  avatarStyle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,  
-  },
-  defaultMarkerStyle: {
-    width: 40,
-    height: 40,
-    backgroundColor: 'blue',
-    borderRadius: 20,
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  modalView: {
-    width: '80%',
-    backgroundColor: 'black',
-    borderRadius: 8,
-    padding: 20,
-    alignItems: 'center',
-    elevation: 5,
-  },
-  modalText: {
-    fontSize: 18,
-    marginBottom: 15,
-    textAlign: 'center',
-    fontSize: 25,
-    color: 'white',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-  },
-  button: {
-    marginHorizontal: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 5,
-  },
-  buttonYes: {
-    backgroundColor: 'green',
-  },
-  buttonNo: {
-    backgroundColor: 'red',
-  },
-  buttonText: {
-    color: 'white',
-    fontSize: 16,
-  },
-  ingredientImage: {
-    width: 90,
-    height: 90,
-    resizeMode: 'contain',
-  },
-});
+/* ---- Artifact Pick Up Modal  ---- */
+const ModalOverlay = styled.View`
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+`
 
+const ModalView = styled.View`
+  width: 80%;
+  background-color: black;
+  border-radius: 8px;
+  padding: 20px;
+  align-items: center;
+  elevation: 5;
+  background: ${BLUE_BACKGROUND};
+  border: 2px solid ${MAIN_BORDER_COLOR};
+`
+
+const ButtonsView = styled.View`
+  flex-direction: row;
+`
+
+const ModalButton = styled.TouchableOpacity`
+  margin: 0px 10px;
+  padding: 10px 20px;
+  border-radius: 5px;
+`
 export default SwampScreen;
