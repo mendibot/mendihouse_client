@@ -16,7 +16,7 @@ import NavigateButton from "../../components/NavigateButton";
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
-export default function AncientHallOfSagesScreen({navigation}) {
+export default function AncientHallOfSagesScreen({ navigation }) {
 
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const [acolytes, setAcolytes] = useState([]);
@@ -27,12 +27,16 @@ export default function AncientHallOfSagesScreen({navigation}) {
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", (acolytesList) => {
+      socket.on("refreshAncientHallOfSagesList", (playersList) => {
 
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
-        acolytesList = parseInsideAcolytes(acolytesList);        
-        const acolytesMappedList = mapAcolytesData(acolytesList);
-        setAcolytes(acolytesMappedList);
+        // Filter the array of players depending on the role of the user player
+        playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) :
+          parseInsidePlayers(playersList);
+
+        // Get only the necessary data from the players that are inside of the Hall
+        const playersMappedList = mapPlayersData(playersList);
+        setAcolytes(playersMappedList);
       });
     }
     return () => {
@@ -50,7 +54,7 @@ export default function AncientHallOfSagesScreen({navigation}) {
   if (loading) {
     return <CustomSpinner loading={loading} />
   }
-  
+
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
@@ -59,7 +63,7 @@ export default function AncientHallOfSagesScreen({navigation}) {
         acolytes?.length > 0
           ?
           <View style={styles.view}>
-            
+
             <FlatList
               style={styles.flatList}
               contentContainerStyle={styles.flatListContainer}
@@ -71,7 +75,7 @@ export default function AncientHallOfSagesScreen({navigation}) {
             <KaotikaText >Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
-          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>There is no one in the Ancient Hall Of Sages</KaotikaText>
+          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
       }
     </KaotikaBackground>
   );
@@ -82,23 +86,13 @@ export default function AncientHallOfSagesScreen({navigation}) {
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
 
-const fetchAcolytesList = async (setAcolytes) => {
-
-  try {
-    let acolytesList = await getAcolyteList();
-    console.log(acolytesList);
-    
-    acolytesList = parseInsideAcolytes(acolytesList);
-    acolytesList = mapAcolytesData(acolytesList);
-    setAcolytes(acolytesList);
-    console.log(acolytesList);
-    
-  } catch (error) {
-    console.log(`Error in 'fetchAcolytesList(): `, error);
-  }
+// Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
+const parseInsidePlayersForAcolytes = (playersList) => {
+  return playersList.filter(player => (player.isInsideHall && player.role === 'ACOLYTE'));
 }
 
-const parseInsideAcolytes = (playersList) => {
+// Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
+const parseInsidePlayers = (playersList) => {
   return playersList.filter(player => player.isInsideHall);
 }
 
@@ -117,13 +111,13 @@ const PlayerItem = ({ player }) => {
   );
 };
 
-const mapAcolytesData = (acolytesArray) => {
+const mapPlayersData = (playersArray) => {
 
   // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-  return acolytesArray.map((acolyteJSON, index) => ({
+  return playersArray.map((playerJSON, index) => ({
     key: index, // Will be used in the key attribute of FlastList
-    nickname: acolyteJSON.nickname,
-    avatar: acolyteJSON.avatar,
+    nickname: playerJSON.nickname,
+    avatar: playerJSON.avatar,
   }));
 
 }
@@ -169,10 +163,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: scale(50), 
-    height: scale(50), 
-    borderRadius: scale(25), 
-    marginRight: scale(10), 
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
+    marginRight: scale(10),
     borderWidth: scale(2),
-},
+  },
 });
