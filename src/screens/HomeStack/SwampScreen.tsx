@@ -26,6 +26,7 @@ const SwampScreen = ({ navigation }) => {
   const [isMapReady, setIsMapReady] = useState(false);
   const { playerData } = usePlayerData();
   const mapRef = useRef(null);
+  const watchIdRef = useRef(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
   const userLocationRef = useRef(null);
@@ -51,6 +52,15 @@ const SwampScreen = ({ navigation }) => {
       // After artefacts are fetched, initialize map and watch position
       initializeMapAndLocation();
     });
+
+    return () => {
+      console.log("exit player");
+      socket.emit("playerLeft", { email: playerData.email });
+      if (watchIdRef.current !== null) {
+        Geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
   
   }, []); 
 
@@ -109,12 +119,7 @@ const SwampScreen = ({ navigation }) => {
     
     // Once map is initialized, start watching position
     const watchId = startWatchingPosition();
-
-    // Cleanup on unmount
-    return () => {
-      socket.emit("playerLeft", { email: playerData.email });
-      Geolocation.clearWatch(watchId);
-    };
+    watchIdRef.current = watchId;
   };
 
   const initializeMap = async () => {
@@ -196,29 +201,32 @@ const SwampScreen = ({ navigation }) => {
   };
 
   const startWatchingPosition = () => {
-    return Geolocation.watchPosition(
-        (position) => {
-            const { latitude, longitude } = position.coords;
-            setUserLocation(position.coords);
-            userLocationRef.current = { latitude, longitude };
-            userDataRef.current = {
-              ...userDataRef.current, 
-              coordinates: {latitude: position.coords.latitude, longitude: position.coords.longitude},
-            };
-
-            // Emit updated position to the server
-            socket.emit("updatePosition", {
-                coordinates: { latitude, longitude },
-                email: playerData.email,
-                avatar: playerData.avatar,
-                nickname: playerData.nickname,
-            });
-        },
-        (error) => {
-            console.error('Error getting location:', error);
-        },
-        { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
+    const watchId = Geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setUserLocation(position.coords);
+        userLocationRef.current = { latitude, longitude };
+        userDataRef.current = {
+          ...userDataRef.current, 
+          coordinates: { latitude, longitude },
+        };
+  
+        // Emit updated position to the server
+        socket.emit("updatePosition", {
+          coordinates: { latitude, longitude },
+          email: playerData.email,
+          avatar: playerData.avatar,
+          nickname: playerData.nickname,
+        });
+      },
+      (error) => {
+        console.error('Error getting location:', error);
+      },
+      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
     );
+  
+    watchIdRef.current = watchId; // Store the watchId
+    return watchId;
   };
 
   const centerMapOnUserLocation = () => {
@@ -365,7 +373,6 @@ const SwampScreen = ({ navigation }) => {
 
 
   const emitInitials = () => {
-
     // Emit initial position to the server for other users
     socket.emit("updatePosition", {
       coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
