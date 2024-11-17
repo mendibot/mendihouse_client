@@ -14,7 +14,6 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
-import PlayerMarker from '../../components/PlayerMarker';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -139,7 +138,7 @@ const SwampScreen = ({ navigation }) => {
         setLoading(false);
       },
       (error) => {
-        console.warn("High-accuracy GPS timed out, using low accuracy:", error);
+        console.log("High-accuracy GPS timed out, using low accuracy:", error);
         setLoadingMessage("Loading low-accuracy map...");
         // Fallback to lower accuracy to get a faster response
         Geolocation.getCurrentPosition(
@@ -191,7 +190,7 @@ const SwampScreen = ({ navigation }) => {
         return true;
       }
     } catch (err) {
-      console.warn(err);
+      console.log('[requestLocationPermission()]: ', err);
       return false;
     }
   };
@@ -533,7 +532,6 @@ const SwampScreen = ({ navigation }) => {
 
 
 const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePickUpArtefact}) => {
-
   return (
     <Modal
         animationType="slide"
@@ -575,6 +573,21 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
       </Modal>
   );
 }
+
+const PlayerMarker = React.memo(({ player }) => {
+  return (
+    <Marker
+      coordinate={player.coordinates}
+      title={player.nickname}
+    >
+      {player.avatar ? (
+        <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
+      ) : (
+        <View style={styles.defaultMarkerStyle} />
+      )}
+    </Marker>
+  );
+});
 
 // ---------------------- //
 // -----   STYLES   ----- //
@@ -648,4 +661,19 @@ const ModalButton = styled.TouchableOpacity`
   padding: 10px 20px;
   border-radius: 5px;
 `
+
+const styles = StyleSheet.create({
+  avatarStyle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  defaultMarkerStyle: {
+    width: 20,
+    height: 20,
+    backgroundColor: 'blue',
+    borderRadius: 10,
+  },
+});
+
 export default SwampScreen;
