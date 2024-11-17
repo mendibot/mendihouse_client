@@ -46,31 +46,7 @@ const SwampScreen = ({ navigation }) => {
   /////////////////////////////////////////////////////////
 
   useEffect(() => {
-    const fetchArtefacts = async () => {
-      try {
-        setLoadingMessage('Loading artefacts...');
-        setLoading(true);
-        await getArtefacts(setArtefacts); // Fetch artefacts and update the state
-      } catch (error) {
-        console.error('Error in obtaining artefacts:', error);
-        setLoadingMessage('Error when loading artefacts');
-      }
-    };
-  
-    const initializeMapAndLocation = async () => {
-      // Initialize the map after fetching artefacts
-      await initializeMap();
       
-      // Once map is initialized, start watching position
-      const watchId = startWatchingPosition();
-  
-      // Cleanup on unmount
-      return () => {
-        socket.emit("playerLeft", { email: playerData.email });
-        Geolocation.clearWatch(watchId);
-      };
-    };
-  
     // Fetch artefacts first
     fetchArtefacts().then(() => {
       // After artefacts are fetched, initialize map and watch position
@@ -120,9 +96,27 @@ const SwampScreen = ({ navigation }) => {
 
   ///////////////////////////////////////////////////////
 
-  // ------------------------- //
-  // -----   FUNCTIONS   ----- //
-  // ------------------------- //
+  // ------------------------------------------- //
+  // --------------   FUNCTIONS   -------------- //
+  // ------------------------------------------- //
+
+  // ---------------------------- //
+  // -----  MAP FUNCTIONS   ----- //
+  // ---------------------------- //
+
+  const initializeMapAndLocation = async () => {
+    // Initialize the map after fetching artefacts
+    await initializeMap();
+    
+    // Once map is initialized, start watching position
+    const watchId = startWatchingPosition();
+
+    // Cleanup on unmount
+    return () => {
+      socket.emit("playerLeft", { email: playerData.email });
+      Geolocation.clearWatch(watchId);
+    };
+  };
 
   const initializeMap = async () => {
     // playersRef.current = [];
@@ -168,18 +162,6 @@ const SwampScreen = ({ navigation }) => {
     );
   };
 
-  const emitInitials = () => {
-
-    // Emit initial position to the server for other users
-    socket.emit("updatePosition", {
-      coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
-      email: playerData.email,
-      avatar: playerData.avatar,
-      nickname: playerData.nickname,
-      });
-
-    socket.emit("requestOtherPositions");
-  }
 
   const requestLocationPermission = async () => {
     try {
@@ -187,10 +169,10 @@ const SwampScreen = ({ navigation }) => {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
           {
-            title: 'Permiso de Ubicación',
-            message: 'La aplicación necesita acceso a tu ubicación para mayor precisión.',
-            buttonPositive: 'Aceptar',
-            buttonNegative: 'Cancelar',
+            title: 'Location permission',
+            message: 'The app needs your location permission for greater certainty.',
+            buttonPositive: 'Accept',
+            buttonNegative: 'Cancel',
           }
         );
         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
@@ -275,56 +257,21 @@ const SwampScreen = ({ navigation }) => {
     setPlayers(prevPlayers => prevPlayers.filter(player => player.email !== email));
   };
 
-  // Function to handle sending the user's position
-  const handleOrderSendThePosition = ({ requesterId }) => {
-    // Emit current position to the server for the requester
-    socket.emit("sendPositions", {
-        coordinates: {
-            latitude: userLocationRef.current.latitude,
-            longitude: userLocationRef.current.longitude
-        },
-        email: playerData.email,
-        avatar: playerData.avatar,
-        nickname: playerData.nickname,
-        requesterId // Include the requester's ID in the data
-    });
-  };
 
-  // Function to handle receiving other players' locations
-  const handleReceiveOtherLocation = (dataReceived) => {
-    console.log("Other Location received:");
-    console.log(dataReceived);
+  // --------------------------------- //
+  // -----  ARTEFACT FUNCTIONS   ----- //
+  // --------------------------------- //
 
-    setPlayers(prevPlayers => {
-      const exists = prevPlayers.some(player => player.email === dataReceived.email);
-      if (!exists) {
-        return [...prevPlayers, dataReceived]; // Add new player to the array
-      }
-      return prevPlayers; // Return the array unchanged if player already exists
-    });
-  };
 
-  const handlePickUpArtefact = async () => {
-    if (!selectedArtefact) return;
+  const fetchArtefacts = async () => {
     try {
-  
-      console.log("Selected artefact id: ", selectedArtefact._id);
-      if (socket) {
-        socket.emit('collectArtefact', {
-          artefactId: selectedArtefact._id,
-          collected: true,
-        });
-
-        console.log('Emitted collectArtefact event');
-      }
-  
-      setModalVisible(false);
-      setSelectedArtefact(null);
-     
+      setLoadingMessage('Loading artefacts...');
+      setLoading(true);
+      await getArtefacts(setArtefacts); // Fetch artefacts and update the state
     } catch (error) {
-      console.error('Error collecting artefact:', error);
-      console.log('Error', 'There was a problem picking up the artefact.');
-    } 
+      console.error('Error in obtaining artefacts:', error);
+      setLoadingMessage('Error when loading artefacts');
+    }
   };
 
   const handleArtefactPress = (artefact) => {
@@ -402,9 +349,81 @@ const SwampScreen = ({ navigation }) => {
     return image;
   };
 
-  // -------------------------- //
-  // -----   BODY   ----------- //
-  // ------------------------- //
+
+  // ---------------------------------- //
+  // -----  SOCKET.IO FUNCTIONS   ----- //
+  // ---------------------------------- //
+
+
+  const emitInitials = () => {
+
+    // Emit initial position to the server for other users
+    socket.emit("updatePosition", {
+      coordinates: { latitude: userLocationRef.current.latitude, longitude: userLocationRef.current.longitude },
+      email: playerData.email,
+      avatar: playerData.avatar,
+      nickname: playerData.nickname,
+      });
+
+    socket.emit("requestOtherPositions");
+  }
+
+
+  // Function to handle sending the user's position
+  const handleOrderSendThePosition = ({ requesterId }) => {
+    // Emit current position to the server for the requester
+    socket.emit("sendPositions", {
+        coordinates: {
+            latitude: userLocationRef.current.latitude,
+            longitude: userLocationRef.current.longitude
+        },
+        email: playerData.email,
+        avatar: playerData.avatar,
+        nickname: playerData.nickname,
+        requesterId // Include the requester's ID in the data
+    });
+  };
+
+  // Function to handle receiving other players' locations
+  const handleReceiveOtherLocation = (dataReceived) => {
+    console.log("Other Location received:");
+    console.log(dataReceived);
+
+    setPlayers(prevPlayers => {
+      const exists = prevPlayers.some(player => player.email === dataReceived.email);
+      if (!exists) {
+        return [...prevPlayers, dataReceived]; // Add new player to the array
+      }
+      return prevPlayers; // Return the array unchanged if player already exists
+    });
+  };
+
+  const handlePickUpArtefact = async () => {
+    if (!selectedArtefact) return;
+    try {
+  
+      console.log("Selected artefact id: ", selectedArtefact._id);
+      if (socket) {
+        socket.emit('collectArtefact', {
+          artefactId: selectedArtefact._id,
+          collected: true,
+        });
+
+        console.log('Emitted collectArtefact event');
+      }
+  
+      setModalVisible(false);
+      setSelectedArtefact(null);
+     
+    } catch (error) {
+      console.error('Error collecting artefact:', error);
+      console.log('Error', 'There was a problem picking up the artefact.');
+    } 
+  };
+
+  // -------------------- //
+  // -----   BODY   ----- //
+  // -------------------- //
 
   if (loading) {
     return <CustomSpinner loading={loading} />;
@@ -427,6 +446,7 @@ const SwampScreen = ({ navigation }) => {
          showsUserLocation={false}
          showsMyLocationButton={false}
        >
+
         {/* User Marker */}
         <PlayerMarker player={userDataRef.current} />
 
@@ -510,7 +530,7 @@ const SwampScreen = ({ navigation }) => {
 };
 
 // ---------------------- //
-// -----   ESTILOS   ----- //
+// -----   STYLES   ----- //
 // ---------------------- //
 
 const MapContainer = styled.View`
@@ -518,7 +538,7 @@ const MapContainer = styled.View`
   position: relative;
 `;
 
-/* ---- Botón de centrar ---- */
+/* ---- Button to center map ---- */
 const CenterButton = styled.TouchableOpacity`
   position: absolute;
   bottom: 69px;
@@ -530,7 +550,7 @@ const CenterButton = styled.TouchableOpacity`
   border-radius: 30px;
 `;
 
-/* ---- Bolsa de ingredientes ---- */
+/* ---- Ingredients pouch ---- */
 const IngredientsPouch = styled.View`
   width: 100%;
   height: 15%;
@@ -547,7 +567,7 @@ const IngredientContainer = styled.View`
   background: ${BLUE_BACKGROUND};
 `;
 
-/* ---- Estilos adicionales ----*/
+/* ---- Additional styles ----*/
 const styles = StyleSheet.create({
   mapViewStyle: {
     width: "100%",
