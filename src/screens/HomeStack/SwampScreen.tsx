@@ -472,13 +472,22 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Player Markers */}
-        {players && players.length > 0 &&
-          players.map(player => (
-            player?.role === "ACOLYTE" && (
-              <PlayerMarker key={`player-${player.email}`} player={player} />
-            )
-          ))
-        }
+        {/* {players && players.length > 0 && */}
+        {players.map((player, index) => {
+          console.log(`Rendering marker for player: ${player.nickname}`, player.coordinates);
+          return (
+            <Marker
+              key={player.email}
+              coordinate={player.coordinates}
+              title={player.nickname}
+            >
+              <Image
+                source={{ uri: player.avatar }}
+                style={{ width: 50, height: 50, borderRadius: 25 }}
+              />
+            </Marker>
+          );
+        })}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
          {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
