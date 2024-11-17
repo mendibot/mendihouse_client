@@ -380,6 +380,7 @@ const SwampScreen = ({ navigation }) => {
         email: playerData.email,
         avatar: playerData.avatar,
         nickname: playerData.nickname,
+        role: playerData.role,
         requesterId // Include the requester's ID in the data
     });
   };
@@ -447,18 +448,23 @@ const SwampScreen = ({ navigation }) => {
          showsMyLocationButton={false}
        >
 
-        {/* User Marker */}
-        <PlayerMarker player={userDataRef.current} />
+        {/* Current Player Marker */}
+        {playerData?.role === "ACOLYTE" && (
+          <PlayerMarker player={userDataRef.current} />
+        )}
 
         {/* Player Markers */}
         {players && players.length > 0 &&
           players.map(player => (
-            <PlayerMarker key={`player-${player.email}`} player={player} />
+            player?.role === "ACOLYTE" && (
+              <PlayerMarker key={`player-${player.email}`} player={player} />
+            )
           ))
         }
 
-         {/*Artefacts marker */}
-         {artefacts
+        {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
+         {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
+          artefacts
            .filter(artefact => !artefact.collected)
            .map(artefact => (
              <Marker
@@ -471,60 +477,70 @@ const SwampScreen = ({ navigation }) => {
                image={getArtefactImage(artefact.name)}
                onPress={() => handleArtefactPress(artefact)}
              />
-           ))}
+            )))}
        </MapView>
-     )}
+      )}
 
+      {playerData?.role === "ACOLYTE" && (
         <CenterButton onPress={centerMapOnUserLocation}>
           <FontAwesome name="location-arrow" size={40} color={"white"} />
         </CenterButton>
-      </MapContainer>
+      )}
 
-      {/* Modal to confirm artefact pickup */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(false);
-        }}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalView}>
-          {selectedArtefact && (
-              <KaotikaText style={styles.modalText}>
-                Do you want to pick up {selectedArtefact.name}?
-              </KaotikaText>
-            )}
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={[styles.button, styles.buttonYes]}
-                onPress={handlePickUpArtefact}
-              >
-                <KaotikaText style={styles.buttonText}>Yes</KaotikaText>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.button, styles.buttonNo]}
-                onPress={() => setModalVisible(false)}
-              >
-                <KaotikaText style={styles.buttonText}>No</KaotikaText>
-              </TouchableOpacity>
-            </View>
+    </MapContainer>
+
+    {/* Modal to confirm artefact pickup */}
+    <Modal
+      animationType="slide"
+      transparent={true}
+      visible={modalVisible}
+      onRequestClose={() => {
+        setModalVisible(false);
+      }}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalView}>
+        {selectedArtefact && (
+            <KaotikaText style={styles.modalText}>
+              Do you want to pick up {selectedArtefact.name}?
+            </KaotikaText>
+          )}
+          <View style={styles.modalButtons}>
+            <TouchableOpacity
+              style={[styles.button, styles.buttonYes]}
+              onPress={handlePickUpArtefact}
+            >
+              <KaotikaText style={styles.buttonText}>Yes</KaotikaText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.button, styles.buttonNo]}
+              onPress={() => setModalVisible(false)}
+            >
+              <KaotikaText style={styles.buttonText}>No</KaotikaText>
+            </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+      </View>
+    </Modal>
 
-      <IngredientsPouch>
-  {artefactPouch.map((artefact, index) => (
-    <IngredientContainer key={artefact._id}>
-      <Image source={getArtefactImage(artefact.name)} style={styles.ingredientImage} />
-    </IngredientContainer>
-  ))}
-  {/* Renderizar vacíos si hay menos de 4 artefactos */}
-  {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
-    <IngredientContainer key={`empty-${index}`} />
-  ))}
-</IngredientsPouch>
+    {playerData?.role === "ACOLYTE" && (
+      <ArtifactsPouch>
+        {artefactPouch.map((artefact, index) => (
+          <ArtifactsContainer key={artefact._id}>
+            <ArtifactImage source={getArtefactImage(artefact.name)} />
+          </ArtifactsContainer>
+        ))}
+
+        {/* Render the empty slots */}
+        {artefactPouch.length < 4 && Array.from({ length: 4 - artefactPouch.length }).map((_, index) => (
+          <ArtifactsContainer key={`empty-${index}`}>
+            <ArtifactImage source={require('../../assets/img/InterrogationSign.png')} />
+          </ArtifactsContainer>
+        ))}
+
+      </ArtifactsPouch>
+    )}
+
     </SafeAreaView>
   );
 };
@@ -551,7 +567,7 @@ const CenterButton = styled.TouchableOpacity`
 `;
 
 /* ---- Ingredients pouch ---- */
-const IngredientsPouch = styled.View`
+const ArtifactsPouch = styled.View`
   width: 100%;
   height: 15%;
   background: black;
@@ -560,12 +576,17 @@ const IngredientsPouch = styled.View`
   justify-content: space-around;
   align-items: center;
 `;
-const IngredientContainer = styled.View`
+const ArtifactsContainer = styled.View`
   width: 25%;
   height: 100%;
   border: 1px solid ${MAIN_BORDER_COLOR};
   background: ${BLUE_BACKGROUND};
 `;
+
+const ArtifactImage = styled.Image`
+  width: 80%;
+  resizeMode: contain;
+`
 
 /* ---- Additional styles ----*/
 const styles = StyleSheet.create({
