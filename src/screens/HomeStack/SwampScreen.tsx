@@ -15,6 +15,7 @@ import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
 import MapStyle from '../../assets/map/map_style';
+import FastImage from 'react-native-fast-image';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -583,20 +584,36 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
   );
 }
 
-const PlayerMarker = (({ player }) => {
+
+const PlayerMarker = ({ player }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  const handleOnLoadEnd = () => setImageLoaded(true);
+
+  const hasValidAvatar = player.avatar && typeof player.avatar === 'string' && player.avatar.length > 0;
+
   return (
     <Marker
       coordinate={player.coordinates}
       title={player.nickname}
+      tracksViewChanges={!imageLoaded}
     >
-      {player.avatar ? (
-        <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
+      {hasValidAvatar ? (
+        <View>
+          <Image
+            source={{ uri: player.avatar }}
+            style={styles.avatarStyle}
+            onLoadEnd={handleOnLoadEnd}
+            resizeMode="cover"
+          />
+        </View>
       ) : (
         <View style={styles.defaultMarkerStyle} />
       )}
     </Marker>
   );
-});
+};
+
 
 // ---------------------- //
 // -----   STYLES   ----- //
@@ -676,6 +693,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+    opacity: 1,
   },
   defaultMarkerStyle: {
     width: 20,
