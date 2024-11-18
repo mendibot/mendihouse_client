@@ -14,6 +14,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
+import MapStyle from '../../assets/map/map_style';
 import { scale } from '../../utils/scaling';
 
 const artefactImages = {
@@ -39,6 +40,7 @@ const SwampScreen = ({ navigation }) => {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
   const [artefactPouch, setArtefactPouch] = useState([]);
+
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -218,6 +220,7 @@ const SwampScreen = ({ navigation }) => {
           email: playerData.email,
           avatar: playerData.avatar,
           nickname: playerData.nickname,
+          role: playerData.role,
         });
       },
       (error) => {
@@ -311,9 +314,14 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-  const handleUpdatedArtefact = ({ artefactId, collected }) => {
+  const handleUpdatedArtefact = ({ artefactId, collected, artefactName }) => {
+
     console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
     console.log("updatedArtefact received");
+    
+    if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
+      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.SHORT);
+    }
   
     setArtefacts(prevArtefacts => {
       const updatedArtefacts = prevArtefacts.map(artefact =>
@@ -380,7 +388,8 @@ const SwampScreen = ({ navigation }) => {
       email: playerData.email,
       avatar: playerData.avatar,
       nickname: playerData.nickname,
-      });
+      role: playerData.role,
+    });
 
     socket.emit("requestOtherPositions");
   }
@@ -465,6 +474,7 @@ const SwampScreen = ({ navigation }) => {
           }}
           showsUserLocation={false}
           showsMyLocationButton={false}
+          customMapStyle={MapStyle}
         >
 
         {/* Current Player Marker */}
@@ -473,22 +483,9 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Player Markers */}
-        {/* {players && players.length > 0 && */}
-        {players.map((player, index) => {
-          console.log(`Rendering marker for player: ${player.nickname}`, player.coordinates);
-          return (
-            <Marker
-              key={player.email}
-              coordinate={player.coordinates}
-              title={player.nickname}
-            >
-              <Image
-                source={{ uri: player.avatar }}
-                style={{ width: scale(40), height: scale(40), borderRadius: scale(25) }}
-              />
-            </Marker>
-          );
-        })}
+        {players.filter(player => player?.role === "ACOLYTE").map((player, index) =>
+          <PlayerMarker key={index} player={player} />
+        )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
          {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
@@ -591,7 +588,7 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
   );
 }
 
-const PlayerMarker = React.memo(({ player }) => {
+const PlayerMarker = (({ player }) => {
   return (
     <Marker
       coordinate={player.coordinates}
