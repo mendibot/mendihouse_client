@@ -32,6 +32,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         // Filter the array of players depending on the role of the user player
         playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) :
+        (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
           parseInsidePlayers(playersList);
 
         // Get only the necessary data from the players that are inside of the Hall
@@ -90,6 +91,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 const parseInsidePlayersForAcolytes = (playersList) => {
   return playersList.filter(player => (player.isInsideHall && player.role === 'ACOLYTE'));
 }
+
+// Function that filters the players array for the Villain, is going to return the players with the role 'Acolyte' and 'Villain' that are inside the Hall
+const parseInsidePlayersForVillain = (playersList) => {
+  return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'VILLAIN')));
+}
+
+
 
 // Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
 const parseInsidePlayers = (playersList) => {
