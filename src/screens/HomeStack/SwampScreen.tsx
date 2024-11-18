@@ -313,9 +313,14 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-  const handleUpdatedArtefact = ({ artefactId, collected }) => {
+  const handleUpdatedArtefact = ({ artefactId, collected, artefactName }) => {
+
     console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
     console.log("updatedArtefact received");
+    
+    if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
+      ToastAndroid.show(`The artefact ${artefactName} has been collected bt an acolyte`, ToastAndroid.SHORT);
+    }
   
     setArtefacts(prevArtefacts => {
       const updatedArtefacts = prevArtefacts.map(artefact =>
