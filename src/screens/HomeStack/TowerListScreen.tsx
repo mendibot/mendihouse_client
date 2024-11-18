@@ -65,7 +65,7 @@ export default function TowerListScreen() {
           />
           </View>
         :
-        <KaotikaText fontSize={scale(40)} style={{padding: scale(10)}}>There are no Acolytes inside the tower.</KaotikaText>
+        <KaotikaText fontSize={40} style={{padding: scale(10)}}>There are no Acolytes inside the tower.</KaotikaText>
       }
     </KaotikaBackground>
   );
@@ -100,7 +100,7 @@ const AcolyteItem = ({ acolyte }) => {
               style={styles.image}
               onError={() => setImageError(true)}
           />
-          <KaotikaText fontSize={scale(25)}>{acolyte.nickname}</KaotikaText>
+          <KaotikaText fontSize={25}>{acolyte.nickname}</KaotikaText>
       </ItemContainer>
   );
 };

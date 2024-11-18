@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View, ImageBackground, Modal , Text, ActivityIndicator} from 'react-native';
 import { useLoading } from '../context/LoadingContext';
 import KaotikaText from './KaotikaText';
+import { scale } from '../utils/scaling';
 
 const CustomSpinner = () => {
   const { loading, loadingMessage } = useLoading();
@@ -47,6 +48,8 @@ const styles = StyleSheet.create({
   textContainer: {
     height: '10%',
     alignItems: 'center',
+    paddingHorizontal: scale(50),
+    marginBottom: scale(10),
   },
 });
 
