@@ -226,7 +226,7 @@ const SwampScreen = ({ navigation }) => {
       (error) => {
         console.error('Error getting location:', error);
       },
-      { enableHighAccuracy: true, distanceFilter: 15, interval: 5000, timeout: 60000 }
+      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
     );
   
     watchIdRef.current = watchId; // Store the watchId
@@ -488,21 +488,29 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
-         {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
-          artefacts
-           .filter(artefact => !artefact.collected)
-           .map(artefact => (
-             <Marker
-               key={artefact._id}
-               coordinate={{
-                 latitude: artefact.coordinates.latitude,
-                 longitude: artefact.coordinates.longitude,
-               }}
-               title={artefact.name}
-               image={getArtefactImage(artefact.name)}
-               onPress={() => handleArtefactPress(artefact)}
-             />
-            )))}
+        {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
+  artefacts
+    .filter(artefact => !artefact.collected)
+    .map(artefact => (
+      <Marker
+        key={artefact._id}
+        coordinate={{
+          latitude: artefact.coordinates.latitude,
+          longitude: artefact.coordinates.longitude,
+        }}
+        title={artefact.name}
+        onPress={() => handleArtefactPress(artefact)}
+      >
+        {/* Custom Icon */}
+        <View style={{ alignItems: 'center' }}>
+          <Image
+            source={getArtefactImage(artefact.name)}
+            style={styles.artefactIcon}
+          />
+        </View>
+      </Marker>
+    ))
+)}
        </MapView>
       )}
 
@@ -688,6 +696,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'blue',
     borderRadius: 10,
   },
+  artefactIcon: {
+    width: scale(50), 
+    height: scale(50), 
+    resizeMode: 'contain'
+  }
 });
 
 export default SwampScreen;
