@@ -88,7 +88,7 @@ const MapStyle = [
         "elementType": "labels.text.fill",
         "stylers": [
             {
-                "color": "#2f00ff"
+                "color": "#f6bb76"
             }
         ]
     },
