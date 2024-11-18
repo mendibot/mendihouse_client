@@ -32,8 +32,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         // Filter the array of players depending on the role of the user player
         playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) :
-          (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
-            parseInsidePlayers(playersList);
+                      (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
+                      parseInsidePlayers(playersList);
 
         // Get only the necessary data from the players that are inside of the Hall
         const playersMappedList = mapPlayersData(playersList);
@@ -52,7 +52,12 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
     setLoading(true);
     setLoadingMessage('Fetching players inside The Ancient Hall Of Sages');
-    socket.emit('refreshAncientHallOfSagesListForPlayers');
+    socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: true});
+
+    return () => {
+      socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: false});
+    };
+
   }, []);
 
   if (loading) {

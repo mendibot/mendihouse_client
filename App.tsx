@@ -96,6 +96,7 @@ function AppContent() {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
+  const navigation = useNavigation();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -110,14 +111,10 @@ function AppContent() {
           setLoadingMessage('Getting player data...');
           setLoading(true);
           await getPlayerData(authUser.email, setPlayerData);
-          setLoading(false);
+          setLoading(false); // Cambiar esto para que se vea bien cuando el player se va a la pantalla de Hall of Sages
         }
 
-        if (playerData) {
-          setLoading(false);
-        }
-
-      } catch (error) {
+        } catch (error) {
         console.log("Error getting playerData :", error);
       }
     })();
@@ -125,8 +122,14 @@ function AppContent() {
 
   // Update the role each time 'playerData' state is changed
   useEffect(() => {
-    if (playerData?.role) {
-      savePlayerRole(playerData.role);
+    if (playerData) {
+
+      if (playerData?.role) {
+        savePlayerRole(playerData.role);
+      }
+      if (playerData?.isInsideHall) {
+        navigation.navigate('Ancient Hall Of Sages');
+      }
     }
   }, [playerData]);
 
