@@ -14,6 +14,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
+import { scale } from '../../utils/scaling';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -680,9 +681,9 @@ const ModalButton = styled.TouchableOpacity`
 
 const styles = StyleSheet.create({
   avatarStyle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: scale(40),
+    height: scale(40),
+    borderRadius: scale(20),
   },
   defaultMarkerStyle: {
     width: 20,
