@@ -223,8 +223,8 @@ const styles = StyleSheet.create({
     left: scale(50),
   },
   hallPosition: {
-    bottom: scale(540),
-    left: scale(145),
+    bottom: scale(340),
+    left: scale(185),
   },
   icon: {
     width: scale(82),

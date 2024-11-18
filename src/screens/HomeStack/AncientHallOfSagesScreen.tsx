@@ -78,7 +78,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             />
           </View>
           :
-          <KaotikaText fontSize={40} style={{ padding: 10 }}>You don't see anyone on the Hall</KaotikaText>
+          <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
       }
     </KaotikaBackground>
   );
