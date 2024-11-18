@@ -43,7 +43,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
     return () => {
       if (socket) {
-        socket.emit('refreshAncientHallOfSagesListForPlayers');
         socket.off('refreshAncientHallOfSagesList');
       }
     };

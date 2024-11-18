@@ -6,7 +6,7 @@ import { io } from 'socket.io-client';
 import { SERVER_URL } from '@env';
 
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
-import messaging from '@react-native-firebase/messaging';
+import messaging, { setAPNSToken } from '@react-native-firebase/messaging';
 import { navigationRef } from './src/utils/navigationRef';
 
 // -- REACT NAVIGATION -- //
@@ -106,15 +106,10 @@ function AppContent() {
   useEffect(() => {
     (async () => {
       try {
-        
         if (authUser && !playerData) {
-          setLoadingMessage('Getting player data...');
-          setLoading(true);
-          await getPlayerData(authUser.email, setPlayerData);
-          setLoading(false); // Cambiar esto para que se vea bien cuando el player se va a la pantalla de Hall of Sages
+          await getPlayerData(authUser.email, setPlayerData, setLoading, setLoadingMessage);
         }
-
-        } catch (error) {
+      } catch (error) {
         console.log("Error getting playerData :", error);
       }
     })();
