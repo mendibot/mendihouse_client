@@ -576,13 +576,13 @@ const getActiveRouteName = (state) => {
 };
 
 
-function Header({ options, navigation }) {
+function Header({ navigation }) {
 
   const state = navigation.getState();
   const routeName = getActiveRouteName(state);
 
   // Hide Header in certain screens.
-  const hideTabBarRoutes = [''];
+  const hideTabBarRoutes = ['WelcomeScreen'];
 
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
