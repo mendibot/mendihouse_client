@@ -32,11 +32,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         // Filter the array of players depending on the role of the user player
         playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) :
-          parseInsidePlayers(playersList);
+          (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
+            parseInsidePlayers(playersList);
 
         // Get only the necessary data from the players that are inside of the Hall
         const playersMappedList = mapPlayersData(playersList);
         setAcolytes(playersMappedList);
+        setLoading(false);
       });
     }
     return () => {
@@ -48,6 +50,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   }, [socket]);
 
   useEffect(() => {
+    setLoading(true);
+    setLoadingMessage('Fetching players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers');
   }, []);
 
@@ -72,7 +76,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
               keyExtractor={item => item.key}
               numColumns={2}
             />
-            <KaotikaText >Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
           <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
@@ -91,13 +94,20 @@ const parseInsidePlayersForAcolytes = (playersList) => {
   return playersList.filter(player => (player.isInsideHall && player.role === 'ACOLYTE'));
 }
 
+// Function that filters the players array for the Villain, is going to return the players with the role 'Acolyte' and 'Villain' that are inside the Hall
+const parseInsidePlayersForVillain = (playersList) => {
+  return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'VILLAIN')));
+}
+
+
+
 // Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
 const parseInsidePlayers = (playersList) => {
   return playersList.filter(player => player.isInsideHall);
 }
 
 // Component for each item of the list
-const PlayerItem = ({ player }) => { 
+const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
   const { playerData } = usePlayerData();
   
@@ -138,18 +148,16 @@ const ItemContainer = styled.View`
   align-items:center;
   justify-content:center;
   margin: ${scale(5)}px;
-  padding: ${scale(7)}px;
-  border: 1px solid rgb(205 168 130);
+  padding: ${scale(10)}px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px; 
   background: #232428;
 `
 
-const Avatar = styled.Image`
+const Avatar = styled.Image`  
   width: ${scale(50)}px; 
   height: ${scale(50)}px; 
   borderRadius: ${scale(25)}px; 
-  marginRight: ${scale(10)}px;
-  borderWidth: ${scale(2)}px;
 `
 
 const styles = StyleSheet.create({
@@ -165,6 +173,7 @@ const styles = StyleSheet.create({
     padding: scale(20),
   },
   flatListContainer: {
+    flex:1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -172,7 +181,6 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     borderRadius: scale(25),
-    marginRight: scale(10),
     borderWidth: scale(2),
   },
 });

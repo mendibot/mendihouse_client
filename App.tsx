@@ -105,7 +105,7 @@ function AppContent() {
   useEffect(() => {
     (async () => {
       try {
-        if (!playerData) {
+        if (authUser && !playerData) {
           setLoadingMessage('Getting player data...');
           setLoading(true);
           await getPlayerData(authUser.email, setPlayerData);
