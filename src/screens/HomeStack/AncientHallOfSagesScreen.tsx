@@ -75,7 +75,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             <KaotikaText >Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
-          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
+          <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
       }
     </KaotikaBackground>
   );
@@ -109,9 +109,9 @@ const PlayerItem = ({ player }) => {
           onError={() => setImageError(true)}
         />
         {(playerData.nickname === player.nickname) ?
-          <KaotikaText fontSize={scale(25)}>You</KaotikaText>
+          <KaotikaText fontSize={25}>You</KaotikaText>
           :
-          <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
+          <KaotikaText fontSize={25}>{player.nickname}</KaotikaText>
         }
       </ItemContainer>
     );
