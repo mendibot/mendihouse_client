@@ -226,7 +226,7 @@ const SwampScreen = ({ navigation }) => {
       (error) => {
         console.error('Error getting location:', error);
       },
-      { enableHighAccuracy: true, distanceFilter: 15, interval: 5000, timeout: 60000 }
+      { enableHighAccuracy: true, distanceFilter: 4, interval: 5000, timeout: 60000 }
     );
   
     watchIdRef.current = watchId; // Store the watchId
