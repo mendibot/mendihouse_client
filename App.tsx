@@ -93,7 +93,7 @@ export default function App() {
 
 function AppContent() {
   const { playerData, setPlayerData } = usePlayerData();
-  const { setLoading, setLoadingMessage } = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
 
@@ -105,12 +105,18 @@ function AppContent() {
   useEffect(() => {
     (async () => {
       try {
+        
         if (authUser && !playerData) {
           setLoadingMessage('Getting player data...');
           setLoading(true);
           await getPlayerData(authUser.email, setPlayerData);
           setLoading(false);
         }
+
+        if (playerData) {
+          setLoading(false);
+        }
+
       } catch (error) {
         console.log("Error getting playerData :", error);
       }
