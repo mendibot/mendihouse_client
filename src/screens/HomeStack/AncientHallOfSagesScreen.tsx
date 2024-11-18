@@ -38,6 +38,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         // Get only the necessary data from the players that are inside of the Hall
         const playersMappedList = mapPlayersData(playersList);
         setAcolytes(playersMappedList);
+        setLoading(false);
       });
     }
     return () => {
@@ -49,6 +50,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   }, [socket]);
 
   useEffect(() => {
+    setLoading(true);
+    setLoadingMessage('Fetching players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers');
   }, []);
 
@@ -73,7 +76,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
               keyExtractor={item => item.key}
               numColumns={2}
             />
-            <KaotikaText>Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
           <KaotikaText fontSize={40} style={{ padding: 10 }}>You don't see anyone on the Hall</KaotikaText>
