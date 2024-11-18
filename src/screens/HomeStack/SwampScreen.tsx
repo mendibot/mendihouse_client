@@ -219,6 +219,7 @@ const SwampScreen = ({ navigation }) => {
           email: playerData.email,
           avatar: playerData.avatar,
           nickname: playerData.nickname,
+          role: playerData.role,
         });
       },
       (error) => {
