@@ -379,7 +379,8 @@ const SwampScreen = ({ navigation }) => {
       email: playerData.email,
       avatar: playerData.avatar,
       nickname: playerData.nickname,
-      });
+      role: playerData.role,
+    });
 
     socket.emit("requestOtherPositions");
   }
@@ -472,21 +473,10 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Player Markers */}
-        {/* {players && players.length > 0 && */}
         {players.map((player, index) => {
-          console.log(`Rendering marker for player: ${player.nickname}`, player.coordinates);
-          return (
-            <Marker
-              key={player.email}
-              coordinate={player.coordinates}
-              title={player.nickname}
-            >
-              <Image
-                source={{ uri: player.avatar }}
-                style={{ width: 50, height: 50, borderRadius: 25 }}
-              />
-            </Marker>
-          );
+          {player?.role === "ACOLYTE" && (
+            <PlayerMarker player={player} />
+          )}
         })}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
@@ -590,7 +580,7 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
   );
 }
 
-const PlayerMarker = React.memo(({ player }) => {
+const PlayerMarker = (({ player }) => {
   return (
     <Marker
       coordinate={player.coordinates}
