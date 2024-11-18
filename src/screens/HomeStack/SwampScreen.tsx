@@ -223,7 +223,7 @@ const SwampScreen = ({ navigation }) => {
       (error) => {
         console.error('Error getting location:', error);
       },
-      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
+      { enableHighAccuracy: true, distanceFilter: 500, interval: 5000, timeout: 60000 }
     );
   
     watchIdRef.current = watchId; // Store the watchId
@@ -484,7 +484,7 @@ const SwampScreen = ({ navigation }) => {
             >
               <Image
                 source={{ uri: player.avatar }}
-                style={{ width: 50, height: 50, borderRadius: 25 }}
+                style={{ width: scale(40), height: scale(40), borderRadius: scale(25) }}
               />
             </Marker>
           );
@@ -681,9 +681,9 @@ const ModalButton = styled.TouchableOpacity`
 
 const styles = StyleSheet.create({
   avatarStyle: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: scale(20),
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
   },
   defaultMarkerStyle: {
     width: 20,

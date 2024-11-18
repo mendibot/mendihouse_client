@@ -159,14 +159,17 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   oldSchoolPosition: {
+    width: scale(90),
     bottom: scale(210),
     right: scale(130),
   },
   towerPosition: {
+    width: scale(90),
     bottom: scale(350),
     right: scale(245),
   },
   swampPosition: {
+    width: scale(90),
     bottom: scale(350),
     left: scale(245),
   },
@@ -177,7 +180,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 23,
+    fontSize: scale(23),
     marginTop: scale(-10), 
   },
 });

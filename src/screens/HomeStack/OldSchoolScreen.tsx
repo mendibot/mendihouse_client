@@ -218,13 +218,14 @@ const styles = StyleSheet.create({
     left: scale(112),
   },
   laboratoryPosition: {
-    // width: scale(150),
+    width: scale(150),
     bottom: scale(350),
     left: scale(50),
   },
   hallPosition: {
+    width: scale(150),
     bottom: scale(340),
-    left: scale(185),
+    left: scale(205),
   },
   icon: {
     width: scale(82),
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 23,
+    fontSize: scale(23),
     marginTop: scale(-10), 
   },
 });
