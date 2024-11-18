@@ -32,8 +32,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         // Filter the array of players depending on the role of the user player
         playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) :
-        (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
-          parseInsidePlayers(playersList);
+          (playerData.role === 'VILLAIN') ? parseInsidePlayersForVillain(playersList) :
+            parseInsidePlayers(playersList);
 
         // Get only the necessary data from the players that are inside of the Hall
         const playersMappedList = mapPlayersData(playersList);
@@ -105,25 +105,25 @@ const parseInsidePlayers = (playersList) => {
 }
 
 // Component for each item of the list
-const PlayerItem = ({ player }) => { 
+const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
   const { playerData } = usePlayerData();
-  
-    return (
-      <ItemContainer>
-        <Avatar
-          source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
-          style={styles.image}
-          onError={() => setImageError(true)}
-        />
-        {(playerData.nickname === player.nickname) ?
-          <KaotikaText fontSize={scale(25)}>You</KaotikaText>
-          :
-          <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
-        }
-      </ItemContainer>
-    );
-  };
+
+  return (
+    <ItemContainer>
+      <Avatar
+        source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
+        style={styles.image}
+        onError={() => setImageError(true)}
+      />
+      {(playerData.nickname === player.nickname) ?
+        <KaotikaText fontSize={scale(25)}>You</KaotikaText>
+        :
+        <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
+      }
+    </ItemContainer>
+  );
+};
 
 const mapPlayersData = (playersArray) => {
 
