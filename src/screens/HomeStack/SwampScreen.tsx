@@ -16,6 +16,8 @@ import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
 import MapStyle from '../../assets/map/map_style';
 import FastImage from 'react-native-fast-image';
+import { scale } from '../../utils/scaling';
+
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -40,7 +42,7 @@ const SwampScreen = ({ navigation }) => {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
   const [artefactPouch, setArtefactPouch] = useState([]);
-  
+
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -220,12 +222,13 @@ const SwampScreen = ({ navigation }) => {
           email: playerData.email,
           avatar: playerData.avatar,
           nickname: playerData.nickname,
+          role: playerData.role,
         });
       },
       (error) => {
         console.error('Error getting location:', error);
       },
-      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
+      { enableHighAccuracy: true, distanceFilter: 15, interval: 5000, timeout: 60000 }
     );
   
     watchIdRef.current = watchId; // Store the watchId
@@ -313,9 +316,14 @@ const SwampScreen = ({ navigation }) => {
     }
   };
 
-  const handleUpdatedArtefact = ({ artefactId, collected }) => {
+  const handleUpdatedArtefact = ({ artefactId, collected, artefactName }) => {
+
     console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
     console.log("updatedArtefact received");
+    
+    if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
+      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.SHORT);
+    }
   
     setArtefacts(prevArtefacts => {
       const updatedArtefacts = prevArtefacts.map(artefact =>
@@ -477,10 +485,8 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Player Markers */}
-        {players.map((player, index) =>
-          {player?.role === "ACOLYTE" && (
-            <PlayerMarker key={index} player={player} />
-          )}
+        {players.filter(player => player?.role === "ACOLYTE").map((player, index) =>
+          <PlayerMarker key={index} player={player} />
         )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
@@ -690,10 +696,10 @@ const ModalButton = styled.TouchableOpacity`
 
 const styles = StyleSheet.create({
   avatarStyle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     opacity: 1,
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
   },
   defaultMarkerStyle: {
     width: 20,
