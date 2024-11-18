@@ -574,11 +574,10 @@ function TabBar({ state, descriptors, navigation }) {
 
 const getActiveRouteName = (state) => {
   let route = state.routes[state.index];
-
   while (route.state) {
     route = route.state.routes[route.state.index];
   }
-  return route.name;
+  return route.name === 'HomeStack' ? 'Old School' : route.name;
 };
 
 
