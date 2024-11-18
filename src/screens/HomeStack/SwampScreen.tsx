@@ -130,7 +130,7 @@ const SwampScreen = ({ navigation }) => {
     const hasPermission = await requestLocationPermission();
     if (!hasPermission) return;
 
-    setLoadingMessage("Loading high-accuracy map...");
+    setLoadingMessage("Loading map...");
   
     // Attempt high-accuracy location with a timeout, then fall back if it takes too long
     Geolocation.getCurrentPosition(
@@ -147,7 +147,7 @@ const SwampScreen = ({ navigation }) => {
       },
       (error) => {
         console.log("High-accuracy GPS timed out, using low accuracy:", error);
-        setLoadingMessage("Loading low-accuracy map...");
+        setLoadingMessage("Loading map...");
         // Fallback to lower accuracy to get a faster response
         Geolocation.getCurrentPosition(
           (position) => {
@@ -289,7 +289,7 @@ const SwampScreen = ({ navigation }) => {
 
     // If the player is not an acolyte do not allow to pick up.
     if (playerData?.role != "ACOLYTE") {
-      ToastAndroid.show('Artifacts can only be collected by Acolytes', ToastAndroid.SHORT);
+      ToastAndroid.show('Artifacts can only be collected by acolytes', ToastAndroid.SHORT);
       return
     }
 
@@ -466,6 +466,7 @@ const SwampScreen = ({ navigation }) => {
          <MapView
           ref={mapRef}
           style={StyleSheet.absoluteFillObject}
+          toolbarEnabled={false}
           initialRegion={{
             latitude: userLocation.latitude,
             longitude: userLocation.longitude,
