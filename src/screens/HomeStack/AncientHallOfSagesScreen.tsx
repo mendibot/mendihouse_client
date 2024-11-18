@@ -73,10 +73,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
               keyExtractor={item => item.key}
               numColumns={2}
             />
-            <KaotikaText >Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
+            <KaotikaText>Acolytes inside the Ancient Hall Of Sages.</KaotikaText>
           </View>
           :
-          <KaotikaText fontSize={scale(40)} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
+          <KaotikaText fontSize={40} style={{ padding: 10 }}>You don't see anyone on the Hall</KaotikaText>
       }
     </KaotikaBackground>
   );
@@ -108,22 +108,22 @@ const parseInsidePlayers = (playersList) => {
 const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
   const { playerData } = usePlayerData();
-
-  return (
-    <ItemContainer>
-      <Avatar
-        source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
-        style={styles.image}
-        onError={() => setImageError(true)}
-      />
-      {(playerData.nickname === player.nickname) ?
-        <KaotikaText fontSize={scale(25)}>You</KaotikaText>
-        :
-        <KaotikaText fontSize={scale(25)}>{player.nickname}</KaotikaText>
-      }
-    </ItemContainer>
-  );
-};
+  
+    return (
+      <ItemContainer>
+        <Avatar
+          source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
+          style={styles.image}
+          onError={() => setImageError(true)}
+        />
+        {(playerData.nickname === player.nickname) ?
+          <KaotikaText fontSize={25}>You</KaotikaText>
+          :
+          <KaotikaText fontSize={25}>{player.nickname}</KaotikaText>
+        }
+      </ItemContainer>
+    );
+  };
 
 const mapPlayersData = (playersArray) => {
 
@@ -146,18 +146,16 @@ const ItemContainer = styled.View`
   align-items:center;
   justify-content:center;
   margin: ${scale(5)}px;
-  padding: ${scale(7)}px;
-  border: 1px solid rgb(205 168 130);
+  padding: ${scale(10)}px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px; 
   background: #232428;
 `
 
-const Avatar = styled.Image`
+const Avatar = styled.Image`  
   width: ${scale(50)}px; 
   height: ${scale(50)}px; 
   borderRadius: ${scale(25)}px; 
-  marginRight: ${scale(10)}px;
-  borderWidth: ${scale(2)}px;
 `
 
 const styles = StyleSheet.create({
@@ -173,6 +171,7 @@ const styles = StyleSheet.create({
     padding: scale(20),
   },
   flatListContainer: {
+    flex:1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -180,7 +179,6 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     borderRadius: scale(25),
-    marginRight: scale(10),
     borderWidth: scale(2),
   },
 });
