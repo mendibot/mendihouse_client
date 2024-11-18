@@ -14,6 +14,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
+import MapStyle from '../../assets/map/map_style';
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -38,6 +39,7 @@ const SwampScreen = ({ navigation }) => {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const { socket } = useSocket();
   const [artefactPouch, setArtefactPouch] = useState([]);
+  
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -464,6 +466,7 @@ const SwampScreen = ({ navigation }) => {
           }}
           showsUserLocation={false}
           showsMyLocationButton={false}
+          customMapStyle={MapStyle}
         >
 
         {/* Current Player Marker */}
