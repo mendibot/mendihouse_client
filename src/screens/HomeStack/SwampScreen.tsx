@@ -473,11 +473,11 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Player Markers */}
-        {players.map((player, index) => {
+        {players.map((player, index) =>
           {player?.role === "ACOLYTE" && (
-            <PlayerMarker player={player} />
+            <PlayerMarker key={index} player={player} />
           )}
-        })}
+        )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
          {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
