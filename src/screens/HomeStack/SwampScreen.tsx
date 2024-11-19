@@ -276,12 +276,12 @@ const SwampScreen = ({ navigation }) => {
 
   const fetchArtefacts = async () => {
     try {
-      setLoadingMessage('Loading artefacts...');
+      setLoadingMessage('Loading artifacts...');
       setLoading(true);
       await getArtefacts(setArtefacts); // Fetch artefacts and update the state
     } catch (error) {
-      console.error('Error in obtaining artefacts:', error);
-      setLoadingMessage('Error when loading artefacts');
+      console.error('Error in obtaining artifacts:', error);
+      setLoadingMessage('Error when loading artifacts');
     }
   };
 
@@ -309,7 +309,7 @@ const SwampScreen = ({ navigation }) => {
       setSelectedArtefact(artefact);
       setModalVisible(true);
     } else {
-      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artefact.`, ToastAndroid.LONG);
+      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artifact.`, ToastAndroid.LONG);
       console.log('Too Far Away', `You need to be within ${requiredDistance} meter to pick up this artefact.`);
     }
   };
@@ -320,7 +320,7 @@ const SwampScreen = ({ navigation }) => {
     console.log("updatedArtefact received");
     
     if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
-      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.LONG);
+      ToastAndroid.show(`The artifact ${artefactName} has been collected by an acolyte`, ToastAndroid.LONG);
     }
   
     setArtefacts(prevArtefacts => {
