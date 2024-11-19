@@ -289,7 +289,7 @@ const SwampScreen = ({ navigation }) => {
 
     // If the player is not an acolyte do not allow to pick up.
     if (playerData?.role != "ACOLYTE") {
-      ToastAndroid.show('Artifacts can only be collected by acolytes', ToastAndroid.SHORT);
+      ToastAndroid.show('Artifacts can only be collected by acolytes', ToastAndroid.LONG);
       return
     }
 
@@ -309,7 +309,7 @@ const SwampScreen = ({ navigation }) => {
       setSelectedArtefact(artefact);
       setModalVisible(true);
     } else {
-      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artefact.`, ToastAndroid.SHORT);
+      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artefact.`, ToastAndroid.LONG);
       console.log('Too Far Away', `You need to be within ${requiredDistance} meter to pick up this artefact.`);
     }
   };
@@ -320,7 +320,7 @@ const SwampScreen = ({ navigation }) => {
     console.log("updatedArtefact received");
     
     if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
-      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.SHORT);
+      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.LONG);
     }
   
     setArtefacts(prevArtefacts => {
