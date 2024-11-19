@@ -281,7 +281,7 @@ function HomeStack({ navigation, route }) {
       </Tab.Screen>
 
       {/* PLAYER PROFILE */}
-      {role === 'ACOLYTE' && (
+      {playerData && (
         <Tab.Screen
           name="Player Profile"
           component={PlayerProfileStack}

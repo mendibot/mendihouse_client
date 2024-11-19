@@ -11,10 +11,11 @@ const PlayerAttributes = () => {
 
   const {playerData} = usePlayerData();
 
-    const playerAttributtes = playerData.attributes
+    const playerAttributtes = playerData?.attributes
     return (
       <KaotikaBackground source={backgroundImage}>
-        <KaotikaText style={styles.title}>{playerData.nickname}</KaotikaText>
+        <KaotikaText style={styles.title}>{playerData?.nickname}</KaotikaText>
+        <KaotikaText style={[styles.text, {opacity:.9}]}>Role: {playerData?.role}</KaotikaText>
         <KaotikaText >Level: {playerData.level}</KaotikaText>
 
         <KaotikaText style={styles.text}>Charisma: {playerAttributtes.charisma}</KaotikaText>
@@ -32,6 +33,7 @@ const styles = StyleSheet.create({
   
   text: {
       fontSize: scale(35),
+      opacity: .6,
   },
   title: {
     fontSize: scale(55),

@@ -22,16 +22,20 @@ const PlayerProfileStack = () => {
 	const {playerData, setPlayerData} = usePlayerData();
 
 	useEffect(() => {
-		parseEquipment(playerData, equipment, setEquipment);
+		if (playerData) {
+			parseEquipment(playerData, equipment, setEquipment);
+		}
 	}, []);
 
 	useEffect(() => {
-		parseEquipment(playerData, equipment, setEquipment);
-	}, [playerData.equipment]);
+		if (playerData && equipment) {
+			parseEquipment(playerData, equipment, setEquipment);
+		} 
+	}, [playerData?.equipment]);
 
 	return (
 		<>
-      		<TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
+			<TabSelection selectedTab={selectedTab} setSelectedTab={setSelectedTab} />
 			{selectedTab === PLAYER_STACK_TABS.Attributes && <PlayerAttributes />}
 			{selectedTab === PLAYER_STACK_TABS.Equipment && <PlayerEquipment equipment={equipment} />}
 			{selectedTab === PLAYER_STACK_TABS.Inventory && <PlayerInventory />}
@@ -86,28 +90,28 @@ const TabButtonElement = styled.TouchableOpacity`
 const parseEquipment = (playerData, equipment, setEquipment) => {
 	
 	// Separate data into columns distribute them in the interface.
-	const leftColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.profile.name, label: 'Profile'}},
-						{container: CONTAINER_TYPES.circle, itemData: playerData.equipment.weapon},
-						{container: CONTAINER_TYPES.circle, itemData: playerData.equipment.artifact},
+	const leftColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData?.profile.name, label: 'Profile'}},
+						{container: CONTAINER_TYPES.circle, itemData: playerData?.equipment.weapon},
+						{container: CONTAINER_TYPES.circle, itemData: playerData?.equipment.artifact},
 	];
 
-	const middleColumn = [{container: CONTAINER_TYPES.square, itemData: playerData.equipment.helmet},	
-						{container: CONTAINER_TYPES.square, itemData: playerData.equipment.armor},
-						{container: CONTAINER_TYPES.square, itemData: playerData.equipment.boot}
+	const middleColumn = [{container: CONTAINER_TYPES.square, itemData: playerData?.equipment.helmet},	
+						{container: CONTAINER_TYPES.square, itemData: playerData?.equipment.armor},
+						{container: CONTAINER_TYPES.square, itemData: playerData?.equipment.boot}
 	];
 
-	const rightColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.level, label: 'Level'}},
-						{container: CONTAINER_TYPES.circle, itemData: playerData.equipment.shield},	
-						{container: CONTAINER_TYPES.circle, itemData: playerData.equipment.ring},
+	const rightColumn = [{container: CONTAINER_TYPES.info, itemData: {value: playerData?.level, label: 'Level'}},
+						{container: CONTAINER_TYPES.circle, itemData: playerData?.equipment.shield},	
+						{container: CONTAINER_TYPES.circle, itemData: playerData?.equipment.ring},
 	];
 
-	const potionsRow = [{container: CONTAINER_TYPES.potion, itemData: playerData.equipment.antidote_potion},
-						{container: CONTAINER_TYPES.potion, itemData: playerData.equipment.healing_potion},
-						{container: CONTAINER_TYPES.potion, itemData: playerData.equipment.enhancer_potion
+	const potionsRow = [{container: CONTAINER_TYPES.potion, itemData: playerData?.equipment.antidote_potion},
+						{container: CONTAINER_TYPES.potion, itemData: playerData?.equipment.healing_potion},
+						{container: CONTAINER_TYPES.potion, itemData: playerData?.equipment.enhancer_potion
 	}];
 	
-	const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData.experience, label: 'Experience'}},
-					{container: CONTAINER_TYPES.info, itemData: {value: playerData.gold, label: 'Gold'}}];
+	const infoRow = [{container: CONTAINER_TYPES.info, itemData: {value: playerData?.experience, label: 'Experience'}},
+					{container: CONTAINER_TYPES.info, itemData: {value: playerData?.gold, label: 'Gold'}}];
 
 	setEquipment({leftColumn, middleColumn, rightColumn, potionsRow, infoRow});
 }
