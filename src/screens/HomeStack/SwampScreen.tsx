@@ -30,6 +30,7 @@ const SwampScreen = ({ navigation }) => {
   const mapRef = useRef(null);
   const watchIdRef = useRef(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [artifactsCollectedModalVisible, setArtifactsCollectedModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
   const userLocationRef = useRef(null);
   const userDataRef = useRef({ ...playerData, coordinates: null });
@@ -104,6 +105,9 @@ const SwampScreen = ({ navigation }) => {
     if (artefacts && artefacts.length > 0) {
       setArtefactPouch(prevPouch => updateArtefactPouch(artefacts, prevPouch));
     }
+    if (artefactPouch.length===4) {
+      setArtifactsCollectedModalVisible(true);      
+    } 
   }, [artefacts]); 
 
   ///////////////////////////////////////////////////////
@@ -320,7 +324,7 @@ const SwampScreen = ({ navigation }) => {
     console.log("updatedArtefact received");
     
     if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
-      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.LONG);
+      ToastAndroid.show(`The artefact ${artefactName} have been collected by an acolyte`, ToastAndroid.LONG);
     }
   
     setArtefacts(prevArtefacts => {
@@ -490,29 +494,29 @@ const SwampScreen = ({ navigation }) => {
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
         {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
-  artefacts
-    .filter(artefact => !artefact.collected)
-    .map(artefact => (
-      <Marker
-        key={artefact._id}
-        coordinate={{
-          latitude: artefact.coordinates.latitude,
-          longitude: artefact.coordinates.longitude,
-        }}
-        title={artefact.name}
-        onPress={() => handleArtefactPress(artefact)}
-      >
-        {/* Custom Icon */}
-        <View style={{ alignItems: 'center' }}>
-          <Image
-            source={getArtefactImage(artefact.name)}
-            style={styles.artefactIcon}
-          />
-        </View>
-      </Marker>
-    ))
-)}
-       </MapView>
+          artefacts
+            .filter(artefact => !artefact.collected)
+            .map(artefact => (
+              <Marker
+                key={artefact._id}
+                coordinate={{
+                  latitude: artefact.coordinates.latitude,
+                  longitude: artefact.coordinates.longitude,
+                }}
+                title={artefact.name}
+                onPress={() => handleArtefactPress(artefact)}
+              >
+                {/* Custom Icon */}
+                <View style={{ alignItems: 'center' }}>
+                  <Image
+                    source={getArtefactImage(artefact.name)}
+                    style={styles.artefactIcon}
+                  />
+                </View>
+              </Marker>
+            ))
+        )}
+        </MapView>
       )}
 
       {playerData?.role === "ACOLYTE" && (
@@ -530,6 +534,15 @@ const SwampScreen = ({ navigation }) => {
       selectedArtefact={selectedArtefact}
       handlePickUpArtefact={handlePickUpArtefact}
     />
+
+
+    {playerData?.role === "ACOLYTE" && (
+      <ArtifactsCollectedModal 
+        modalVisible={artifactsCollectedModalVisible}
+        setModalVisible={setArtifactsCollectedModalVisible}
+      />
+    )}
+    
 
     {playerData?.role === "ACOLYTE" && (
       <ArtifactsPouch>
@@ -591,6 +604,43 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
               </ModalButton>
 
             </ButtonsView>
+          </ModalView>
+        </ModalOverlay>
+      </Modal>
+  );
+}
+
+
+const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
+  return (
+    <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(false);
+        }}
+      >
+        <ModalOverlay>
+          <ModalView>
+
+            <KaotikaText style={{marginBottom: 15}}>
+              All the artifacts has been collected!
+            </KaotikaText>
+
+            <KaotikaText style={{marginBottom: 15, opacity: 0.5}}>
+              Now you can go to the Ancient Hall of Sages to show them to Mortimer.
+            </KaotikaText>
+
+            <ButtonsView>
+              <ModalButton
+                  style={{backgroundColor: 'green'}}
+                  onPress={() => setModalVisible(false)}
+                >
+                <KaotikaText fontSize={20}>Ok</KaotikaText>
+              </ModalButton>
+            </ButtonsView>
+
           </ModalView>
         </ModalOverlay>
       </Modal>
