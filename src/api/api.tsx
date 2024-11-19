@@ -193,7 +193,6 @@ export const getPlayerData = async (email, setPlayerData, setLoading, setLoading
       playerData.fcm_token = fcm_token;
       await createOrUpdatePlayer(playerData, setPlayerData);
     }
-    setLoading(false);
 
   } catch (error) {
     // setLoading(false);

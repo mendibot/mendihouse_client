@@ -48,7 +48,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   useEffect(() => {
     setLoading(true);
-    setLoadingMessage('Fetching players inside The Ancient Hall Of Sages');
+    setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: true});
 
     return () => {

@@ -119,6 +119,10 @@ function AppContent() {
   useEffect(() => {
     if (playerData) {
 
+      if (!playerData?.isInsideHall) {
+        setLoading(false);
+      }
+
       if (playerData?.role) {
         savePlayerRole(playerData.role);
       }
