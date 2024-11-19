@@ -320,7 +320,7 @@ const SwampScreen = ({ navigation }) => {
     console.log("updatedArtefact received");
     
     if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
-      ToastAndroid.show(`The artifact ${artefactName} has been collected by an acolyte`, ToastAndroid.LONG);
+      ToastAndroid.show(`${artefactName} has been collected`, ToastAndroid.LONG);
     }
   
     setArtefacts(prevArtefacts => {
