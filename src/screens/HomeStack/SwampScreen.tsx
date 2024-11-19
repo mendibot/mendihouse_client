@@ -323,7 +323,7 @@ const SwampScreen = ({ navigation }) => {
     console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
     console.log("updatedArtefact received");
     
-    if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
+    if (playerData?.role === "ACOLYTE") {
       ToastAndroid.show(`${artefactName} has been collected`, ToastAndroid.LONG);
     }
   
@@ -629,7 +629,7 @@ const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
             </KaotikaText>
 
             <KaotikaText style={{marginBottom: 15, opacity: 0.5}}>
-              Now you can go to the Ancient Hall of Sages to show them to Mortimer.
+              Now you can go to The Ancient Hall of Sages to show them to Mortimer.
             </KaotikaText>
 
             <ButtonsView>
