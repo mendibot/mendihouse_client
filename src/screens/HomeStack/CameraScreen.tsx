@@ -79,7 +79,7 @@ function CameraScreen({ navigation }) {
 
                 setTimeout(() => {
                     setSuccessMessage('');
-                    navigation.navigate('Home');
+                    navigation.navigate('Old School');
                     closeModal();
                 }, 2000);
 

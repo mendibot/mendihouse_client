@@ -196,7 +196,7 @@ export const getPlayerData = async (email, setPlayerData, setLoading, setLoading
     setLoading(false);
 
   } catch (error) {
-    setLoading(false);
+    // setLoading(false);
     console.error('Request failed:', error);
     throw error;
   }
