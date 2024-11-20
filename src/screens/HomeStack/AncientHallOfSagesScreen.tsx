@@ -180,6 +180,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         </KaotikaText>
       )}
 
+    {/*allAcolytesInside &&*/ !isMortimerInside && playerData.role === "ACOLYTE" && (
+      <Button
+        title="Call Mortimer"
+        onPress={() => {
+          socket.emit("notifyMortimer");
+          ToastAndroid.show("Notification sent to Mortimer", ToastAndroid.SHORT);
+        }}
+      />
+    )}
+
       {/* Display players */}
       {acolytes?.length > 0
           ?
