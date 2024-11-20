@@ -309,7 +309,7 @@ const SwampScreen = ({ navigation }) => {
       { latitude: artefact.coordinates.latitude, longitude: artefact.coordinates.longitude }
     );
 
-    let requiredDistance = 10000;
+    let requiredDistance = 1000000;
 
     if (distance <= requiredDistance) {
       setSelectedArtefact(artefact);
