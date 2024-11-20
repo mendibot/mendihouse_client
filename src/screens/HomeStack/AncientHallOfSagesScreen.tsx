@@ -28,6 +28,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [isMortimerInside, setIsMortimerInside] = useState(false);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
+  const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
 
 
   // --------------------------- //
@@ -45,7 +46,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     };
 
   }, []);
-
 
   useEffect(() => {
 
@@ -76,11 +76,19 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       });
 
+      socket.on("pressedShowArtefacts", () => {
+        if (playerData.role === "MORTIMER") {
+          setPressedShowArtefacts(true);
+        } else if (playerData.role === "ACOLYTE") {
+          setMessage("Waiting for Mortimer's validation...");
+        }
+      });
+
     }
     return () => {
       if (socket) {
         socket.off('refreshAncientHallOfSagesList');
-        socket.off("fourArtefactsStatus");
+        socket.off("pressedShowArtefacts");
       }
     };
   }, [socket]);
@@ -103,7 +111,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (!isMortimerInside) {
       if (playerData?.role === "ACOLYTE") {
         setMessage("You must call Mortimer to show him the artifacts.")
-      }
+      } 
     }
   }
 
@@ -122,10 +130,28 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (socket) {
       socket.emit("showArtifactsToMortimer", { mortimerNickname: "Mortimer" });
       console.log("Artifacts are being shown to Mortimer.");
+      // Emit event to show artifacts
+      socket.emit("showArtefactsToMortimer");
     }
-    ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
+  };
+  
+  const handleValidateArtifacts = () => {
+    if (socket) {
+      socket.emit("validateArtifacts", { validated: true });
+    }
+    ///////New icon in map for acolytes 
   };
 
+  const handleRejectArtifacts = () => {
+    if (socket) {
+      socket.emit("validateArtifacts", { validated: false });
+    }
+  
+    ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
+    ////////emit from server will receive acolytes and will reset the artefacts to collected false. Also in DB will be all og them collected false
+    ////////To mortymer ???
+  };
+  
   // Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
   const parseInsidePlayersForAcolytes = (playersList) => {
     return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'MORTIMER')));
@@ -136,33 +162,30 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     return playersList.filter(player => player.isInsideHall);
   }
 
-
   // ---------------------- //
   // -----   RENDER   ----- //
   // ---------------------- //
-
 
   if (loading) {
     return <CustomSpinner loading={loading} />
   }
 
   return (
-    
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
-     
+
+      <NavigateButton label='Return to Old School' screenName='Old School' />
+      
       {/* Display the message (if any) */}
-      {message && (
+      {message && playerData.role === "ACOLYTE" && (
         <KaotikaText fontSize={30} style={{ padding: scale(10) }}>
           {message}
         </KaotikaText>
       )}
 
-      <NavigateButton label='Return to Old School' screenName='Old School' />
-      {
-        acolytes?.length > 0
+      {/* Display players */}
+      {acolytes?.length > 0
           ?
           <View style={styles.view}>
-
             <FlatList
               style={styles.flatList}
               contentContainerStyle={styles.flatListContainer}
@@ -177,11 +200,27 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       }
 
       {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
-      {allArtifactsCollected && allAcolytesInside && isMortimerInside && playerData.role === "ACOLYTE" && (
-        <ImageButton 
+      {allArtifactsCollected && isMortimerInside && playerData.role === "ACOLYTE" && (
+        <ImageButton
           title="Show the Artifacts"
           onPress={handleShowArtifacts}
         />
+      )}
+
+      {pressedShowArtefacts && playerData.role === "MORTIMER" && (
+        <View>
+          <FlatList
+            data={artefacts}
+            renderItem={({ item }) => (
+              <View>
+                <Text>{item.name}</Text>
+              </View>
+            )}
+            keyExtractor={(item) => item.id.toString()}
+          />
+          <ImageButton title="Validate" onPress={handleValidateArtifacts} />
+          <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
+        </View>
       )}
     </KaotikaBackground>
   );
