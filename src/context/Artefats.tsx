@@ -10,8 +10,8 @@ export const useArtefats = () => {
 
 //Provider component to wrap around your app
 export const ArtefactsProvider = ({children}) => {
-
     const [artefacts, setArtefacts] = useState(null);
+    const [allArtefactsCollected, setAllArtefactsCollected] = useState(false);
 
     //set playerData and role
     const updateArtefacts = (data) => {
@@ -23,7 +23,8 @@ export const ArtefactsProvider = ({children}) => {
             value={{
                 artefacts,
                 setArtefacts,
-                updateArtefacts
+                updateArtefacts,
+                allArtefactsCollected
             }}
         >
             {children}
