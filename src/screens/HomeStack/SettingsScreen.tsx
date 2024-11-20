@@ -6,7 +6,7 @@ import ImageButton from '../../components/ImageButton';
 import { signOut } from '../../services/AuthService';
 import SplashScreen from 'react-native-splash-screen';
 import { useAuth } from '../../context/AuthContext';
-
+import { usePlayerData } from '../../context/PlayerDataContext';
 
 
 // -- IMAGES -- //;
@@ -14,11 +14,14 @@ const backgroundImage = require('../../assets/img/backgrounds/SettingsBackground
 
 function SettingsScreen() {
 
-  const { setIsLoggedIn } = useAuth();
+  const { setIsLoggedIn, setAuthUser } = useAuth();
+  const { setPlayerData } = usePlayerData();
 
   const signOutFromYourAccount = () => {
     signOut();
     setIsLoggedIn(false);
+    setAuthUser(null);
+    setPlayerData(null);
   };
 
   return (

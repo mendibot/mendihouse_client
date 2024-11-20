@@ -32,6 +32,7 @@ const SwampScreen = ({ navigation }) => {
   const mapRef = useRef(null);
   const watchIdRef = useRef(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [artifactsCollectedModalVisible, setArtifactsCollectedModalVisible] = useState(false);
   const [selectedArtefact, setSelectedArtefact] = useState(null);
   const userLocationRef = useRef(null);
   const userDataRef = useRef({ ...playerData, coordinates: null });
@@ -106,6 +107,9 @@ const SwampScreen = ({ navigation }) => {
     if (artefacts && artefacts.length > 0) {
       setArtefactPouch(prevPouch => updateArtefactPouch(artefacts, prevPouch));
     }
+    if (artefactPouch.length===4) {
+      setArtifactsCollectedModalVisible(true);      
+    } 
   }, [artefacts]); 
 
   ///////////////////////////////////////////////////////
@@ -132,7 +136,7 @@ const SwampScreen = ({ navigation }) => {
     const hasPermission = await requestLocationPermission();
     if (!hasPermission) return;
 
-    setLoadingMessage("Loading high-accuracy map...");
+    setLoadingMessage("Loading map...");
   
     // Attempt high-accuracy location with a timeout, then fall back if it takes too long
     Geolocation.getCurrentPosition(
@@ -149,7 +153,7 @@ const SwampScreen = ({ navigation }) => {
       },
       (error) => {
         console.log("High-accuracy GPS timed out, using low accuracy:", error);
-        setLoadingMessage("Loading low-accuracy map...");
+        setLoadingMessage("Loading map...");
         // Fallback to lower accuracy to get a faster response
         Geolocation.getCurrentPosition(
           (position) => {
@@ -228,7 +232,7 @@ const SwampScreen = ({ navigation }) => {
       (error) => {
         console.error('Error getting location:', error);
       },
-      { enableHighAccuracy: true, distanceFilter: 15, interval: 5000, timeout: 60000 }
+      { enableHighAccuracy: true, distanceFilter: 5, interval: 5000, timeout: 60000 }
     );
   
     watchIdRef.current = watchId; // Store the watchId
@@ -278,12 +282,12 @@ const SwampScreen = ({ navigation }) => {
 
   const fetchArtefacts = async () => {
     try {
-      setLoadingMessage('Loading artefacts...');
+      setLoadingMessage('Loading artifacts...');
       setLoading(true);
       await getArtefacts(setArtefacts); // Fetch artefacts and update the state
     } catch (error) {
-      console.error('Error in obtaining artefacts:', error);
-      setLoadingMessage('Error when loading artefacts');
+      console.error('Error in obtaining artifacts:', error);
+      setLoadingMessage('Error when loading artifacts');
     }
   };
 
@@ -291,7 +295,7 @@ const SwampScreen = ({ navigation }) => {
 
     // If the player is not an acolyte do not allow to pick up.
     if (playerData?.role != "ACOLYTE") {
-      ToastAndroid.show('Artifacts can only be collected by Acolytes', ToastAndroid.SHORT);
+      ToastAndroid.show('Artifacts can only be collected by acolytes', ToastAndroid.LONG);
       return
     }
 
@@ -311,7 +315,7 @@ const SwampScreen = ({ navigation }) => {
       setSelectedArtefact(artefact);
       setModalVisible(true);
     } else {
-      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artefact.`, ToastAndroid.SHORT);
+      ToastAndroid.show(`You need to be within ${requiredDistance} meter to pick up this artifact.`, ToastAndroid.LONG);
       console.log('Too Far Away', `You need to be within ${requiredDistance} meter to pick up this artefact.`);
     }
   };
@@ -321,8 +325,8 @@ const SwampScreen = ({ navigation }) => {
     console.log(`Artefact ID: ${artefactId}, Collect: ${collected}`);
     console.log("updatedArtefact received");
     
-    if (["ACOLYTE", "MORTIMER"].includes(playerData?.role)) {
-      ToastAndroid.show(`The artefact ${artefactName} has been collected by an acolyte`, ToastAndroid.SHORT);
+    if (playerData?.role === "ACOLYTE") {
+      ToastAndroid.show(`${artefactName} has been collected`, ToastAndroid.LONG);
     }
   
     setArtefacts(prevArtefacts => {
@@ -468,6 +472,7 @@ const SwampScreen = ({ navigation }) => {
          <MapView
           ref={mapRef}
           style={StyleSheet.absoluteFillObject}
+          toolbarEnabled={false}
           initialRegion={{
             latitude: userLocation.latitude,
             longitude: userLocation.longitude,
@@ -490,22 +495,30 @@ const SwampScreen = ({ navigation }) => {
         )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
-         {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
+        {["ACOLYTE", "MORTIMER"].includes(playerData?.role) && (
           artefacts
-           .filter(artefact => !artefact.collected)
-           .map(artefact => (
-             <Marker
-               key={artefact._id}
-               coordinate={{
-                 latitude: artefact.coordinates.latitude,
-                 longitude: artefact.coordinates.longitude,
-               }}
-               title={artefact.name}
-               image={getArtefactImage(artefact.name)}
-               onPress={() => handleArtefactPress(artefact)}
-             />
-            )))}
-       </MapView>
+            .filter(artefact => !artefact.collected)
+            .map(artefact => (
+              <Marker
+                key={artefact._id}
+                coordinate={{
+                  latitude: artefact.coordinates.latitude,
+                  longitude: artefact.coordinates.longitude,
+                }}
+                title={artefact.name}
+                onPress={() => handleArtefactPress(artefact)}
+              >
+                {/* Custom Icon */}
+                <View style={{ alignItems: 'center' }}>
+                  <Image
+                    source={getArtefactImage(artefact.name)}
+                    style={styles.artefactIcon}
+                  />
+                </View>
+              </Marker>
+            ))
+        )}
+        </MapView>
       )}
 
       {playerData?.role === "ACOLYTE" && (
@@ -523,6 +536,15 @@ const SwampScreen = ({ navigation }) => {
       selectedArtefact={selectedArtefact}
       handlePickUpArtefact={handlePickUpArtefact}
     />
+
+
+    {playerData?.role === "ACOLYTE" && (
+      <ArtifactsCollectedModal 
+        modalVisible={artifactsCollectedModalVisible}
+        setModalVisible={setArtifactsCollectedModalVisible}
+      />
+    )}
+    
 
     {playerData?.role === "ACOLYTE" && (
       <ArtifactsPouch>
@@ -584,6 +606,42 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
               </ModalButton>
 
             </ButtonsView>
+          </ModalView>
+        </ModalOverlay>
+      </Modal>
+  );
+}
+
+const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
+  return (
+    <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(false);
+        }}
+      >
+        <ModalOverlay>
+          <ModalView>
+
+            <KaotikaText style={{marginBottom: 15}}>
+              All the artifacts has been collected!
+            </KaotikaText>
+
+            <KaotikaText style={{marginBottom: 15, opacity: 0.5}}>
+              Now you can go to The Ancient Hall of Sages to show them to Mortimer.
+            </KaotikaText>
+
+            <ButtonsView>
+              <ModalButton
+                  style={{backgroundColor: 'green'}}
+                  onPress={() => setModalVisible(false)}
+                >
+                <KaotikaText fontSize={20}>Ok</KaotikaText>
+              </ModalButton>
+            </ButtonsView>
+
           </ModalView>
         </ModalOverlay>
       </Modal>
@@ -706,7 +764,13 @@ const styles = StyleSheet.create({
     height: 20,
     backgroundColor: 'blue',
     borderRadius: 10,
+    padding: 1,
   },
+  artefactIcon: {
+    width: scale(50), 
+    height: scale(50), 
+    resizeMode: 'contain'
+  }
 });
 
 export default SwampScreen;

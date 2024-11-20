@@ -17,36 +17,11 @@ import { useLoading } from '../context/LoadingContext';
 // -- IMAGES -- //
 const backgroundImage = require('../assets/img/backgrounds/LoginBackground.png');
 
-function autoLogin(setAuthUser)
-{
-
-    setAuthUser({
-        name: 'JULEN IZETA BALENTZIAGA',
-        picture: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s96-c',
-        iss: 'https://securetoken.google.com/mendihouse-6a3c5',
-        aud: 'mendihouse-6a3c5',
-        auth_time: 1727252629,
-        user_id: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
-        sub: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3',
-        iat: 1727252629,
-        exp: 1727256229,
-        email: 'julen.izeta@ikasle.aeg.eus',
-        email_verified: true,
-        firebase: {
-            identities: { 'google.com': [Array], email: [Array] },
-            sign_in_provider: 'google.com'
-        },
-        uid: 'Ib21nPuEuyTVd8TyxPyI4JSAJXC3'
-    });
-}
-
 function WelcomeScreen() {
 
     const { setAuthUser } = useAuth();
     const { loading, setLoading , setLoadingMessage} = useLoading();
     
-
-
     const handleSignIn = async () => {
         setLoadingMessage('Verifying login data...');
         setLoading(true);
@@ -55,7 +30,7 @@ function WelcomeScreen() {
         } catch (error) {
             console.error('Error on logging in:', error);
         } finally {
-            //setLoading(false);
+            setLoading(false);
         }
     };
 
@@ -64,7 +39,6 @@ function WelcomeScreen() {
         GoogleSignin.configure({
             webClientId: WEB_CLIENT_ID,
         });
-        // autoLogin(setAuthUser);
 
     }, []);
 

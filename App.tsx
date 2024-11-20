@@ -6,7 +6,7 @@ import { io } from 'socket.io-client';
 import { SERVER_URL } from '@env';
 
 // -- REACT NATIVE PUSH NOTIFICATIONS -- //
-import messaging from '@react-native-firebase/messaging';
+import messaging, { setAPNSToken } from '@react-native-firebase/messaging';
 import { navigationRef } from './src/utils/navigationRef';
 
 // -- REACT NAVIGATION -- //
@@ -93,9 +93,10 @@ export default function App() {
 
 function AppContent() {
   const { playerData, setPlayerData } = usePlayerData();
-  const { setLoading, setLoadingMessage } = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
+  const navigation = useNavigation();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -106,10 +107,7 @@ function AppContent() {
     (async () => {
       try {
         if (authUser && !playerData) {
-          setLoadingMessage('Getting player data...');
-          setLoading(true);
-          await getPlayerData(authUser.email, setPlayerData);
-          setLoading(false);
+          await getPlayerData(authUser.email, setPlayerData, setLoading, setLoadingMessage);
         }
       } catch (error) {
         console.log("Error getting playerData :", error);
@@ -119,8 +117,18 @@ function AppContent() {
 
   // Update the role each time 'playerData' state is changed
   useEffect(() => {
-    if (playerData?.role) {
-      savePlayerRole(playerData.role);
+    if (playerData) {
+
+      if (!playerData?.isInsideHall) {
+        setLoading(false);
+      }
+
+      if (playerData?.role) {
+        savePlayerRole(playerData.role);
+      }
+      if (playerData?.isInsideHall) {
+        navigation.navigate('Ancient Hall Of Sages');
+      }
     }
   }, [playerData]);
 
@@ -277,7 +285,7 @@ function HomeStack({ navigation, route }) {
       </Tab.Screen>
 
       {/* PLAYER PROFILE */}
-      {role === 'ACOLYTE' && (
+      {playerData && (
         <Tab.Screen
           name="Player Profile"
           component={PlayerProfileStack}
@@ -568,21 +576,20 @@ function TabBar({ state, descriptors, navigation }) {
 
 const getActiveRouteName = (state) => {
   let route = state.routes[state.index];
-
   while (route.state) {
     route = route.state.routes[route.state.index];
   }
-  return route.name;
+  return route.name === 'HomeStack' ? 'Old School' : route.name;
 };
 
 
-function Header({ options, navigation }) {
+function Header({ navigation }) {
 
   const state = navigation.getState();
   const routeName = getActiveRouteName(state);
 
   // Hide Header in certain screens.
-  const hideTabBarRoutes = [''];
+  const hideTabBarRoutes = ['WelcomeScreen'];
 
   if (hideTabBarRoutes.includes(routeName)) {
     return null;

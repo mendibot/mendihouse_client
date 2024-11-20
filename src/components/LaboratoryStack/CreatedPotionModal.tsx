@@ -12,6 +12,10 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, closeModal }) => {
     return potionDetails.modifier && Object.values(potionDetails.modifier).some(value => value!=0);
   }
 
+  const isFailedPotion = () => {
+    return potionDetails?.constructor.name === 'FailedPotion';
+  }
+
   const renderPotionModifiers = () => {
     return Object.entries(potionDetails.modifier)
       .map(([key, value]) => {
@@ -43,14 +47,18 @@ const CreatedPotionModal = ({ isModalVisible, potionDetails, closeModal }) => {
               <>
                 <KaotikaText style={styles.potionName} fontSize={35} color={MAIN_BORDER_COLOR}>{potionDetails.name}</KaotikaText>
 
-                {potionHasModifiers() ? (
+                {potionHasModifiers() && !isFailedPotion() ? (
                   <>
                     <KaotikaText style={styles.potionModifiers} color="white">Modifiers</KaotikaText>
                     {renderPotionModifiers()}
                   </>
                 ) : (
                   <KaotikaText style={[styles.potionModifiers, { opacity: 0.5 }]}>
-                    Drinking this potion has no effect.
+                    {
+                      isFailedPotion() ? "This potion's effects are unknown..." :
+                      !potionHasModifiers() ? 'Drinking this potion has no effect.' :
+                      ''
+                    }
                   </KaotikaText>
                 )}
               </>

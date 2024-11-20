@@ -163,9 +163,11 @@ export const getArtefacts = async (setArtefacts) => {
 // -  Save the current logged-in user's data in playerData context  - //
 // ------------------------------------------------------------------ //
 
-export const getPlayerData = async (email, setPlayerData) => {
+export const getPlayerData = async (email, setPlayerData, setLoading, setLoadingMessage) => {
 
   console.log(`Fetching player data from KAOTIKA players API... Email: ${email}`);
+  setLoadingMessage('Getting player data...');
+  setLoading(true);
 
   try {
 
@@ -191,7 +193,9 @@ export const getPlayerData = async (email, setPlayerData) => {
       playerData.fcm_token = fcm_token;
       await createOrUpdatePlayer(playerData, setPlayerData);
     }
+
   } catch (error) {
+    // setLoading(false);
     console.error('Request failed:', error);
     throw error;
   }
