@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, Button, Image, ToastAndroid } from "react-native";
+import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, TouchableOpacity } from "react-native";
 import { Text } from "react-native";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
@@ -12,7 +12,7 @@ import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
-import { setEnabled } from "react-native/Libraries/Performance/Systrace";
+import { useArtefats } from '../../contex/Artefats';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -31,6 +31,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [isMortimerInside, setIsMortimerInside] = useState(false);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
+  const { artefacts, setArtefacts,allArtefactsCollected } = useArtefats();
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(true);
   
 
@@ -41,10 +42,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
     setLoading(true);
     setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
-    socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: true});
+    socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: true });
 
     return () => {
-      socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: false});
+      socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: false });
     };
 
   }, []);
@@ -52,11 +53,12 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", ({playersObject, allAcolytesInsideHall, allArtifactsCollected}) => {
+      socket.on("refreshAncientHallOfSagesList", ({playersObject, allAcolytesInsideHall, allArtifactsCollected}) => { 
 
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         
         let {acolytesList, mortimer, villain} = playersObject;
+ 
 
 
         // ---------- FAKE !!! ------ // 
@@ -118,7 +120,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         
         // Check if all the acolytes are insidie
         setAllAcolytesInside(allAcolytesInsideHall); 
-        
         // Check if all the artifacts have been collected
         setAllArtifactsCollected(allArtifactsCollected);
         
@@ -173,7 +174,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (!isMortimerInside) {
       if (playerData?.role === "ACOLYTE") {
         setMessage("You must call Mortimer to show him the artifacts.")
-      } else if (playerData?.role === "VILLAIN") {
+      } else if (playerData?.role === "VILLAIN") { 
         setMessage("Acolytes must call Mortimer to show him the artifacts.")
       }
     }
@@ -210,24 +211,23 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       socket.emit("showArtefactsToMortimer");
     }
   };
-  
+
   const handleValidateArtifacts = () => {
     if (socket) {
-      socket.emit("validateArtifacts", { validated: true });
+      socket.emit("statusValidateArtifacts", { validated: true });
     }
     ///////New icon in map for acolytes 
   };
 
   const handleRejectArtifacts = () => {
     if (socket) {
-      socket.emit("validateArtifacts", { validated: false });
+      socket.emit("statusValidateArtifacts", { validated: false });
     }
-  
+
     ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
     ////////emit from server will receive acolytes and will reset the artefacts to collected false. Also in DB will be all og them collected false
     ////////To mortymer ???
   };
-
   // ---------------------- //
   // -----   RENDER   ----- //
   // ---------------------- //
@@ -240,7 +240,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
-      
+       
       <GapView />
 
       {/* View that shows Acolytes' and Mortimer's avatar */}
@@ -294,7 +294,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         )
         : null
       }
-
 
     </KaotikaBackground>
   );
@@ -409,8 +408,14 @@ const styles = StyleSheet.create({
     padding: scale(20),
   },
   flatListContainer: {
-    flex:1,
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  image: {
+    width: scale(50),
+    height: scale(50),
+    borderRadius: scale(25),
+    borderWidth: scale(2),
   },
 });
