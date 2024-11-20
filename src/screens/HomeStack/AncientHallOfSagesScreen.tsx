@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, TouchableOpacity } from "react-native";
+import { FlatList, StyleSheet, View, Button, Image, ToastAndroid } from "react-native";
 import { Text } from "react-native";
 import { getAcolyteList } from "../../../api";
 import { useLoading } from "../../context/LoadingContext";
@@ -13,7 +13,7 @@ import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
-import { useArtefats } from '../../context/Artefats';
+import { useArtefats } from "../../context/Artefats";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -30,7 +30,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
-  const { artefacts, setArtefacts,allArtefactsCollected } = useArtefats();
+  const { artefacts } = useArtefats();
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -40,10 +40,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
     setLoading(true);
     setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
-    socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: true });
+    socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: true});
 
     return () => {
-      socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: false });
+      socket.emit('refreshAncientHallOfSagesListForPlayers', {email: playerData.email, isInsideHall: false});
     };
 
   }, []);
@@ -51,10 +51,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", ({ playersList, allAcolytesInsideHall, allArtifactsCollected }) => {
+      socket.on("refreshAncientHallOfSagesList", ({playersList, allAcolytesInsideHall, allArtifactsCollected}) => {
 
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
-
+        
         // Filter the array of players depending on the role of the user player
         playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) : parseInsidePlayers(playersList);
 
@@ -68,7 +68,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setIsMortimerInside(!!mortimer);
 
         // Check if all the acolytes are insidie
-        setAllAcolytesInside(allAcolytesInsideHall);
+        setAllAcolytesInside(allAcolytesInsideHall); 
 
         // Check if all the artifacts have been collected
         setAllArtifactsCollected(allArtifactsCollected);
@@ -112,7 +112,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (!isMortimerInside) {
       if (playerData?.role === "ACOLYTE") {
         setMessage("You must call Mortimer to show him the artifacts.")
-      }
+      } 
     }
   }
 
@@ -135,24 +135,21 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       socket.emit("showArtefactsToMortimer");
     }
   };
-
+  
   const handleValidateArtifacts = () => {
+    
+    
     if (socket) {
       socket.emit("statusValidateArtifacts", { validated: true });
     }
-    ///////New icon in map for acolytes 
   };
 
   const handleRejectArtifacts = () => {
     if (socket) {
-      socket.emit("statusValidateArtifacts", { validated: false });
+      socket.emit("statusValidateArtifacts", { validated: false });    
     }
-
-    ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
-    ////////emit from server will receive acolytes and will reset the artefacts to collected false. Also in DB will be all og them collected false
-    ////////To mortymer ???
   };
-
+  
   // Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
   const parseInsidePlayersForAcolytes = (playersList) => {
     return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'MORTIMER')));
@@ -175,7 +172,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
-
+      
       {/* Display the message (if any) */}
       {message && playerData.role === "ACOLYTE" && (
         <KaotikaText fontSize={30} style={{ padding: scale(10) }}>
@@ -185,19 +182,19 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       {/* Display players */}
       {acolytes?.length > 0
-        ?
-        <View style={styles.view}>
-          <FlatList
-            style={styles.flatList}
-            contentContainerStyle={styles.flatListContainer}
-            data={acolytes}
-            renderItem={({ item }) => <PlayerItem player={item} />}
-            keyExtractor={item => item.key}
-            numColumns={2}
-          />
-        </View>
-        :
-        <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
+          ?
+          <View style={styles.view}>
+            <FlatList
+              style={styles.flatList}
+              contentContainerStyle={styles.flatListContainer}
+              data={acolytes}
+              renderItem={({ item }) => <PlayerItem player={item} />}
+              keyExtractor={item => item.key}
+              numColumns={2}
+            />
+          </View>
+          :
+          <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
       }
 
       {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
@@ -208,7 +205,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         />
       )}
 
-      { pressedShowArtefacts && playerData.role === "MORTIMER" && (
+      { playerData.role === "MORTIMER" && (
         <View>
           <FlatList
             data={artefacts}
@@ -219,8 +216,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             )}
             keyExtractor={(item) => item.id.toString()}
           />
-          <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-          <ImageButton title="Reset Artifacts" onPress={handleRejectArtifacts} />
+          <ImageButton title="Validate Search" onPress={handleValidateArtifacts} />
+          <ImageButton title="Reset Search" onPress={handleRejectArtifacts} />
         </View>
       )}
     </KaotikaBackground>
@@ -282,7 +279,7 @@ const styles = StyleSheet.create({
     padding: scale(20),
   },
   flatListContainer: {
-    flex: 1,
+    flex:1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -291,5 +288,5 @@ const styles = StyleSheet.create({
     height: scale(50),
     borderRadius: scale(25),
     borderWidth: scale(2),
-  }
+  },
 });
