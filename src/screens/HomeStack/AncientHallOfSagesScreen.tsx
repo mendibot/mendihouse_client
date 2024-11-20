@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, View, Button, Image, ToastAndroid } from "react-native";
 import { Text } from "react-native";
-import { getAcolyteList } from "../../../api";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
@@ -13,6 +12,7 @@ import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
+import { setEnabled } from "react-native/Libraries/Performance/Systrace";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -23,18 +23,20 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const { playerData } = usePlayerData();
   const { loading, setLoading, setLoadingMessage } = useLoading();
 
-  const [message, setMessage] = useState("");  // Store the message to show to the client
   const [acolytes, setAcolytes] = useState([]);
+  const [mortimer, setMortimer] = useState(null);
+  const [villain, setVillain] = useState(null);
+  
+  const [message, setMessage] = useState("");  // Store the message to show to the client
   const [isMortimerInside, setIsMortimerInside] = useState(false);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
-  const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
-
+  const [pressedShowArtefacts, setPressedShowArtefacts] = useState(true);
+  
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
   // --------------------------- //
-
 
   useEffect(() => {
     setLoading(true);
@@ -50,29 +52,79 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", ({playersList, allAcolytesInsideHall, allArtifactsCollected}) => {
+      socket.on("refreshAncientHallOfSagesList", ({playersObject, allAcolytesInsideHall, allArtifactsCollected}) => {
 
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         
-        // Filter the array of players depending on the role of the user player
-        playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) : parseInsidePlayers(playersList);
+        let {acolytesList, mortimer, villain} = playersObject;
 
-        // Get only the necessary data from the players that are inside of the Hall
-        const playersMappedList = mapPlayersData(playersList);
-        setAcolytes(playersMappedList);
-        setLoading(false);
+
+        // ---------- FAKE !!! ------ // 
+        acolytesList = [
+          {
+            nickname: 'Julen',
+            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+            role: 'ACOLYTE'
+          }, 
+          {
+            nickname: 'Ander',
+            avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjWiVJ7PVPSGT55q0m_3kCvOjOvsy5x-0ac9j8rn5j1HZlJMzJQ=s64-c',
+            role: 'ACOLYTE'
+          }, 
+          {
+            nickname: 'Mikel',
+            avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVNnEiTbBfmkKx9YFvlb-APKSkdB-gjwuRpZqEVeAC6u2nd3HQG=s64-c',
+            role: 'ACOLYTE'
+          }, {
+            nickname: 'Aitor',
+            avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjXXOu7jwaX_WTfy5aN08sW1wH9YPBP3uX91lvvFEAdWL2WlEEQ=s64-c',
+            role: 'ACOLYTE'
+          }, 
+        ];
+
+        mortimer = {
+          nickname: 'Mortimer',
+          avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVaijny7R_VzvvKkvHYqRnZsUs8zOWy1p6VmQKLcxPbPpARV39P=s64-c',
+          role: 'MORTIMER'
+        };
+
+        villain = {
+          nickname: 'Villain',
+          avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjW27KK1o-TMpjzZuBR1ASQrZdcUFRU29dT_fzmZgNeu-j-38XGK=s64-c',
+          role: 'VILLAIN'
+        };
+
+        allAcolytesInsideHall = true;
+        allArtifactsCollected = true;
+
+        // ---------- FAKE !!! ------ // 
+
+
+        // Update players states
+        if (acolytesList.length > 0) {
+          setAcolytes(mapPlayerData(acolytesList));
+        }
+
+        if (mortimer) {
+          setMortimer(mapPlayerData(mortimer));
+        }
+
+        if (villain) {
+          setVillain(mapPlayerData(villain));
+        }
 
         // Check if Mortimer is inside
-        const mortimer = playersList.find(player => player.role === "MORTIMER" && player.isInsideHall);
         setIsMortimerInside(!!mortimer);
-
+        
         // Check if all the acolytes are insidie
         setAllAcolytesInside(allAcolytesInsideHall); 
-
+        
         // Check if all the artifacts have been collected
         setAllArtifactsCollected(allArtifactsCollected);
-
+        
         updateDisplayedMessage();
+
+        setLoading(false);
 
       });
 
@@ -100,29 +152,53 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   const updateDisplayedMessage = () => {
 
+    setMessage("")
+
     if (!allArtifactsCollected) {
-      setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
+      if (playerData?.role !== "MORTIMER") {
+        setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
+      }
     }
 
     if (!allAcolytesInside) {
       setMessage("Waiting for all the acolytes to get into the hall.")
     }
 
+    console.log("isMortimerInside");
+    console.log(isMortimerInside);
+
+
+    
+
     if (!isMortimerInside) {
       if (playerData?.role === "ACOLYTE") {
         setMessage("You must call Mortimer to show him the artifacts.")
-      } 
+      } else if (playerData?.role === "VILLAIN") {
+        setMessage("Acolytes must call Mortimer to show him the artifacts.")
+      }
     }
   }
 
-  const mapPlayersData = (playersArray) => {
+  const mapPlayerData = (player) => {
 
-    // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-    return playersArray.map((playerJSON, index) => ({
-      key: index, // Will be used in the key attribute of FlastList
-      nickname: playerJSON.nickname,
-      avatar: playerJSON.avatar,
-    }));
+    if (Array.isArray(player)) {
+      
+      // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+      return player.map((playerJSON, index) => ({
+        nickname: playerJSON.nickname,
+        avatar: playerJSON.avatar,
+        role: playerJSON.role
+      }));
+
+    } else {
+
+      return ({
+        nickname: player.nickname,
+        avatar: player.avatar,
+        role: player.role
+      });
+
+    }
 
   }
 
@@ -151,16 +227,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     ////////emit from server will receive acolytes and will reset the artefacts to collected false. Also in DB will be all og them collected false
     ////////To mortymer ???
   };
-  
-  // Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
-  const parseInsidePlayersForAcolytes = (playersList) => {
-    return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'MORTIMER')));
-  }
-
-  // Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
-  const parseInsidePlayers = (playersList) => {
-    return playersList.filter(player => player.isInsideHall);
-  }
 
   // ---------------------- //
   // -----   RENDER   ----- //
@@ -175,97 +241,159 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
       
-      {/* Display the message (if any) */}
-      {message && playerData.role === "ACOLYTE" && (
-        <KaotikaText fontSize={30} style={{ padding: scale(10) }}>
-          {message}
-        </KaotikaText>
+      <GapView />
+
+      {/* View that shows Acolytes' and Mortimer's avatar */}
+      <PlayersList acolytes={acolytes} mortimer={mortimer} />
+
+      {/* View that shows Villains avatar */}
+      {villain && playerData?.role !== "ACOLYTE" && (
+      <VillainView>
+          <PlayerItem player={villain} />
+      </VillainView>
       )}
 
-      {/* Display players */}
-      {acolytes?.length > 0
-          ?
-          <View style={styles.view}>
-            <FlatList
-              style={styles.flatList}
-              contentContainerStyle={styles.flatListContainer}
-              data={acolytes}
-              renderItem={({ item }) => <PlayerItem player={item} />}
-              keyExtractor={item => item.key}
-              numColumns={2}
-            />
-          </View>
-          :
-          <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
+      {message && (
+        <MessageView>
+            <KaotikaText fontSize={28} color="black" style={{ color: 'white', padding: scale(10) }}>
+              {message}
+            </KaotikaText>
+        </MessageView>
+      )}
+
+      {
+        (allArtifactsCollected && isMortimerInside && playerData.role === "ACOLYTE") ||
+        (pressedShowArtefacts && playerData.role === "MORTIMER" ) ?
+        (
+          <ButtonsView>
+            {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
+            {allArtifactsCollected && isMortimerInside && playerData.role === "ACOLYTE" && (
+              <ImageButton
+                title="Show the Artifacts"
+                onPress={handleShowArtifacts}
+              />
+            )}
+    
+            {pressedShowArtefacts && playerData.role === "MORTIMER" && (
+              <>
+                {/* <FlatList
+                  data={artefacts}
+                  renderItem={({ item }) => (
+                    <View>
+                      <Text>{item.name}</Text>
+                    </View>
+                  )}
+                  keyExtractor={(item) => item.id.toString()}
+                /> */}
+                <ImageButton customStyle={styles.validationButtons} title="Validate" onPress={handleValidateArtifacts} />
+                <ImageButton customStyle={styles.validationButtons} title="Don't Validate" onPress={handleRejectArtifacts} />
+              </>
+          )}
+  
+        </ButtonsView>
+        )
+        : null
       }
 
-      {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
-      {allArtifactsCollected && isMortimerInside && playerData.role === "ACOLYTE" && (
-        <ImageButton
-          title="Show the Artifacts"
-          onPress={handleShowArtifacts}
-        />
-      )}
 
-      {pressedShowArtefacts && playerData.role === "MORTIMER" && (
-        <View>
-          <FlatList
-            data={artefacts}
-            renderItem={({ item }) => (
-              <View>
-                <Text>{item.name}</Text>
-              </View>
-            )}
-            keyExtractor={(item) => item.id.toString()}
-          />
-          <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-          <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
-        </View>
-      )}
     </KaotikaBackground>
   );
 }
 
+
 // Component for each item of the list
 const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
-  const { playerData } = usePlayerData();
 
   return (
-    <ItemContainer>
-      <Avatar
-        source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
-        style={styles.image}
-        onError={() => setImageError(true)}
-      />
-      {(playerData.nickname === player.nickname) ?
-        <KaotikaText fontSize={25}>You</KaotikaText>
-        :
-        <KaotikaText fontSize={25}>{player.nickname}</KaotikaText>
-      }
-    </ItemContainer>
+    <Avatar
+      source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
+      onError={() => setImageError(true)}
+      role={player.role}
+    />
   );
 };
+
+const PlayersList = ({acolytes, mortimer}) => {
+
+  return (
+    <PlayersView>
+      <Row>
+        {acolytes[0] && <PlayerItem player={acolytes[0]} />}
+      </Row>
+      <Row>
+        {acolytes[1] && <PlayerItem player={acolytes[1]} />}
+        {mortimer && <PlayerItem player={mortimer} />}
+        {acolytes[2] && <PlayerItem player={acolytes[2]} />}
+      </Row>
+      <Row>
+        {acolytes[3] && <PlayerItem player={acolytes[3]} />}
+      </Row>
+    </PlayersView>
+    );
+}
 
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
 
-const ItemContainer = styled.View`
-  flex-direction: column;
-  align-items:center;
-  justify-content:center;
-  margin: ${scale(5)}px;
-  padding: ${scale(10)}px;
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 5px; 
-  background: #232428;
+const GapView = styled.View`
+  width: 100%;
+  height: 10%;
+  background: black;
+`
+
+// -----  Players View   ----- //
+
+const PlayersView = styled.View`
+  flex:1;
+  width: 100%;
+  background: blue;
+`
+
+const Row = styled.View`
+  flex:1;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center; 
+`
+
+// -----  Villain View   ----- //
+
+const VillainView = styled.View`
+  width: 100%;
+  height: 15%;
+  justify-content: center;
+  align-items: center; 
+  backgruond: orange;
+`
+
+// -----   Message View   ----- //
+
+const MessageView = styled.View`
+  width: 100%;
+  height: 20%;
+  justify-content: center;
+  align-items: center; 
+  background: purple;
+`
+
+// -----  Buttons View   ----- //
+
+const ButtonsView = styled.View`
+  width: 100%;
+  height: 20%;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  background: green;
 `
 
 const Avatar = styled.Image`  
-  width: ${scale(50)}px; 
-  height: ${scale(50)}px; 
-  borderRadius: ${scale(25)}px; 
+  width: ${props => props.role === "MORTIMER" ? scale(65) : scale(55)}px;
+  height: ${props => props.role === "MORTIMER" ? scale(65) : scale(55)}px;
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  borderRadius: 999px; 
 `
 
 const styles = StyleSheet.create({
@@ -284,11 +412,5 @@ const styles = StyleSheet.create({
     flex:1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  image: {
-    width: scale(50),
-    height: scale(50),
-    borderRadius: scale(25),
-    borderWidth: scale(2),
   },
 });
