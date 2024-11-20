@@ -16,7 +16,7 @@ const MapScreen = () => {
   
   const { playerData } = usePlayerData() || {}; 
   const role = playerData?.role;
-
+  
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
       {role === 'ACOLYTE' && <AcolyteStack playerData={playerData} />}
@@ -113,8 +113,8 @@ const MortimerStack = ({playerData}) => {
 // ---------------------------- //
 
 // Locations that share all the roles. 
-const CommonLocations = ({playerData}) => {
-  
+const CommonLocations = () => {
+  const { playerData } = usePlayerData() || {}; 
   const navigation = useNavigation();
 
   const handlePressSwamp = () => {
@@ -138,11 +138,11 @@ const CommonLocations = ({playerData}) => {
         <Image source={SwampIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
       </Container>
-      {playerData?.obituaryDiscovered && (
-        <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
-          <Image source={ObituaryIcon} style={styles.icon} />
-          <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
-        </Container>
+      {playerData.obituaryDiscovered && (
+      <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
+        <Image source={ObituaryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
+      </Container>
       )}
     </>
   );
@@ -202,4 +202,5 @@ const styles = StyleSheet.create({
 });
 
 export default MapScreen;
+
 
