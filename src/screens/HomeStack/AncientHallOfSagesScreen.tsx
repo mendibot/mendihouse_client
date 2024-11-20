@@ -12,63 +12,28 @@ import styled from "styled-components";
 import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
+import ImageButton from "../../components/ImageButton";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
 export default function AncientHallOfSagesScreen({ navigation }) {
 
-  const { loading, setLoading, setLoadingMessage } = useLoading();
-  const [acolytes, setAcolytes] = useState([]);
-  const [mortimerInside, setMortimerInside] = useState(false);
-  const [allAcolytesInside, setAllAcolytesInside] = useState(false);
-  const [isAllCollected, setIsAllCollected] = useState(false);  // Track if all artefacts are collected
-  const [message, setMessage] = useState("");  // Store the message to show to the client
-  const [artefacts, setArtefacts] = useState(null);  // Store the artefacts if available
-  const { playerData } = usePlayerData();
   const { socket } = useSocket();
+  const { playerData } = usePlayerData();
+  const { loading, setLoading, setLoadingMessage } = useLoading();
+
+  const [message, setMessage] = useState("");  // Store the message to show to the client
+  const [acolytes, setAcolytes] = useState([]);
+  const [isMortimerInside, setIsMortimerInside] = useState(false);
+  const [allAcolytesInside, setAllAcolytesInside] = useState(false);
+  const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
 
 
+  // --------------------------- //
+  // -----   USE EFFECTS   ----- //
+  // --------------------------- //
 
-
-  useEffect(() => {
-
-    if (socket) {
-      socket.on("refreshAncientHallOfSagesList", (playersList) => {
-
-        console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
-
-        // Check if Mortimer is inside
-        const mortimer = playersList.find(player => player.role === "MORTIMER" && player.isInsideHall);
-        setMortimerInside(!!mortimer);
-
-        // Check if all the acolytes are insidie
-        const acolytes = playersList.filter(player => player.role === "ACOLYTE");
-        const allAcolytesInside = acolytes.every(player => player.isInsideHall);
-        console.log("Are all Acolytes inside?", allAcolytesInside);
-        setAllAcolytesInside(allAcolytesInside); //
-
-        // Emit event if Mortimer and all Acolytes are inside
-        if (mortimer && allAcolytesInside) {
-          console.log("Mortimer and all Acolytes are inside. Emitting 'checkFourArtefactsCollected'.");
-          socket.emit("checkFourArtefactsCollected");
-        }
-
-        // Filter the array of players depending on the role of the user player
-        playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) : parseInsidePlayers(playersList);
-
-        // Get only the necessary data from the players that are inside of the Hall
-        const playersMappedList = mapPlayersData(playersList);
-        setAcolytes(playersMappedList);
-        setLoading(false);
-      });
-    }
-    return () => {
-      if (socket) {
-        socket.off('refreshAncientHallOfSagesList');
-      }
-    };
-  }, [socket]);
 
   useEffect(() => {
     setLoading(true);
@@ -81,45 +46,117 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   }, []);
 
-  useEffect(() => {
-    if (socket) {
-      // Listen for the 'fourArtefactsStatus' event from the server
-      socket.on("fourArtefactsStatus", (data) => {
-        if (data.status) {
-          // If all artefacts are collected
-          setIsAllCollected(true);
-          setMessage("");  // Show the success message
-          setArtefacts(data.artefacts);  // Store the collected artefacts
-        } else {
-          // If not all artefacts are collected
-          setIsAllCollected(false);
-          setMessage(data.message);  // Show the failure message
-          setArtefacts(null);  // No artefacts to show
-        }
-      });
-    }
 
+  useEffect(() => {
+
+    if (socket) {
+      socket.on("refreshAncientHallOfSagesList", ({playersList, allAcolytesInsideHall, allArtifactsCollected}) => {
+
+        console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
+        
+        // Filter the array of players depending on the role of the user player
+        playersList = (playerData.role === 'ACOLYTE') ? parseInsidePlayersForAcolytes(playersList) : parseInsidePlayers(playersList);
+
+        // Get only the necessary data from the players that are inside of the Hall
+        const playersMappedList = mapPlayersData(playersList);
+        setAcolytes(playersMappedList);
+        setLoading(false);
+
+        // Check if Mortimer is inside
+        const mortimer = playersList.find(player => player.role === "MORTIMER" && player.isInsideHall);
+        setIsMortimerInside(!!mortimer);
+
+        // Check if all the acolytes are insidie
+        setAllAcolytesInside(allAcolytesInsideHall); 
+
+        // Check if all the artifacts have been collected
+        setAllArtifactsCollected(allArtifactsCollected);
+
+        updateDisplayedMessage();
+
+      });
+
+    }
     return () => {
-      // Cleanup the socket listener on unmount
       if (socket) {
+        socket.off('refreshAncientHallOfSagesList');
         socket.off("fourArtefactsStatus");
       }
     };
   }, [socket]);
 
+
+  // ------------------------- //
+  // -----   FUNCTIONS   ----- //
+  // ------------------------- //
+
+  const updateDisplayedMessage = () => {
+
+    if (!allArtifactsCollected) {
+      setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
+    }
+
+    if (!allAcolytesInside) {
+      setMessage("Waiting for all the acolytes to get into the hall.")
+    }
+
+    if (!isMortimerInside) {
+      if (playerData?.role === "ACOLYTE") {
+        setMessage("You must call Mortimer to show him the artifacts.")
+      }
+    }
+  }
+
+  const mapPlayersData = (playersArray) => {
+
+    // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+    return playersArray.map((playerJSON, index) => ({
+      key: index, // Will be used in the key attribute of FlastList
+      nickname: playerJSON.nickname,
+      avatar: playerJSON.avatar,
+    }));
+
+  }
+
+  const handleShowArtifacts = () => {
+    if (socket) {
+      socket.emit("showArtifactsToMortimer", { mortimerNickname: "Mortimer" });
+      console.log("Artifacts are being shown to Mortimer.");
+    }
+    ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
+  };
+
+  // Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
+  const parseInsidePlayersForAcolytes = (playersList) => {
+    return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'MORTIMER')));
+  }
+
+  // Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
+  const parseInsidePlayers = (playersList) => {
+    return playersList.filter(player => player.isInsideHall);
+  }
+
+
+  // ---------------------- //
+  // -----   RENDER   ----- //
+  // ---------------------- //
+
+
   if (loading) {
     return <CustomSpinner loading={loading} />
   }
 
-
   return (
+    
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
+     
       {/* Display the message (if any) */}
       {message && (
         <KaotikaText fontSize={30} style={{ padding: scale(10) }}>
           {message}
         </KaotikaText>
       )}
+
       <NavigateButton label='Return to Old School' screenName='Old School' />
       {
         acolytes?.length > 0
@@ -138,73 +175,38 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           :
           <KaotikaText fontSize={40} style={{ padding: scale(10) }}>You don't see anyone on the Hall</KaotikaText>
       }
+
       {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
-      {isAllCollected && mortimerInside && playerData.role === "ACOLYTE" && (
-        <Button
+      {allArtifactsCollected && allAcolytesInside && isMortimerInside && playerData.role === "ACOLYTE" && (
+        <ImageButton 
           title="Show the Artifacts"
           onPress={handleShowArtifacts}
         />
       )}
-          </KaotikaBackground>
-        );
-
-}
-
-// ------------------------- //
-// -----   FUNCTIONS   ----- //
-// ------------------------- //
-
-// Function that filters the players array for the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
-const parseInsidePlayersForAcolytes = (playersList) => {
-  return playersList.filter(player => (player.isInsideHall && (player.role === 'ACOLYTE' || player.role === 'MORTIMER')));
-}
-
-// Function that filters the players array for others than the Acolyte, is going to return the players with the role 'Acolyte' that are inside the Hall
-const parseInsidePlayers = (playersList) => {
-  return playersList.filter(player => player.isInsideHall);
+    </KaotikaBackground>
+  );
 }
 
 // Component for each item of the list
 const PlayerItem = ({ player }) => {
   const [imageError, setImageError] = useState(false);
   const { playerData } = usePlayerData();
-  
-    return (
-      <ItemContainer>
-        <Avatar
-          source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
-          style={styles.image}
-          onError={() => setImageError(true)}
-        />
-        {(playerData.nickname === player.nickname) ?
-          <KaotikaText fontSize={25}>You</KaotikaText>
-          :
-          <KaotikaText fontSize={25}>{player.nickname}</KaotikaText>
-        }
-      </ItemContainer>
-    );
-  };
 
-const mapPlayersData = (playersArray) => {
-
-  // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-  return playersArray.map((playerJSON, index) => ({
-    key: index, // Will be used in the key attribute of FlastList
-    nickname: playerJSON.nickname,
-    avatar: playerJSON.avatar,
-  }));
-
-}
-
-const handleShowArtifacts = () => {
-  if (socket) {
-    socket.emit("showArtifactsToMortimer", { mortimerNickname: "Mortimer" });
-    console.log("Artifacts are being shown to Mortimer.");
-  }
-
-  ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
+  return (
+    <ItemContainer>
+      <Avatar
+        source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
+        style={styles.image}
+        onError={() => setImageError(true)}
+      />
+      {(playerData.nickname === player.nickname) ?
+        <KaotikaText fontSize={25}>You</KaotikaText>
+        :
+        <KaotikaText fontSize={25}>{player.nickname}</KaotikaText>
+      }
+    </ItemContainer>
+  );
 };
-
 
 // ---------------------- //
 // -----   STYLES   ----- //
