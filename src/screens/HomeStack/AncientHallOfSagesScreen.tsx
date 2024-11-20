@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, Button, Image, ToastAndroid } from "react-native";
+import { FlatList, StyleSheet, View, Button, Image, ToastAndroid,TouchableOpacity } from "react-native";
 import { Text } from "react-native";
 import { getAcolyteList } from "../../../api";
 import { useLoading } from "../../context/LoadingContext";
@@ -145,6 +145,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           onPress={handleShowArtifacts}
         />
       )}
+
+      {/* Button Reset Artifacts */}
+      <TouchableOpacity
+        style={styles.resetButtonContainer}
+        //onPress={}
+        activeOpacity={0.7} 
+      >
+        <KaotikaText fontSize={25} color="white">Reset Artifacts</KaotikaText>
+      </TouchableOpacity>
+
           </KaotikaBackground>
         );
 
@@ -249,5 +259,16 @@ const styles = StyleSheet.create({
     height: scale(50),
     borderRadius: scale(25),
     borderWidth: scale(2),
+  },
+  resetButtonContainer: {
+    position: 'absolute',
+    bottom: scale(20),
+    right: scale(20),
+    backgroundColor: '#232428',
+    paddingVertical: scale(12), 
+    paddingHorizontal: scale(20), 
+    borderColor:  'rgb(205 168 130)',
+    borderWidth: 1,
+    borderRadius: scale(2),
   },
 });
