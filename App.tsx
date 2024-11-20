@@ -34,6 +34,7 @@ import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen
 import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen';
+import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 
 // Player Profile Stack
 import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
@@ -331,6 +332,15 @@ function MapStack({ route, setIsInSwamp }) {
         options={{
           headerShown: false,
           headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Obituary Entrance"
+        component={ObituaryEntranceScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Obituary Entrance</KaotikaText>,
         }}
       />
 
