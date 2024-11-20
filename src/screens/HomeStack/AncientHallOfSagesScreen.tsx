@@ -12,7 +12,7 @@ import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
-import { useArtefats } from '../../contex/Artefats';
+import { useArtefats } from '../../context/Artefats';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -31,7 +31,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [isMortimerInside, setIsMortimerInside] = useState(false);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
-  const { artefacts, setArtefacts,allArtefactsCollected } = useArtefats();
+  const { artefacts, setArtefacts, allArtefactsCollected } = useArtefats();
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(true);
   
 
@@ -120,6 +120,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         
         // Check if all the acolytes are insidie
         setAllAcolytesInside(allAcolytesInsideHall); 
+
         // Check if all the artifacts have been collected
         setAllArtifactsCollected(allArtifactsCollected);
         
@@ -167,9 +168,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
     console.log("isMortimerInside");
     console.log(isMortimerInside);
-
-
-    
 
     if (!isMortimerInside) {
       if (playerData?.role === "ACOLYTE") {
@@ -259,6 +257,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
               {message}
             </KaotikaText>
         </MessageView>
+      )}
+
+      {/*allAcolytesInside &&*/ !isMortimerInside && playerData.role === "ACOLYTE" && (
+      <Button
+          title="Call Mortimer"
+          onPress={() => {
+            socket.emit("notifyMortimer");
+            ToastAndroid.show("Notification sent to Mortimer", ToastAndroid.SHORT);
+          }}
+        />
       )}
 
       {

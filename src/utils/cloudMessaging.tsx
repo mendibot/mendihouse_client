@@ -22,6 +22,12 @@ export const foregroundPushHandle = async (remoteMessage) => {
   console.log("Notification Received: ", remoteMessage);
   console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
   ToastAndroid.show(remoteMessage.notification?.body!, 8000);
+
+  if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
+    if (getCurrentRoute() !== "Ancient Hall of Sage") {
+      ////SHOW ALERT ICONS FOR MORTIMER TO ENTER
+    }
+  }
   
   if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
     if (getCurrentRoute() !== "Tower Acolytes List") {
@@ -43,6 +49,13 @@ export const backgroundPushHandle = async (remoteMessage) => {
     // Add action when you tap the notification and open de app
     messaging().onNotificationOpenedApp(async remoteMessage => {
       navigate("Tower Acolytes List", {});
+    })
+  }
+
+  if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
+     // Add action when you tap the notification and open de app
+     messaging().onNotificationOpenedApp(async remoteMessage => {
+      navigate("Ancient Hall of Sage", {});
     })
   }
 }
