@@ -19,10 +19,10 @@ const MapScreen = () => {
 
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
-      {role === 'ACOLYTE' && <AcolyteStack />}
-      {role === 'MORTIMER' && <MortimerStack />}
-      {role === 'VILLAIN' && <VillainStack />}
-      {role === 'ISTVAN' && <IstvanStack />}
+      {role === 'ACOLYTE' && <AcolyteStack playerData={playerData} />}
+      {role === 'MORTIMER' && <MortimerStack playerData={playerData} />}
+      {role === 'VILLAIN' && <VillainStack playerData={playerData} />}
+      {role === 'ISTVAN' && <IstvanStack playerData={playerData} />}
     </ImageBackground>
   );
 };
@@ -32,7 +32,7 @@ const MapScreen = () => {
 // ----  ACOLYTE STACK  ---- //
 // ------------------------- //
 
-const AcolyteStack = () => {
+const AcolyteStack = ({playerData}) => {
 
   const navigation = useNavigation();
 
@@ -46,7 +46,7 @@ const AcolyteStack = () => {
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
       </Container>
-      <CommonLocations />
+      <CommonLocations playerData={playerData} />
     </>
   );
 }
@@ -55,7 +55,7 @@ const AcolyteStack = () => {
 // ----  VILLAIN STACK  ---- //
 // ------------------------- //
 
-const VillainStack = () => {
+const VillainStack = ({playerData}) => {
 
   const navigation = useNavigation();
 
@@ -69,7 +69,7 @@ const VillainStack = () => {
 
   return (
     <>
-      <CommonLocations />
+      <CommonLocations playerData={playerData} />
     </>
   );
 }
@@ -78,10 +78,10 @@ const VillainStack = () => {
 // ----  ISTVAN STACK  ---- //
 // ------------------------- //
 
-const IstvanStack = () => {
+const IstvanStack = ({playerData}) => {
 
   return (
-    <CommonLocations />
+      <CommonLocations playerData={playerData} />
   );
 }
 
@@ -89,7 +89,7 @@ const IstvanStack = () => {
 // ----  MORTIMER STACK  ---- //
 // -------------------------- //
 
-const MortimerStack = () => {
+const MortimerStack = ({playerData}) => {
 
   const navigation = useNavigation();
 
@@ -103,7 +103,7 @@ const MortimerStack = () => {
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower Acolytes</KaotikaText>
       </Container>
-      <CommonLocations />
+      <CommonLocations playerData={playerData} />
     </>
   );
 }
@@ -113,7 +113,7 @@ const MortimerStack = () => {
 // ---------------------------- //
 
 // Locations that share all the roles. 
-const CommonLocations = () => {
+const CommonLocations = ({playerData}) => {
   
   const navigation = useNavigation();
 
@@ -127,6 +127,7 @@ const CommonLocations = () => {
   const handlePressObituary = () => {
     navigation.navigate('Obituary Entrance');
   }
+
   return (
     <>
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
@@ -137,10 +138,12 @@ const CommonLocations = () => {
         <Image source={SwampIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
       </Container>
-      <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
-        <Image source={ObituaryIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
-      </Container>
+      {playerData?.obituaryDiscovered && (
+        <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
+          <Image source={ObituaryIcon} style={styles.icon} />
+          <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
+        </Container>
+      )}
     </>
   );
 
