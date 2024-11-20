@@ -15,7 +15,9 @@ import { usePlayerData } from '../../context/PlayerDataContext';
 import { getDistance } from 'geolib';
 import NavigateButton from '../../components/NavigateButton';
 import MapStyle from '../../assets/map/map_style';
+import FastImage from 'react-native-fast-image';
 import { scale } from '../../utils/scaling';
+
 
 const artefactImages = {
   "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
@@ -482,14 +484,14 @@ const SwampScreen = ({ navigation }) => {
           customMapStyle={MapStyle}
         >
 
-        {/* Current Player Marker */}
-        {playerData?.role === "ACOLYTE" && (
-          <PlayerMarker player={userDataRef.current} />
+         {/* Current Player Marker */}
+         {playerData?.role === "ACOLYTE" && (
+          <PlayerMarker key={playerData.email} player={userDataRef.current} />
         )}
 
         {/* Player Markers */}
-        {players.filter(player => player?.role === "ACOLYTE").map((player, index) =>
-          <PlayerMarker key={index} player={player} />
+        {players.filter(player => player?.role === "ACOLYTE").map((player) =>
+          <PlayerMarker key={player.email} player={player} />
         )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
@@ -610,7 +612,6 @@ const PickUpModal = ({modalVisible, setModalVisible, selectedArtefact, handlePic
   );
 }
 
-
 const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
   return (
     <Modal
@@ -647,20 +648,36 @@ const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
   );
 }
 
-const PlayerMarker = (({ player }) => {
+
+const PlayerMarker = ({ player }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
+  const handleOnLoadEnd = () => setImageLoaded(true);
+
+  const hasValidAvatar = player.avatar && typeof player.avatar === 'string' && player.avatar.length > 0;
+
   return (
     <Marker
       coordinate={player.coordinates}
       title={player.nickname}
+      tracksViewChanges={!imageLoaded}
     >
-      {player.avatar ? (
-        <Image source={{ uri: player.avatar }} style={styles.avatarStyle} />
+      {hasValidAvatar ? (
+        <View>
+          <Image
+            source={{ uri: player.avatar }}
+            style={styles.avatarStyle}
+            onLoadEnd={handleOnLoadEnd}
+            resizeMode="cover"
+          />
+        </View>
       ) : (
         <View style={styles.defaultMarkerStyle} />
       )}
     </Marker>
   );
-});
+};
+
 
 // ---------------------- //
 // -----   STYLES   ----- //
@@ -737,6 +754,7 @@ const ModalButton = styled.TouchableOpacity`
 
 const styles = StyleSheet.create({
   avatarStyle: {
+    opacity: 1,
     width: scale(50),
     height: scale(50),
     borderRadius: scale(25),
@@ -746,6 +764,7 @@ const styles = StyleSheet.create({
     height: 20,
     backgroundColor: 'blue',
     borderRadius: 10,
+    padding: 1,
   },
   artefactIcon: {
     width: scale(50), 
