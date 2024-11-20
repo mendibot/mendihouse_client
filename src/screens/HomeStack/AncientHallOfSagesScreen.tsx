@@ -112,18 +112,22 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (socket) {
       // Listen for the broadcast from the server
       socket.on("pressedShowArtefacts", () => {
+        console.log("message receives");
         if (playerData.role === "MORTIMER") {
+          console.log("artefacts animation: ");
+          console.log(artefacts);
           setPressedShowArtefacts(true);
         } else if (playerData.role === "ACOLYTE") {
+          console.log("pasate a la espera");
           setMessage("Waiting for Mortimer's validation...");
         }
       });
     }
   
     return () => {
-      if (socket) {
-        socket.off("pressedShowArtefacts");
-      }
+      // if (socket) {
+      //   socket.off("pressedShowArtefacts");
+      //}
     };
   }, [socket]);
 
@@ -248,7 +252,7 @@ const handleRejectArtifacts = () => {
                 <Text>{item.name}</Text>
               </View>
             )}
-            keyExtractor={(item) => item.id.toString()}
+            keyExtractor={(item) => item.name}
           />
           <Button title="Validate" onPress={handleValidateArtifacts} />
           <Button title="Don't Validate" onPress={handleRejectArtifacts} />
