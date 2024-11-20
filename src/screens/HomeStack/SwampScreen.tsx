@@ -484,14 +484,14 @@ const SwampScreen = ({ navigation }) => {
           customMapStyle={MapStyle}
         >
 
-        {/* Current Player Marker */}
-        {playerData?.role === "ACOLYTE" && (
-          <PlayerMarker player={userDataRef.current} />
+         {/* Current Player Marker */}
+         {playerData?.role === "ACOLYTE" && (
+          <PlayerMarker key={playerData.email} player={userDataRef.current} />
         )}
 
         {/* Player Markers */}
-        {players.filter(player => player?.role === "ACOLYTE").map((player, index) =>
-          <PlayerMarker key={index} player={player} />
+        {players.filter(player => player?.role === "ACOLYTE").map((player) =>
+          <PlayerMarker key={player.email} player={player} />
         )}
 
         {/* Artefacts marker (Only visible for Acolytes and Mortimer ) */}
