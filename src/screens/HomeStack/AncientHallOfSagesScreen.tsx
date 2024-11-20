@@ -13,6 +13,7 @@ import { useSocket } from "../../context/SocketContext";
 import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
+import { useArtefats } from '../../context/Artefats';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -29,7 +30,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
-
+  const { artefacts, setArtefacts,allArtefactsCollected } = useArtefats();
 
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -137,14 +138,14 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   const handleValidateArtifacts = () => {
     if (socket) {
-      socket.emit("validateArtifacts", { validated: true });
+      socket.emit("statusValidateArtifacts", { validated: true });
     }
     ///////New icon in map for acolytes 
   };
 
   const handleRejectArtifacts = () => {
     if (socket) {
-      socket.emit("validateArtifacts", { validated: false });
+      socket.emit("statusValidateArtifacts", { validated: false });
     }
 
     ////FOR ACOLYTES: WAITING FOR MORTIMER VALIDATION
@@ -207,7 +208,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         />
       )}
 
-      {pressedShowArtefacts && playerData.role === "MORTIMER" && (
+      { pressedShowArtefacts && playerData.role === "MORTIMER" && (
         <View>
           <FlatList
             data={artefacts}
@@ -219,20 +220,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             keyExtractor={(item) => item.id.toString()}
           />
           <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-          <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
+          <ImageButton title="Reset Artifacts" onPress={handleRejectArtifacts} />
         </View>
       )}
-
-
-      {/* Button Reset Artifacts */}
-      <TouchableOpacity
-        style={styles.resetButtonContainer}
-        //onPress={}
-        activeOpacity={0.7}
-      >
-        <KaotikaText fontSize={25} color="white">Reset Artifacts</KaotikaText>
-      </TouchableOpacity>
-
     </KaotikaBackground>
   );
 }
@@ -301,16 +291,5 @@ const styles = StyleSheet.create({
     height: scale(50),
     borderRadius: scale(25),
     borderWidth: scale(2),
-  },
-  resetButtonContainer: {
-    position: 'absolute',
-    bottom: scale(20),
-    right: scale(20),
-    backgroundColor: '#232428',
-    paddingVertical: scale(12),
-    paddingHorizontal: scale(20),
-    borderColor: 'rgb(205 168 130)',
-    borderWidth: 1,
-    borderRadius: scale(2),
-  },
+  }
 });
