@@ -10,6 +10,7 @@ const backgroundImage = require('../../assets/img/backgrounds/Map.png');
 const TowerIcon = require('../../assets/icons/TowerIcon.png');
 const SwampIcon = require('../../assets/icons/SwampIcon.png');
 const OldSchoolIcon = require('../../assets/icons/HouseIcon.png');
+const ObituaryIcon = require('../../assets/icons/ObituaryIcon.png');
 
 const MapScreen = () => {
   
@@ -123,6 +124,9 @@ const CommonLocations = () => {
   const handlePressOldSchool = () => {
     navigation.navigate('Old School');
   }
+  const handlePressObituary = () => {
+    navigation.navigate('Obituary Entrance');
+  }
   return (
     <>
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
@@ -132,6 +136,10 @@ const CommonLocations = () => {
       <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
         <Image source={SwampIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
+      </Container>
+      <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
+        <Image source={ObituaryIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
       </Container>
     </>
   );
@@ -171,6 +179,11 @@ const styles = StyleSheet.create({
   swampPosition: {
     width: scale(90),
     bottom: scale(350),
+    left: scale(245),
+  },
+  obituaryPosition: {
+    width: scale(150),
+    bottom: scale(200),
     left: scale(245),
   },
   icon: {
