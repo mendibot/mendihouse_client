@@ -60,7 +60,7 @@ import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
 // -- UTILS -- //
-import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
+import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
 import AncientHallOfSagesScreen from './src/screens/HomeStack/AncientHallOfSagesScreen.tsx';
 
@@ -192,6 +192,16 @@ function AppContent() {
 
     if (Platform.OS === 'android') SplashScreen.hide();
 
+    const handleInitialNotification = async () => {
+      // Handle notification when the app is completely closed (cold start)
+      const remoteMessage = await messaging().getInitialNotification();
+
+      if (remoteMessage) {
+        // When the app is opened via a notification, navigate to the appropriate screen
+        await handleNotificationWhenAppIsClosed(remoteMessage);
+      }
+    };
+
     // Call the function to know the permissions
     requestMessagingPermission();
 
@@ -202,6 +212,10 @@ function AppContent() {
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       await backgroundPushHandle(remoteMessage);
     });
+
+        // Handle notification when the app is completely closed (cold start)
+        handleInitialNotification();
+
 
   }, []);
 
