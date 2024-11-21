@@ -53,6 +53,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     };
 
   }, []);
+   
+  useEffect(() => {
+    console.log(" ==== modalVisible ==== ");
+    console.log(modalVisible);
+  }, [modalVisible]);
 
   useEffect(() => {
     // We update the displayed message inside the socket because the state update is not instanteus and can give consistency issues.
@@ -179,16 +184,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           setArtefacts(null);
           if (playerData?.role !== "MORTIMER") {
             setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
-          } 
+            return;
+          } else {
+            setMessage("Acolytes have not collected all the artifacts yet.")
+            return;
+          }
         }
         
         
         setValidated(validated);
         setModalVisible(true);
-       
-        console.log("VALIDACION");
-        console.log("modalVisible");
-        console.log(modalVisible);
       })
 
     }
