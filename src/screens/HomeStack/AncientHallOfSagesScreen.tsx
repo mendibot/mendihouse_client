@@ -34,7 +34,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [validated, setValidated] = useState(null);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
-  const { artefacts, setArtefacts, allArtefactsCollected } = useArtefats();
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification} = useMortimerNotificationContext();
   
@@ -113,7 +112,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
        
         // Empty the pouch.
         if (!validated) {
-          setArtefacts(null);
+          setAllArtifactsCollected(false);
           if (playerData?.role !== "MORTIMER") {
             setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
             return;
