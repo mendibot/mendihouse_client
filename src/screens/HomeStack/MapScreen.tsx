@@ -12,6 +12,7 @@ const TowerIcon = require('../../assets/icons/TowerIcon.png');
 const SwampIcon = require('../../assets/icons/SwampIcon.png');
 const OldSchoolIcon = require('../../assets/icons/HouseIcon.png');
 const ObituaryIcon = require('../../assets/icons/ObituaryIcon.png');
+const AlertIcon = require('../../assets/icons/AlertIcon.png');
 
 const MapScreen = () => {
   
@@ -134,8 +135,8 @@ const CommonLocations = () => {
     <>
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
         <View style={styles.iconContainer}>
+          {mortimerNotification && playerData.role === "MORTIMER" && <Image source={AlertIcon} style={styles.alertIcon} />}
           <Image source={OldSchoolIcon} style={styles.icon} />
-          {mortimerNotification && playerData.role === "MORTIMER" && <View style={styles.alertDot} />}
         </View>
         <KaotikaText style={styles.buttonText}>Old School</KaotikaText>
       </Container>
@@ -212,6 +213,14 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 20, 
     backgroundColor: 'red', 
+  },
+  alertIcon: {
+    width: scale(41),
+    height: scale(47),
+    marginBottom: scale(-40),
+    marginLeft: scale(50),
+    resizeMode: 'contain',
+    zIndex: 10,
   },
   iconContainer: {
     position: 'relative', 

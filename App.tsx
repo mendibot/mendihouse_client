@@ -35,6 +35,8 @@ import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
+const AlertIcon = require('./src/assets/icons/AlertIcon.png');
+
 
 // Player Profile Stack
 import PlayerProfileStack from './src/screens/HomeStack/PlayerProfileStack';
@@ -574,13 +576,15 @@ function TabBar({ state, descriptors, navigation }) {
                 key={index}
               >
                 <View style={styles.iconContainer}>
+                  
+                  { mortimerNotification && playerData?.role === "MORTIMER" &&(label === 'Map Stack') && (
+                  <Image source={AlertIcon} style={styles.alertIcon} />
+                )}
                 <Image
                   style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
                   source={getTabImage(label)}
                 />
-                { mortimerNotification && playerData?.role === "MORTIMER" &&(label === 'Map Stack') && (
-                  <View style={styles.alertDot} />
-                )}
+                
               </View>
               </TouchableOpacity>
             );
@@ -748,6 +752,14 @@ const styles = StyleSheet.create({
     height: 15,
     borderRadius: 10, 
     backgroundColor: 'red', 
+  },
+  alertIcon: {
+    width: scale(21),
+    height: scale(23),
+    marginBottom: scale(-16),
+    marginLeft: scale(33),
+    resizeMode: 'contain',
+    zIndex: 10,
   },
 
 });
