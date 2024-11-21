@@ -229,7 +229,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
-
+  
       {playerData?.role === "ACOLYTE" && (
         <MortimerValidationModal 
           validated={validated}
@@ -237,35 +237,36 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           setModalVisible={setModalVisible}
         />
       )}
-
+  
       <NavigateButton label='Return to Old School' screenName='Old School' />
-       
+      
       <GapView />
-
+  
       {/* View that shows Acolytes' and Mortimer's avatar */}
       <PlayersList acolytes={acolytes} mortimer={mortimer} />
-
+  
       {/* View that shows Villains avatar */}
       {villain && playerData?.role !== "ACOLYTE" && (
         <VillainView>
-            <PlayerItem player={villain} />
+          <PlayerItem player={villain} />
         </VillainView>
       )}
-
+  
       {message && (
         <MessageView>
-            <KaotikaText fontSize={28} color="black" style={styles.messageText}>
-              {message}
-            </KaotikaText>
+          <KaotikaText fontSize={28} color="black" style={styles.messageText}>
+            {message}
+          </KaotikaText>
         </MessageView>
       )}
-
+      
       {/*// --------------------- //*/}
       {/*// -----  BUTTONS  ----- //*/}
       {/*// --------------------- //*/}
-
+  
       {!playerData.obituaryDiscovered && (
         <>
+          {/* If no Mortimer and the user is an Acolyte */}
           {!mortimer && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
@@ -277,30 +278,31 @@ export default function AncientHallOfSagesScreen({ navigation }) {
               />
             </ButtonsView>
           )}
-
-          {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
+  
+          {/* If all Acolytes are inside and artefacts collected */}
           {allAcolytesInside && mortimer && allArtifactsCollected && !pressedShowArtefacts && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
                 title="Show the Artifacts"
                 onPress={handleShowArtifacts}
-                />
+              />
             </ButtonsView>
           )}
-
-        {pressedShowArtefacts && playerData.role === "MORTIMER" && (
-          <>
-            {/* Animation of artefacts */}
-            <ImageReveal />
-            <ButtonsView>
-              <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-              <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
-            </ButtonsView>
-          </>
-        )}
+  
+          {/* Mortimer's view to validate or reject artefacts */}
+          {pressedShowArtefacts && playerData.role === "MORTIMER" && (
+            <View>
+              {/* Animation of artefacts */}
+              <ImageReveal />
+  
+              <ButtonsView>
+                <ImageButton title="Validate" onPress={handleValidateArtifacts} />
+                <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
+              </ButtonsView>
+            </View>
+          )}
         </>
-      )} 
-      
+      )}
     </KaotikaBackground>
   );
 }
