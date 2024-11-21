@@ -190,9 +190,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         
         setValidated(validated); 
 
-        if (playerData?.role === "ACOLYTE") {
-          setModalVisible(true); 
-        }
+        setModalVisible(true); 
 
         if (validated) {
           socket.emit("updatePlayer", {email: playerData?.email}); 
@@ -327,13 +325,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
 
-      {playerData?.role === "ACOLYTE" && (
+      {playerData?.role === "ACOLYTE" ? (
         <MortimerValidationModal 
           validated={validated}
           modalVisible={modalVisible}
           setModalVisible={setModalVisible}
-        />
-      )}
+        />) : null
+      }
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
        
