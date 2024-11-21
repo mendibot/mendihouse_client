@@ -14,6 +14,7 @@ import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
+import { isNewWebImplementationEnabled } from "react-native-gesture-handler/lib/typescript/EnableNewWebImplementation";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -171,14 +172,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       });
 
-      socket.on("mortimerValidation", ({validated, newPlayer}) => {
+      socket.on("mortimerValidation", ({validated}) => {
 
         setMessage("");
-
-        if (newPlayer) {
-          setPlayerData(newPlayer);
-        }
-        
+       
         // Empty the pouch.
         if (!validated) {
           setArtefacts(null);
@@ -191,9 +188,18 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           }
         }
         
-        
         setValidated(validated);
-        setModalVisible(true);
+        setModalVisible(true); 
+
+        if (validated) {
+          socket.emit("updatePlayer", {email: playerData?.email});
+        }
+      }) 
+       
+      socket.on("updatePlayerData", ({newPlayerData}) => { 
+        if (newPlayerData) { 
+          setPlayerData(newPlayerData);
+        }
       })
 
     }
@@ -293,7 +299,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const handleValidateArtifacts = () => {
     setPressedShowArtefacts(false);
     if (socket) {
-      socket.emit("statusValidateArtifacts", { validated: true, email: playerData?.email });
+      socket.emit("statusValidateArtifacts", { validated: true });
       ToastAndroid.show("You have validated the artifacts search.", ToastAndroid.SHORT);
     }
   };
