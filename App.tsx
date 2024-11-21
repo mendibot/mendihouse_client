@@ -23,6 +23,7 @@ import { SocketProvider, useSocket } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider, { useLoading } from './src/context/LoadingContext';
 import { useMortimerNotificationContext } from './src/context/MortimerNotification.tsx';
+import { HideTabBarProvider, useHideTabBar } from './src/context/HideTabBar';
 // -- SCREENS -- // 
 
 // HomeStack
@@ -78,6 +79,7 @@ export default function App() {
 
   return (
     <AuthProvider>
+      <HideTabBarProvider>
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
         <ArtefactsProvider>
           <ParchmentProvider>
@@ -93,6 +95,7 @@ export default function App() {
           </ParchmentProvider>
         </ArtefactsProvider>
       </NavigationContainer>
+      </HideTabBarProvider>
     </AuthProvider>
   );
 }
@@ -104,6 +107,7 @@ function AppContent() {
   const { socket, setSocket, socketId, setSocketId } = useSocket();
   const navigation = useNavigation();
   const { setMortimerNotification } = useMortimerNotificationContext();
+  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -263,6 +267,7 @@ function AppContent() {
 
 function HomeStack({ navigation, route }) {
 
+  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
   const [isInSwamp, setIsInSwamp] = useState(false);
 
   const { playerData } = usePlayerData() || {};
@@ -276,7 +281,7 @@ function HomeStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
       initialRouteName="Map"
       tabBarPosition="bottom"
       screenOptions={{
@@ -447,6 +452,8 @@ function MapStack({ route, setIsInSwamp }) {
 
 function LabStack({ navigation, route }) {
 
+  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
+
   useLayoutEffect(() => {
     // Update header title when user changes tab.
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'LABORATORY';
@@ -455,7 +462,7 @@ function LabStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
       initialRouteName="Laboratory"
       tabBarPosition="bottom"
       screenOptions={{
@@ -476,6 +483,8 @@ function LabStack({ navigation, route }) {
 
 function TowerStack({ navigation, route }) {
 
+  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
+
   useLayoutEffect(() => {
     // Update header title when user changes tab.
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'TOWER';
@@ -484,7 +493,7 @@ function TowerStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
       initialRouteName="Tower Screen"
       tabBarPosition="bottom"
       screenOptions={{
@@ -513,7 +522,7 @@ const getRouteName = (route) => {
 };
 
 
-function TabBar({ state, descriptors, navigation }) {
+function TabBar({ state, descriptors, navigation, tabBarHidden }) {
 
   const {playerData} = usePlayerData();
   const { mortimerNotification } = useMortimerNotificationContext();
@@ -523,6 +532,8 @@ function TabBar({ state, descriptors, navigation }) {
   // Hide Tab bar in certain screens.
   const routeName = getRouteName(route);
   const hideTabBarRoutes = ['Swamp'];
+  
+  // if (hideTabBarRoutes.includes(routeName) && !tabBarHidden) {
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
   }
