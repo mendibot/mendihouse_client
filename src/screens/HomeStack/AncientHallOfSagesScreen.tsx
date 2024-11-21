@@ -168,7 +168,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       socket.on("mortimerValidation", ({validated, newPlayer}) => {
 
-        
+        setMessage("");
+
         if (newPlayer) {
           setPlayerData(newPlayer);
         }
@@ -176,11 +177,18 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         // Empty the pouch.
         if (!validated) {
           setArtefacts(null);
+          if (playerData?.role !== "MORTIMER") {
+            setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
+          } 
         }
+        
         
         setValidated(validated);
         setModalVisible(true);
-        updateDisplayedMessage();
+       
+        console.log("VALIDACION");
+        console.log("modalVisible");
+        console.log(modalVisible);
       })
 
     }
