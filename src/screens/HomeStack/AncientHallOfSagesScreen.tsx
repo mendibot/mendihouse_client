@@ -133,7 +133,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           role: 'VILLAIN'
         };
 
-        allAcolytesInsideHall = acolytesList.length===4;
+        allAcolytesInsideHall = acolytesList.length>=4;
 
         // ---------- FAKE !!! ------ // 
         // ---------- FAKE !!! ------ // 
@@ -188,15 +188,19 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           }
         }
         
-        setValidated(validated);
-        setModalVisible(true); 
+        setValidated(validated); 
+
+        if (playerData?.role === "ACOLYTE") {
+          setModalVisible(true); 
+        }
 
         if (validated) {
-          socket.emit("updatePlayer", {email: playerData?.email});
+          socket.emit("updatePlayer", {email: playerData?.email}); 
         }
       }) 
        
       socket.on("updatePlayerData", ({newPlayerData}) => { 
+         
         if (newPlayerData) { 
           setPlayerData(newPlayerData);
         }
