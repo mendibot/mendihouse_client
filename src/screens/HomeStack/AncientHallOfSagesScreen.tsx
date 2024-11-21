@@ -132,11 +132,12 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
     setMessage("")
 
+    // If the obituary is already discovered do not show any text.
     if (playerData?.obituaryDiscovered) {
-      // If the obituary is already discovered do not show any text.
       return
     }
 
+    // -- If all the artifacts have not been collected yet -- //
     if (!allArtifactsCollected) {
       if (playerData?.role !== "MORTIMER") {
         setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
@@ -147,15 +148,14 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       }
     }
 
+    // -- If all the acolytes are not inside -- //
     if (!allAcolytesInside) {
       setMessage("Waiting for all the acolytes to get into the hall.");
       return;
     }
 
-    if (playerData?.role === "MORTIMER") {
-      setMessage("Waiting for the acolytes to grant the artifacts");
-    }
 
+    // -- If Mortimer is not inside -- //
     if (!mortimer) {
       if (playerData?.role === "ACOLYTE") {
         setMessage("Mortimer must be in the hall to show him the artifacts.");
@@ -164,6 +164,15 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setMessage("Acolytes must call Mortimer to show him the artifacts.");
         return;
       }
+    }
+
+    // -- If all the conditions above are false -- //
+    if (playerData?.role === "MORTIMER") {
+      setMessage("Waiting for the acolytes to grant the artifacts");
+      return; 
+    } else if (playerData?.role === "VILLAIN") {
+      setMessage("Waiting for the acolytes to grant the artifacts to Mortimer");
+      return; 
     }
   }
 
