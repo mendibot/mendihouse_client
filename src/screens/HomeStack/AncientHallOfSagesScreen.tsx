@@ -168,19 +168,19 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       socket.on("mortimerValidation", ({validated, newPlayer}) => {
 
-        updateDisplayedMessage();
-
+        
         if (newPlayer) {
           setPlayerData(newPlayer);
         }
-
+        
         // Empty the pouch.
         if (!validated) {
           setArtefacts(null);
         }
-
+        
         setValidated(validated);
         setModalVisible(true);
+        updateDisplayedMessage();
       })
 
     }
