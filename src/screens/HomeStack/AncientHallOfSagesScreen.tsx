@@ -94,6 +94,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setAllArtifactsCollected(allArtifactsCollected);
         
         setLoading(false);
+      }); 
+       
+      socket.on("updateHallArtifactsCollected", ({allArtifactsCollected}) => {
+        if (allArtifactsCollected) {
+          setAllArtifactsCollected(allArtifactsCollected);
+          ToastAndroid.show("All the artifacts have been collected.", ToastAndroid.SHORT);
+        }
       });
 
       socket.on("pressedShowArtefacts", () => {
@@ -146,6 +153,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         socket.off('refreshAncientHallOfSagesList');
         socket.off("pressedShowArtefacts");
         socket.off("mortimerValidation");
+        socket.off("updateHallArtifactsCollected");
+        socket.off("updatePlayerData");
+        
       }
     };
   }, [socket]);
@@ -295,7 +305,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       {!playerData?.obituaryDiscovered && (
         <>
-          {!mortimer && playerData.role === "ACOLYTE" && (
+          {allArtifactsCollected && allAcolytesInside && !mortimer && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
                 title="Call Mortimer"
@@ -320,8 +330,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           { playerData.role === "MORTIMER" && (
             <ButtonsView>
               <>
-                <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-                <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
+                <ImageButton title="Validate Search" onPress={handleValidateArtifacts} />
+                <ImageButton title="Reset Search" onPress={handleRejectArtifacts} />
               </>
             </ButtonsView>
           )}
