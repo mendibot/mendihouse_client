@@ -15,7 +15,7 @@ import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 import { isNewWebImplementationEnabled } from "react-native-gesture-handler/lib/typescript/EnableNewWebImplementation";
-
+import FlyingAnimation from "../../components/ArtefactsList";
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
@@ -275,6 +275,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       />
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
+
+
        
       <GapView />
 
@@ -334,7 +336,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           )}
         </>
       )} 
-      
+    <FlyingAnimation />
     </KaotikaBackground>
   );
 }
