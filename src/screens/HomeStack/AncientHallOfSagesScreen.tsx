@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, TouchableOpacity, Modal } from "react-native";
+import { useEffect, useState, useRef } from "react";
+import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, TouchableOpacity, Modal, Animated  } from "react-native";
 import { Text } from "react-native";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
@@ -14,7 +14,7 @@ import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
-import { isNewWebImplementationEnabled } from "react-native-gesture-handler/lib/typescript/EnableNewWebImplementation";
+import { useHideTabBar } from "../../context/HideTabBar";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -24,6 +24,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const { socket } = useSocket();
   const { playerData, setPlayerData } = usePlayerData();
   const { loading, setLoading, setLoadingMessage } = useLoading();
+  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
 
   const [acolytes, setAcolytes] = useState([]);
   const [mortimer, setMortimer] = useState(null);
@@ -38,12 +39,41 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification} = useMortimerNotificationContext();
   
+  
+  const [mortimerLayout, setMortimerLayout] = useState({});
+  const [acolytesLayout, setAcolytesLayout] = useState([]);
+
+  // useEffect(() => {
+  //   if (mortimerLayout) {
+  //     console.log("  === MORTIMER LAYOUT === ");
+  //     console.log(mortimerLayout);
+  //   }
+  // }, [mortimerLayout]);
+
+  // useEffect(() => {
+  //   if (acolytesLayout) {
+  //     console.log("  === ACOLYTES LAYOUT === ");
+  //     console.log(acolytesLayout);
+  //   }
+  // }, [acolytesLayout]);
+
+  
+  const artefactImages = {
+    "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
+    "Obsidian Heart": require('../../assets/icons/ObsidianHeart.png'),
+    "The Heart of Aetherion": require('../../assets/icons/TheHearOfAetherion.png'),
+    "The Spider's Fang": require('../../assets/icons/TheSpidersFang.png'),
+  };
+  
+
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
   // --------------------------- //
 
+
   useEffect(() => {
     setLoading(true);
+    setTabBarHidden(true);
     setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: true });
     setMortimerNotification(false);
@@ -54,11 +84,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     };
 
   }, []);
-   
-  useEffect(() => {
-    console.log(" ==== modalVisible ==== ");
-    console.log(modalVisible);
-  }, [modalVisible]);
 
   useEffect(() => {
     // We update the displayed message inside the socket because the state update is not instanteus and can give consistency issues.
@@ -68,12 +93,59 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
 
     if (socket) {
-      socket.on("refreshAncientHallOfSagesList", ({playersObject, allAcolytesInsideHall, allArtifactsCollected}) => { 
+      socket.on("refreshAncientHallOfSagesList", ({playersObject, allAcolytesInsideHall, artifacts, allArtifactsCollected}) => { 
 
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         
         let {acolytesList, mortimer, villain} = playersObject;
  
+        acolytesList = [];
+
+        // ---------- FAKE !!! ------ // 
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+       })
+
+
+       acolytesList.push({
+        nickname: 'Julen',
+        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+        role: 'ACOLYTE'
+     })
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        })
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        })
+
+        // mortimer = undefined;
+
+        mortimer = {
+          nickname: 'Mortimer',
+          avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVaijny7R_VzvvKkvHYqRnZsUs8zOWy1p6VmQKLcxPbPpARV39P=s64-c',
+          role: 'MORTIMER'
+        };
+
+        villain = {
+          nickname: 'Villain',
+          avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjW27KK1o-TMpjzZuBR1ASQrZdcUFRU29dT_fzmZgNeu-j-38XGK=s64-c',
+          role: 'VILLAIN'
+        };
+
+        allAcolytesInsideHall = acolytesList.length>=4;
+
+        // ---------- FAKE !!! ------ // 
+
+
 
         // Update players states
         if (acolytesList.length > 0) {
@@ -94,6 +166,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         // Check if all the artifacts have been collected
         setAllArtifactsCollected(allArtifactsCollected);
         
+        setArtefacts(artifacts);
+
         setLoading(false);
       });
 
@@ -251,6 +325,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
   };
 
+
+
   // ---------------------- //
   // -----   RENDER   ----- //
   // ---------------------- //
@@ -261,6 +337,35 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
+      
+      {artefacts && artefacts.map((artefact, index) => {
+          const imageSource = artefactImages[artefact.name];
+
+          if (imageSource && acolytesLayout[index] && mortimerLayout) {
+            const startX = acolytesLayout[index].x;
+            const startY = acolytesLayout[index].y;
+            const endX = mortimerLayout.x;
+            const endY = mortimerLayout.y;
+
+            return (
+              <AnimatedArtifact
+                key={index}
+                source={imageSource}
+                startPosition={{ x: startX, y: startY }}
+                endPosition={{ x: endX, y: endY }}
+              />
+            );
+          }
+
+          return null;
+        })}
+
+
+      {/* Resto de componentes */}
+
+      <AnimationView>
+        {/* <Artifact source={artefactImages[]} /> */}
+      </AnimationView>
 
       <MortimerValidationModal 
         validated={validated}
@@ -273,7 +378,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       <GapView />
 
       {/* View that shows Acolytes' and Mortimer's avatar */}
-      <PlayersList acolytes={acolytes} mortimer={mortimer} />
+      <PlayersList 
+        acolytes={acolytes}
+        mortimer={mortimer}
+        setMortimerLayout={setMortimerLayout}
+        acolytesLayout={acolytesLayout}
+        setAcolytesLayout={setAcolytesLayout}
+      />
 
       {/* View that shows Villains avatar */}
       {villain && playerData?.role !== "ACOLYTE" && (
@@ -333,40 +444,102 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   );
 }
 
-const PlayersList = ({acolytes, mortimer}) => {
+const PlayersList = ({acolytes, mortimer, setMortimerLayout, acolytesLayout,setAcolytesLayout}) => {
 
   return (
     <PlayersView>
       <Row>
-        {acolytes[0] && <PlayerItem player={acolytes[0]} />}
+        {acolytes[0] && <PlayerItem player={acolytes[0]} index={0} acolytesLayout={acolytesLayout} setAcolytesLayout={setAcolytesLayout} />}
       </Row>
       <Row>
-        {acolytes[1] ? <PlayerItem player={acolytes[1]} /> : <PlayerItem placeholder player={undefined} />}
-        {mortimer ? <PlayerItem player={mortimer} /> : <PlayerItem placeholder player={undefined} />}
-        {acolytes[2] ? <PlayerItem player={acolytes[2]} /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[1] ? <PlayerItem player={acolytes[1]} index={1} acolytesLayout={acolytesLayout} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
+        {mortimer ? <PlayerItem player={mortimer} setMortimerLayout={setMortimerLayout} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[2] ? <PlayerItem player={acolytes[2]} index={2} acolytesLayout={acolytesLayout} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
       </Row>
       <Row>
-        {acolytes[3] && <PlayerItem player={acolytes[3]} />}
+        {acolytes[3] && <PlayerItem player={acolytes[3]} index={3} acolytesLayout={acolytesLayout} setAcolytesLayout={setAcolytesLayout} />}
       </Row>
     </PlayersView>
     );
 }
 
-// Component for each item of the list
-const PlayerItem = ({ player, placeholder = false }) => {
+const Artifact = ({source}) => {
+
+  return (<>
+      <ArtifactImage source={source} />
+  </>);
+
+}
+
+const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, acolytesLayout, setAcolytesLayout }) => {
+  const imageRef = useRef(null);
   const [imageError, setImageError] = useState(false);
 
+  const handleLayout = () => {
+    if (imageRef.current) {
+
+        imageRef.current.measureInWindow((x, y, width, height) => {
+
+          if (player.role === "MORTIMER") {
+            setMortimerLayout({ x, y: y - scale(40), width, height });
+          } else if (index !== undefined) {
+            setAcolytesLayout(prevLayout => {
+              const newLayout = [...prevLayout];
+              newLayout[index] = { x, y: y - scale(40), width, height };
+              return newLayout;
+            });
+          }
+
+      });
+      
+    }
+  };
+
   if (placeholder) {
-    return (
-      <AvatarPlaceholder />
-    );
+    return <AvatarPlaceholder />;
   }
 
   return (
-    <Avatar
+    <Image
+      ref={imageRef}
+      onLayout={handleLayout} // Añadir el manejador de layout
       source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
       onError={() => setImageError(true)}
       role={player.role}
+      style={{
+        width: 55,
+        height: 55,
+        borderWidth: 1,
+        borderColor: 'black',
+        zIndex: 5
+      }}
+    />
+  );
+};
+
+const AnimatedArtifact = ({ source, startPosition, endPosition }) => {
+  const animation = useRef(new Animated.ValueXY(startPosition)).current;
+
+  useEffect(() => {
+    Animated.timing(animation, {
+      toValue: endPosition,
+      duration: 1500, // Duración de la animación en milisegundos
+      useNativeDriver: false, // Necesario para animar estilos como 'left' y 'top'
+    }).start();
+  }, [animation, endPosition]);
+
+  return (
+    <Animated.Image
+      source={source}
+      style={{
+        position: 'absolute',
+        width: 50, // Ajusta el tamaño según tus necesidades
+        height: 50,
+        left: animation.x,
+        top: animation.y,
+        zIndex: 2, // Asegura que las imágenes de artefactos estén por encima de otros elementos
+      }}
+      resizeMode="contain"
     />
   );
 };
@@ -447,6 +620,25 @@ const ModalButton = styled.TouchableOpacity`
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
+
+
+// -----  Animation View   ----- //
+
+const ArtifactImage = styled.Image`
+  width: ${scale(50)}px;
+  height: ${scale(50)}px;
+`
+
+const AnimationView = styled.View`
+  position:absolute;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,.5);
+  z-index: 99;
+`
+
+
+// -----  Gap View   ----- //
 
 const GapView = styled.View`
   width: 100%;
