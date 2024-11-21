@@ -55,9 +55,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   }, []);
    
   useEffect(() => {
-    console.log(" ==== modalVisible ==== ");
-    console.log(modalVisible);
-  }, [modalVisible]);
+    console.log(" ==== mortimer ==== ");
+    console.log(mortimer);
+  }, [mortimer]);
 
   useEffect(() => {
     // We update the displayed message inside the socket because the state update is not instanteus and can give consistency issues.
@@ -74,18 +74,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         let {acolytesList, mortimer, villain} = playersObject;
 
         // Update players states
-        if (acolytesList.length > 0) {
           setAcolytes(mapPlayerData(acolytesList));
-        }
-
-        if (mortimer) {
           setMortimer(mapPlayerData(mortimer));
-        }
-
-        if (villain) {
           setVillain(mapPlayerData(villain));
-        }
-
+        
         // Check if all the acolytes are insidie
         setAllAcolytesInside(allAcolytesInsideHall); 
 
@@ -212,23 +204,28 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   const mapPlayerData = (player) => {
 
-    if (Array.isArray(player)) {
+    if(player){
+      if (Array.isArray(player)) {
       
-      // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-      return player.map((playerJSON, index) => ({
-        nickname: playerJSON.nickname,
-        avatar: playerJSON.avatar,
-        role: playerJSON.role,
-      }));
-
-    } else {
-
-      return ({
-        nickname: player.nickname,
-        avatar: player.avatar,
-        role: player.role,
-      });
+        // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+        return player.map((playerJSON, index) => ({
+          nickname: playerJSON.nickname,
+          avatar: playerJSON.avatar,
+          role: playerJSON.role,
+        }));
+  
+      } else {
+  
+        return ({
+          nickname: player.nickname,
+          avatar: player.avatar,
+          role: player.role,
+        });
+      }
     }
+   else{
+      return null;
+    } 
   }
 
   // -----   BUTTONS HANDLE   ----- //
