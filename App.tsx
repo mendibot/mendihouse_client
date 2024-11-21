@@ -23,7 +23,7 @@ import { SocketProvider, useSocket } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider, { useLoading } from './src/context/LoadingContext';
 import { useMortimerNotificationContext } from './src/context/MortimerNotification.tsx';
-import { HideTabBarProvider, useHideTabBar } from './src/context/HideTabBar';
+import { HideTabBarProvider, useHideTabBar } from './src/context/HideTabBarContext.tsx';
 // -- SCREENS -- // 
 
 // HomeStack
@@ -281,7 +281,7 @@ function HomeStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
       initialRouteName="Map"
       tabBarPosition="bottom"
       screenOptions={{
@@ -462,7 +462,7 @@ function LabStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
       initialRouteName="Laboratory"
       tabBarPosition="bottom"
       screenOptions={{
@@ -493,7 +493,7 @@ function TowerStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} tabBarHidden={tabBarHidden} />} // Custom component as header
+      tabBar={(props) => <TabBar {...props} />} // Custom component as header
       initialRouteName="Tower Screen"
       tabBarPosition="bottom"
       screenOptions={{
@@ -522,7 +522,9 @@ const getRouteName = (route) => {
 };
 
 
-function TabBar({ state, descriptors, navigation, tabBarHidden }) {
+function TabBar({ state, descriptors, navigation }) {
+
+  const { tabBarHidden } = useHideTabBar();
 
   const {playerData} = usePlayerData();
   const { mortimerNotification } = useMortimerNotificationContext();
@@ -533,8 +535,11 @@ function TabBar({ state, descriptors, navigation, tabBarHidden }) {
   const routeName = getRouteName(route);
   const hideTabBarRoutes = ['Swamp'];
   
-  // if (hideTabBarRoutes.includes(routeName) && !tabBarHidden) {
   if (hideTabBarRoutes.includes(routeName)) {
+    return null;
+  }
+
+  if (tabBarHidden) {
     return null;
   }
 
