@@ -22,7 +22,7 @@ import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { SocketProvider, useSocket } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider, { useLoading } from './src/context/LoadingContext';
-
+import { useMortimerNotificationContext } from './src/context/MortimerNotification.tsx';
 // -- SCREENS -- // 
 
 // HomeStack
@@ -55,6 +55,7 @@ import KaotikaText from './src/components/KaotikaText';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen';
 import { ParchmentProvider } from './src/context/ParchmentContext';
 import { ArtefactsProvider } from './src/context/Artefats';
+import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
@@ -78,6 +79,7 @@ export default function App() {
       <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
         <ArtefactsProvider>
           <ParchmentProvider>
+            <MortimerNotificationProvider>
             <PlayerDataProvider>
               <SocketProvider>
                 <LoadingProvider>
@@ -85,6 +87,7 @@ export default function App() {
                 </LoadingProvider>
               </SocketProvider>
             </PlayerDataProvider>
+            </MortimerNotificationProvider>
           </ParchmentProvider>
         </ArtefactsProvider>
       </NavigationContainer>
@@ -98,6 +101,7 @@ function AppContent() {
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
   const navigation = useNavigation();
+  const { setMortimerNotification } = useMortimerNotificationContext();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -190,7 +194,7 @@ function AppContent() {
     requestMessagingPermission();
 
     messaging().onMessage(async remoteMessage => {
-      await foregroundPushHandle(remoteMessage);
+      await foregroundPushHandle(remoteMessage, setMortimerNotification);
     });
 
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
@@ -509,6 +513,9 @@ const getRouteName = (route) => {
 
 function TabBar({ state, descriptors, navigation }) {
 
+  const {playerData} = usePlayerData();
+  const { mortimerNotification } = useMortimerNotificationContext();
+  
   const route = state.routes[state.index];
 
   // Hide Tab bar in certain screens.
@@ -566,10 +573,15 @@ function TabBar({ state, descriptors, navigation }) {
                 style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
                 key={index}
               >
+                <View style={styles.iconContainer}>
                 <Image
                   style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
                   source={getTabImage(label)}
                 />
+                { mortimerNotification && playerData?.role === "MORTIMER" &&(label === 'Map Stack') && (
+                  <View style={styles.alertDot} />
+                )}
+              </View>
               </TouchableOpacity>
             );
           })}
@@ -721,6 +733,21 @@ const styles = StyleSheet.create({
     width: scale(45),
     height: scale(45),
     opacity: 0.5,
+  },
+  iconContainer: {
+    flex: 1,  
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',  
+  },
+  alertDot: {
+    position: 'absolute',  
+    top: 3,
+    right: 0,
+    width: 15,  
+    height: 15,
+    borderRadius: 10, 
+    backgroundColor: 'red', 
   },
 
 });

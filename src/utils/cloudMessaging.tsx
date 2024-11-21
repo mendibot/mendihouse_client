@@ -17,7 +17,7 @@ export const getFcmToken = async () => {
 // -  Function to handle a received push notification when the app is opened.  - //
 // ----------------------------------------------------------------------------- //
 
-export const foregroundPushHandle = async (remoteMessage) => {
+export const foregroundPushHandle = async (remoteMessage, setmortimerNotification) => {
   console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
   console.log("Notification Received: ", remoteMessage);
   console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
@@ -25,7 +25,7 @@ export const foregroundPushHandle = async (remoteMessage) => {
 
   if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
     if (getCurrentRoute() !== "Ancient Hall of Sage") {
-      ////SHOW ALERT ICONS FOR MORTIMER TO ENTER
+        setmortimerNotification(true);
     }
   }
   
