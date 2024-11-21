@@ -74,6 +74,43 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         let {acolytesList, mortimer, villain} = playersObject;
  
 
+        // ---------- FAKE !!! ------ // 
+        acolytesList.push({
+            nickname: 'Julen',
+            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+            role: 'ACOLYTE'
+        })
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        })
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        })
+
+        // mortimer = undefined;
+
+        // mortimer = {
+        //   nickname: 'Mortimer',
+        //   avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVaijny7R_VzvvKkvHYqRnZsUs8zOWy1p6VmQKLcxPbPpARV39P=s64-c',
+        //   role: 'MORTIMER'
+        // };
+
+        villain = {
+          nickname: 'Villain',
+          avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjW27KK1o-TMpjzZuBR1ASQrZdcUFRU29dT_fzmZgNeu-j-38XGK=s64-c',
+          role: 'VILLAIN'
+        };
+
+        allAcolytesInsideHall = acolytesList.length>=4;
+
+        // ---------- FAKE !!! ------ // 
+
         // Update players states
         if (acolytesList.length > 0) {
           setAcolytes(mapPlayerData(acolytesList));
@@ -329,7 +366,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             </ButtonsView>
           )}
 
-          { playerData.role === "MORTIMER" && (
+          { pressedShowArtefacts && playerData.role === "MORTIMER" && (
             <ButtonsView>
               <>
                 <ImageButton title="Validate Search" onPress={handleValidateArtifacts} />
