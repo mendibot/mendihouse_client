@@ -103,7 +103,7 @@ function AppContent() {
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
   const navigation = useNavigation();
-  const { setMortimerNotification } = useMortimerNotificationContext();
+  const { setMortimerNotification, enterHallMortimer, setEnterHallMortimer } = useMortimerNotificationContext();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -126,14 +126,14 @@ function AppContent() {
   useEffect(() => {
     if (playerData) {
 
-      if (!playerData?.isInsideHall) {
+      if (!playerData?.isInsideHall || enterHallMortimer) {
         setLoading(false);
       }
 
       if (playerData?.role) {
         savePlayerRole(playerData.role);
       }
-      if (playerData?.isInsideHall) {
+      if (playerData?.isInsideHall || enterHallMortimer) {
         navigation.navigate('Ancient Hall Of Sages');
       }
     }
@@ -198,7 +198,7 @@ function AppContent() {
 
       if (remoteMessage) {
         // When the app is opened via a notification, navigate to the appropriate screen
-        await handleNotificationWhenAppIsClosed(remoteMessage);
+        await handleNotificationWhenAppIsClosed(remoteMessage, setEnterHallMortimer);
       }
     };
 

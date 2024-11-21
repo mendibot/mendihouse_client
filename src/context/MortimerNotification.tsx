@@ -7,12 +7,15 @@ const MortimerNotificationContext = createContext();
 // Proveedor del contexto
 export const MortimerNotificationProvider = ({ children }) => {
   const [mortimerNotification, setMortimerNotification] = useState(false);
+  const [enterHallMortimer, setEnterHallMortimer] = useState(false);
 
   return (
     <MortimerNotificationContext.Provider
       value={{
         mortimerNotification ,
         setMortimerNotification,
+        enterHallMortimer,
+        setEnterHallMortimer
       }}
     >
       {children}
