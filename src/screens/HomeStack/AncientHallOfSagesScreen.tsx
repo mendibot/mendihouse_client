@@ -121,10 +121,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           setAllArtifactsCollected(false);
           if (playerData?.role !== "MORTIMER") {
             setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
-            return;
           } else {
             setMessage("Acolytes have not collected all the artifacts yet.")
-            return;
           }
         }
         
