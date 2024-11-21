@@ -15,6 +15,7 @@ import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 import { isNewWebImplementationEnabled } from "react-native-gesture-handler/lib/typescript/EnableNewWebImplementation";
+import ImageReveal from "../../components/ArtefactList";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -318,13 +319,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             </ButtonsView>
           )}
 
-          { playerData.role === "MORTIMER" && (
+          { /*pressedShowArtefacts && */playerData.role === "MORTIMER" && (
+            <View>
             <ButtonsView>
-              <>
-                <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-                <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
-              </>
+              <ImageReveal />
+                
             </ButtonsView>
+            </View>
           )}
         </>
       )} 
