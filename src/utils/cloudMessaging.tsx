@@ -55,7 +55,7 @@ export const backgroundPushHandle = async (remoteMessage) => {
   if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
      // Add action when you tap the notification and open de app
      messaging().onNotificationOpenedApp(async remoteMessage => {
-      navigate("Ancient Hall of Sage", {});
+      navigate("Ancient Hall Of Sages", {});
     })
   }
 }
