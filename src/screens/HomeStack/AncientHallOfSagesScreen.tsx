@@ -71,28 +71,47 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         // ---------- FAKE !!! ------ // 
         // ---------- FAKE !!! ------ // 
         // ---------- FAKE !!! ------ // 
-        acolytesList = [
-          {
-            nickname: 'Julen',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
-            role: 'ACOLYTE'
-          }, 
-          {
-            nickname: 'Ander',
-            avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjWiVJ7PVPSGT55q0m_3kCvOjOvsy5x-0ac9j8rn5j1HZlJMzJQ=s64-c',
-            role: 'ACOLYTE'
-          }, 
-          {
-            nickname: 'Mikel',
-            avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVNnEiTbBfmkKx9YFvlb-APKSkdB-gjwuRpZqEVeAC6u2nd3HQG=s64-c',
-            role: 'ACOLYTE'
-          },
-          // {
-          //   nickname: 'Aitor',
-          //   avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjXXOu7jwaX_WTfy5aN08sW1wH9YPBP3uX91lvvFEAdWL2WlEEQ=s64-c',
-          //   role: 'ACOLYTE'
-          // }, 
-        ];
+        
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        });
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        });
+
+        acolytesList.push({
+          nickname: 'Julen',
+          avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+          role: 'ACOLYTE'
+        });
+
+        // acolytesList = [
+        //   {
+        //     nickname: 'Julen',
+        //     avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+        //     role: 'ACOLYTE'
+        //   }, 
+        //   {
+        //     nickname: 'Ander',
+        //     avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjWiVJ7PVPSGT55q0m_3kCvOjOvsy5x-0ac9j8rn5j1HZlJMzJQ=s64-c',
+        //     role: 'ACOLYTE'
+        //   }, 
+        //   {
+        //     nickname: 'Mikel',
+        //     avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjVNnEiTbBfmkKx9YFvlb-APKSkdB-gjwuRpZqEVeAC6u2nd3HQG=s64-c',
+        //     role: 'ACOLYTE'
+        //   },
+        //   // {
+        //   //   nickname: 'Aitor',
+        //   //   avatar: 'https://lh3.googleusercontent.com/a-/ALV-UjXXOu7jwaX_WTfy5aN08sW1wH9YPBP3uX91lvvFEAdWL2WlEEQ=s64-c',
+        //   //   role: 'ACOLYTE'
+        //   // }, 
+        // ];
 
         // mortimer = undefined;
 
