@@ -276,9 +276,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setModalVisible={setModalVisible}
       />
 
-      {!pressedShowArtefacts && (
-        <NavigateButton label='Return to Old School' screenName='Old School' />
-      )}
+      <NavigateButton label='Return to Old School' screenName='Old School' />
        
       <GapView />
 
