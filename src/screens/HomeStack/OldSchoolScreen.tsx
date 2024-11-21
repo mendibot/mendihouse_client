@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import {usePlayerData} from '../../context/PlayerDataContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { useLoading } from '../../context/LoadingContext';
+import { useMortimerNotificationContext } from '../../context/MortimerNotification';
 
 // -- IMAGES -- //
 const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackground.png');
@@ -157,6 +158,8 @@ const VillainStack = () => {
 const MortimerStack = () => {
 
   const navigation = useNavigation();
+  const { mortimerNotification } = useMortimerNotificationContext();
+
 
   const handlePressTower = () => {
     navigation.navigate('Laboratory Acolytes List');
@@ -173,7 +176,10 @@ const MortimerStack = () => {
         <KaotikaText style={styles.buttonText} color='black'>Laboratory Acolytes List</KaotikaText>
       </Container>
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
-        <Image source={HallIcon} style={styles.icon} />
+        <View style={styles.iconContainer}>
+          <Image source={HallIcon} style={styles.icon} />
+          {mortimerNotification && <View style={styles.alertDot} />}
+        </View>
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
     </>
@@ -236,6 +242,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: scale(23),
     marginTop: scale(-10), 
+  },
+  alertDot: {
+    position: 'absolute',  
+    top: 3,
+    right: 0,
+    width: 30,  
+    height: 30,
+    borderRadius: 20, 
+    backgroundColor: 'red', 
+  },
+  iconContainer: {
+    position: 'relative', 
   },
 });
 

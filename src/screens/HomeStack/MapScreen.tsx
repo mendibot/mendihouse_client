@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity, ImageBackground, Dimensions, Image 
 import KaotikaText from '../../components/KaotikaText';
 import { useNavigation } from '@react-navigation/native';
 import { usePlayerData } from '../../context/PlayerDataContext';
+import { useMortimerNotificationContext } from '../../context/MortimerNotification';
 import styled from 'styled-components';
 import { scale } from '../../utils/scaling';
 
@@ -116,6 +117,7 @@ const MortimerStack = ({playerData}) => {
 const CommonLocations = () => {
   const { playerData } = usePlayerData() || {}; 
   const navigation = useNavigation();
+  const {mortimerNotification} = useMortimerNotificationContext();
 
   const handlePressSwamp = () => {
     navigation.navigate('Swamp');
@@ -131,7 +133,10 @@ const CommonLocations = () => {
   return (
     <>
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
-        <Image source={OldSchoolIcon} style={styles.icon} />
+        <View style={styles.iconContainer}>
+          <Image source={OldSchoolIcon} style={styles.icon} />
+          {mortimerNotification && playerData.role === "MORTIMER" && <View style={styles.alertDot} />}
+        </View>
         <KaotikaText style={styles.buttonText}>Old School</KaotikaText>
       </Container>
       <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
@@ -198,6 +203,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: scale(23),
     marginTop: scale(-10), 
+  },
+  alertDot: {
+    position: 'absolute',  
+    top: 3,
+    right: 0,
+    width: 30,  
+    height: 30,
+    borderRadius: 20, 
+    backgroundColor: 'red', 
+  },
+  iconContainer: {
+    position: 'relative', 
   },
 });
 

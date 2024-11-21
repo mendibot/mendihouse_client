@@ -13,6 +13,7 @@ import { usePlayerData } from "../../context/PlayerDataContext";
 import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
+import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -34,6 +35,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const { artefacts, setArtefacts, allArtefactsCollected } = useArtefats();
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
+  const {setMortimerNotification} = useMortimerNotificationContext();
   
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -43,6 +45,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     setLoading(true);
     setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: true });
+    setMortimerNotification(false);
+
 
     return () => {
       socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: false });
