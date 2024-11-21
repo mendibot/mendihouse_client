@@ -35,7 +35,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [validated, setValidated] = useState(null);
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
-  const { artefacts, setArtefacts, allArtefactsCollected } = useArtefats();
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification} = useMortimerNotificationContext();
   
@@ -84,6 +83,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     };
 
   }, []);
+   
+  useEffect(() => {
+    console.log(" ==== mortimer ==== ");
+    console.log(mortimer);
+  }, [mortimer]);
 
   useEffect(() => {
     // We update the displayed message inside the socket because the state update is not instanteus and can give consistency issues.
@@ -148,18 +152,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
 
         // Update players states
-        if (acolytesList.length > 0) {
           setAcolytes(mapPlayerData(acolytesList));
-        }
-
-        if (mortimer) {
           setMortimer(mapPlayerData(mortimer));
-        }
-
-        if (villain) {
           setVillain(mapPlayerData(villain));
-        }
-
+        
         // Check if all the acolytes are insidie
         setAllAcolytesInside(allAcolytesInsideHall); 
 
@@ -169,6 +165,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setArtefacts(artifacts);
 
         setLoading(false);
+      }); 
+       
+      socket.on("updateHallArtifactsCollected", ({allArtifactsCollected}) => {
+        if (allArtifactsCollected) {
+          setAllArtifactsCollected(allArtifactsCollected);
+          ToastAndroid.show("All the artifacts have been collected.", ToastAndroid.SHORT);
+        }
       });
 
       socket.on("pressedShowArtefacts", () => {
@@ -187,13 +190,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
        
         // Empty the pouch.
         if (!validated) {
-          setArtefacts(null);
+          setAllArtifactsCollected(false);
           if (playerData?.role !== "MORTIMER") {
             setMessage("Acolytes must collect all the artifacts in order to show them to Mortimer.")
-            return;
           } else {
             setMessage("Acolytes have not collected all the artifacts yet.")
-            return;
           }
         }
         
@@ -221,6 +222,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         socket.off('refreshAncientHallOfSagesList');
         socket.off("pressedShowArtefacts");
         socket.off("mortimerValidation");
+        socket.off("updateHallArtifactsCollected");
+        socket.off("updatePlayerData");
+        
       }
     };
   }, [socket]);
@@ -280,23 +284,28 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   const mapPlayerData = (player) => {
 
-    if (Array.isArray(player)) {
+    if(player){
+      if (Array.isArray(player)) {
       
-      // Filter the acolytes array to save in the state 'acolytes' only the data we need.
-      return player.map((playerJSON, index) => ({
-        nickname: playerJSON.nickname,
-        avatar: playerJSON.avatar,
-        role: playerJSON.role,
-      }));
-
-    } else {
-
-      return ({
-        nickname: player.nickname,
-        avatar: player.avatar,
-        role: player.role,
-      });
+        // Filter the acolytes array to save in the state 'acolytes' only the data we need.
+        return player.map((playerJSON, index) => ({
+          nickname: playerJSON.nickname,
+          avatar: playerJSON.avatar,
+          role: playerJSON.role,
+        }));
+  
+      } else {
+  
+        return ({
+          nickname: player.nickname,
+          avatar: player.avatar,
+          role: player.role,
+        });
+      }
     }
+   else{
+      return null;
+    } 
   }
 
   // -----   BUTTONS HANDLE   ----- //
@@ -407,7 +416,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       {!playerData?.obituaryDiscovered && (
         <>
-          {!mortimer && playerData.role === "ACOLYTE" && (
+          {allArtifactsCollected && allAcolytesInside && !mortimer && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
                 title="Call Mortimer"
@@ -429,11 +438,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             </ButtonsView>
           )}
 
-          { playerData.role === "MORTIMER" && (
+          { pressedShowArtefacts && playerData.role === "MORTIMER" && (
             <ButtonsView>
               <>
-                <ImageButton title="Validate" onPress={handleValidateArtifacts} />
-                <ImageButton title="Don't Validate" onPress={handleRejectArtifacts} />
+                <ImageButton title="Validate Search" onPress={handleValidateArtifacts} />
+                <ImageButton title="Reset Search" onPress={handleRejectArtifacts} />
               </>
             </ButtonsView>
           )}

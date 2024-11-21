@@ -24,7 +24,7 @@ export const foregroundPushHandle = async (remoteMessage, setmortimerNotificatio
   ToastAndroid.show(remoteMessage.notification?.body!, 8000);
 
   if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
-    if (getCurrentRoute() !== "Ancient Hall of Sage") {
+    if (getCurrentRoute() !== "Ancient Hall Of Sages") {
         setmortimerNotification(true);
     }
   }
@@ -55,7 +55,7 @@ export const backgroundPushHandle = async (remoteMessage) => {
   if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
      // Add action when you tap the notification and open de app
      messaging().onNotificationOpenedApp(async remoteMessage => {
-      navigate("Ancient Hall of Sage", {});
+      navigate("Ancient Hall Of Sages", {});
     })
   }
 }
