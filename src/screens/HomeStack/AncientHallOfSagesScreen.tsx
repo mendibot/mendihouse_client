@@ -283,7 +283,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
             </ButtonsView>
           )}
 
-          {pressedShowArtefacts && playerData.role === "MORTIMER" && (
+          { playerData.role === "MORTIMER" && (
             <ButtonsView>
               <>
                 <ImageButton title="Validate" onPress={handleValidateArtifacts} />
