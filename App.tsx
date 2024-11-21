@@ -61,7 +61,7 @@ import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
 // -- UTILS -- //
-import { foregroundPushHandle, backgroundPushHandle } from './src/utils/cloudMessaging';
+import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
 import AncientHallOfSagesScreen from './src/screens/HomeStack/AncientHallOfSagesScreen.tsx';
 
@@ -106,8 +106,7 @@ function AppContent() {
   const { isLoggedIn, authUser } = useAuth();
   const { socket, setSocket, socketId, setSocketId } = useSocket();
   const navigation = useNavigation();
-  const { setMortimerNotification } = useMortimerNotificationContext();
-  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
+  const { setMortimerNotification, enterHallMortimer, setEnterHallMortimer } = useMortimerNotificationContext();
 
   // ---------------------------- //
   // -  Player Data useEffects  - //
@@ -130,14 +129,14 @@ function AppContent() {
   useEffect(() => {
     if (playerData) {
 
-      if (!playerData?.isInsideHall) {
+      if (!playerData?.isInsideHall || enterHallMortimer) {
         setLoading(false);
       }
 
       if (playerData?.role) {
         savePlayerRole(playerData.role);
       }
-      if (playerData?.isInsideHall) {
+      if (playerData?.isInsideHall || enterHallMortimer) {
         navigation.navigate('Ancient Hall Of Sages');
       }
     }
@@ -196,6 +195,16 @@ function AppContent() {
 
     if (Platform.OS === 'android') SplashScreen.hide();
 
+    const handleInitialNotification = async () => {
+      // Handle notification when the app is completely closed (cold start)
+      const remoteMessage = await messaging().getInitialNotification();
+
+      if (remoteMessage) {
+        // When the app is opened via a notification, navigate to the appropriate screen
+        await handleNotificationWhenAppIsClosed(remoteMessage, setEnterHallMortimer);
+      }
+    };
+
     // Call the function to know the permissions
     requestMessagingPermission();
 
@@ -206,6 +215,10 @@ function AppContent() {
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       await backgroundPushHandle(remoteMessage);
     });
+
+        // Handle notification when the app is completely closed (cold start)
+        handleInitialNotification();
+
 
   }, []);
 

@@ -46,7 +46,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allAcolytesInside, setAllAcolytesInside] = useState(false);
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
-  const {setMortimerNotification} = useMortimerNotificationContext();
+  const {setMortimerNotification, setEnterHallMortimer} = useMortimerNotificationContext();
   const [hideReturns, setHideReturns] = useState(false);
 
   // ----------------------------  //
@@ -145,6 +145,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     setLoadingMessage('Looking for players inside The Ancient Hall Of Sages');
     socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: true });
     setMortimerNotification(false);
+    setEnterHallMortimer(false);
 
 
     return () => {

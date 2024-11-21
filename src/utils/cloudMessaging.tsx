@@ -59,3 +59,19 @@ export const backgroundPushHandle = async (remoteMessage) => {
     })
   }
 }
+
+// ----------------------------------------------------------------------------- //
+// -  Function to handle a notification when the app is completely closed (cold start).  - //
+// ----------------------------------------------------------------------------- //
+
+export const handleNotificationWhenAppIsClosed = (remoteMessage, setEnterHallMortimer) => {
+  if (remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
+    // Navigate to "Ancient Hall Of Sages" when app is opened from closed state
+    setEnterHallMortimer(true);
+    // navigate("Ancient Hall Of Sages", {});
+  }
+  if (remoteMessage.data?.topic === "SuccessOpeningDoor") {
+    // Navigate to "Tower Acolytes List" when app is opened from closed state
+    navigate("Tower Acolytes List", {});
+  }
+}
