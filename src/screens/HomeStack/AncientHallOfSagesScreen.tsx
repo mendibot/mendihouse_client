@@ -168,7 +168,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       socket.on("mortimerValidation", ({validated, newPlayer}) => {
 
-        setMessage("");
+        updateDisplayedMessage();
 
         if (newPlayer) {
           setPlayerData(newPlayer);
