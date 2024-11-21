@@ -18,6 +18,7 @@ const backgroundImage = require('../../assets/img/backgrounds/OldSchoolBackgroun
 const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
 const HallIcon = require('../../assets/icons/AncientHallOfSagesIcon.png');
 const MapIcon = require('../../assets/icons/MapIcon.png');
+const AlertIcon = require('../../assets/icons/AlertIcon.png');
 
 function OldSchoolScreen() {
   
@@ -177,8 +178,9 @@ const MortimerStack = () => {
       </Container>
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
         <View style={styles.iconContainer}>
+          {mortimerNotification && <Image source={AlertIcon} style={styles.alertIcon} />}
           <Image source={HallIcon} style={styles.icon} />
-          {mortimerNotification && <View style={styles.alertDot} />}
+          
         </View>
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
@@ -237,6 +239,14 @@ const styles = StyleSheet.create({
     width: scale(82),
     height: scale(95),
     resizeMode: 'contain',
+  },
+  alertIcon: {
+    width: scale(41),
+    height: scale(47),
+    marginBottom: scale(-45),
+    marginLeft: scale(50),
+    resizeMode: 'contain',
+    zIndex: 10,
   },
   buttonText: {
     color: '#fff',
