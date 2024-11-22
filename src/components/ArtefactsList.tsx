@@ -3,94 +3,103 @@ import { StyleSheet, View, Button, Dimensions } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
-  withDelay,
+  withTiming,
+  withRepeat,
+  Easing,
 } from 'react-native-reanimated';
 
 const { width, height } = Dimensions.get('window');
 
 export default function FlyingAnimation() {
-  const [clicked, setClicked] = useState(false);
+  const [running, setRunning] = useState(false);
 
-  // Shared values for animation (for 4 circles)
-  const translateX1 = useSharedValue(0);
-  const translateY1 = useSharedValue(0);
+  // Initial positions
+  const positions = [
+    { x: useSharedValue(0), y: useSharedValue(0) },
+    { x: useSharedValue(0), y: useSharedValue(0) },
+    { x: useSharedValue(0), y: useSharedValue(0) },
+    { x: useSharedValue(0), y: useSharedValue(0) },
+  ];
 
-  const translateX2 = useSharedValue(0);
-  const translateY2 = useSharedValue(0);
+  // Assign random velocities (directions and speeds) for each circle
+  const randomVelocity = () => Math.random() * 200 + 100; // Random speed between 100 and 300
+  const directions = [
+    { x: randomVelocity(), y: randomVelocity() },
+    { x: -randomVelocity(), y: randomVelocity() },
+    { x: randomVelocity(), y: -randomVelocity() },
+    { x: -randomVelocity(), y: -randomVelocity() },
+  ];
 
-  const translateX3 = useSharedValue(0);
-  const translateY3 = useSharedValue(0);
-
-  const translateX4 = useSharedValue(0);
-  const translateY4 = useSharedValue(0);
-
-  const flyingStyle1 = useAnimatedStyle(() => {
-    return {
+  // Animated styles
+  const animatedStyles = positions.map(({ x, y }) =>
+    useAnimatedStyle(() => ({
       transform: [
-        { translateX: translateX1.value },
-        { translateY: translateY1.value },
+        { translateX: x.value },
+        { translateY: y.value },
       ],
-    };
-  });
+    }))
+  );
 
-  const flyingStyle2 = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { translateX: translateX2.value },
-        { translateY: translateY2.value },
-      ],
-    };
-  });
+  const startBouncing = () => {
+    if (running) return; // Prevent re-triggering
+    setRunning(true);
 
-  const flyingStyle3 = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { translateX: translateX3.value },
-        { translateY: translateY3.value },
-      ],
-    };
-  });
+    positions.forEach((position, index) => {
+      const direction = directions[index];
 
-  const flyingStyle4 = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { translateX: translateX4.value },
-        { translateY: translateY4.value },
-      ],
-    };
-  });
+      const bounceX = () => {
+        position.x.value = withRepeat(
+          withTiming(
+            direction.x > 0 ? width * 0.5 - 30 : -width * 0.5 + 30, // Move to the edge
+            {
+              duration: Math.abs(width / direction.x) * 1000, // Speed proportional to velocity
+              easing: Easing.linear,
+            }
+          ),
+          -1, // Infinite repeats
+          true // Reverse on repeat
+        );
+      };
 
-  const startFlying = () => {
-    setClicked(true);
+      const bounceY = () => {
+        position.y.value = withRepeat(
+          withTiming(
+            direction.y > 0 ? height * 0.5 - 30 : -height * 0.5 + 30, // Move to the edge
+            {
+              duration: Math.abs(height / direction.y) * 1000, // Speed proportional to velocity
+              easing: Easing.linear,
+            }
+          ),
+          -1, // Infinite repeats
+          true // Reverse on repeat
+        );
+      };
 
-    // Define percentage-based positions to ensure responsiveness across devices
-    const leftMargin = width * -0.2;  // 10% from the left side of the screen
+      // Start the animations
+      bounceX();
+      bounceY();
+    });
+  };
 
-    // First circle near the left side
-    translateX1.value = withSpring(leftMargin, { damping: 10 });
-    translateY1.value = withSpring(-height / 2, { damping: 10 });
+  const stopBouncing = () => {
+    setRunning(false);
 
-    // Second circle, further to the right but still on the left side
-    translateX2.value = withDelay(200, withSpring(leftMargin + 50, { damping: 10 }));
-    translateY2.value = withDelay(200, withSpring(-height / 2, { damping: 10 }));
-
-    // Third circle, more towards the middle-left
-    translateX3.value = withDelay(400, withSpring(leftMargin + 100, { damping: 10 }));
-    translateY3.value = withDelay(400, withSpring(-height / 2, { damping: 10 }));
-
-    // Fourth circle, around the 30% width mark (still left side)
-    translateX4.value = withDelay(600, withSpring(leftMargin + 150, { damping: 10 }));
-    translateY4.value = withDelay(600, withSpring(-height / 2, { damping: 10 }));
+    // Reset positions to the center
+    positions.forEach((position) => {
+      position.x.value = withTiming(0, { duration: 500 });
+      position.y.value = withTiming(0, { duration: 500 });
+    });
   };
 
   return (
     <View style={styles.container}>
-      <Animated.View style={[styles.circle, flyingStyle1]} />
-      <Animated.View style={[styles.circle, flyingStyle2]} />
-      <Animated.View style={[styles.circle, flyingStyle3]} />
-      <Animated.View style={[styles.circle, flyingStyle4]} />
-      <Button title="Fly!" onPress={startFlying} />
+      {animatedStyles.map((style, index) => (
+        <Animated.View key={index} style={[styles.circle, style]} />
+      ))}
+      <View style={styles.buttonContainer}>
+        <Button title="Fly!" onPress={startBouncing} />
+        <Button title="Stop" onPress={stopBouncing} />
+      </View>
     </View>
   );
 }
@@ -109,4 +118,13 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     position: 'absolute',
   },
+  buttonContainer: {
+    position: 'absolute',
+    bottom: 50,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '50%',
+  },
 });
+
+
