@@ -174,6 +174,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         let {acolytesList, mortimer, villain} = playersObject;
 
 
+        
         // ---------- FAKE !!! ------ // 
         
         // acolytesList = [];
@@ -622,8 +623,8 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
       source={source}
       style={{
         position: 'absolute',
-        width: 50, // Ajusta el tamaño según tus necesidades
-        height: 50,
+        width: scale(50), // Ajusta el tamaño según tus necesidades
+        height: scale(50),
         left: animation.x,
         top: animation.y,
         zIndex: 2, // Asegura que las imágenes de artefactos estén por encima de otros elementos
