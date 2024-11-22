@@ -443,7 +443,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
        onRequestClose={() => setAnimationModalVisible(false)} // Handle back press or modal dismissal
      >
        <View style={styles.modalContainer}>
-         <FlyingAnimation socket={socket} onCloseModal={closeModal}/>
+         <FlyingAnimation socket={socket} onCloseModal={() => {
+    closeModal(); // Hide modal
+    setAnimationTriggered(false); // Reset animation state
+  }} />
        </View>
      </Modal>
 
