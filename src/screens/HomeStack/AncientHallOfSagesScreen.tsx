@@ -15,6 +15,8 @@ import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 import { useHideTabBar } from "../../context/HideTabBarContext";
+import FlyingAnimation from "../../components/ArtefactList";
+
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -48,88 +50,12 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification, setEnterHallMortimer} = useMortimerNotificationContext();
   const [hideReturns, setHideReturns] = useState(false);
+  const [animationModalVisible, setAnimationModalVisible] = useState(true);
 
   // ----------------------------  //
   // ----- 🡇 ANIMATION  🡇 -----  //
   // ---------------------------- //
   
-  const ANIMATION_STATUS_TYPES = {
-    "ANIMATING": "animating",
-    "ANIMATION_ENDED": "animation_ended",
-  }
-  
-  const [mortimerLayout, setMortimerLayout] = useState({});
-  const [acolytesLayout, setAcolytesLayout] = useState([]);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const [animationStatus, setAnimationStatus] = useState(ANIMATION_STATUS_TYPES.NOT_STARTED);
-  
-  useEffect(() => {
-
-    if (animationStatus === ANIMATION_STATUS_TYPES.ANIMATING) {
-       
-        animationStarted();
-
-        setTimeout(() => {
-
-          // Reset fadeAnim to 0
-          fadeAnim.setValue(0);
-
-          // Start fade-in animation
-          Animated.timing(fadeAnim, {
-            toValue: 1,
-            duration: 500, 
-            useNativeDriver: true,
-          }).start();
-
-          const fadeOutTimeout = setTimeout(() => {
-            Animated.timing(fadeAnim, {
-              toValue: 0,
-              duration: 500, 
-              useNativeDriver: true,
-            }).start();
-          }, 6000); // 7000ms - 1000ms = 6000ms
-
-          // Set animation status to ended after 7000ms
-          const animationEndTimeout = setTimeout(() => {
-            setAnimationStatus(ANIMATION_STATUS_TYPES.ANIMATION_ENDED);
-            animationEnded();
-          }, 7000);
-            
-          // Clean up timeouts when the component unmounts or animationStatus changes
-          return () => {
-            clearTimeout(fadeOutTimeout);
-            clearTimeout(animationEndTimeout);
-          };
-
-        }, 1500);
-    }
-
-    if (animationStatus === ANIMATION_STATUS_TYPES.ANIMATION_ENDED) {
-      animationEnded();
-    } 
-  }, [animationStatus]); 
-
-  // ----- Animation Started -----  //
-  const animationStarted = () => {
-    setMessage("Acolytes are giving the artifacts to Mortimer");
-    setHideReturns(true);
-    setTabBarHidden(true);
-  }
-
-  // ----- Animation Ended -----  //
-  const animationEnded = () => {
-
-    // If Pressed Show Artefacts, we show the buttons to valide or reset to Mortimer. 
-    setPressedShowArtefacts(true);
-
-    if (playerData.role === "ACOLYTE") {
-      setMessage("Waiting for Mortimer's validation...");
-    } else if (playerData.role === "VILLAIN") {
-      setMessage("Acolytes are waiting for Mortimer's validation...");
-    } else if (playerData?.role === "MORTIMER") { 
-      setMessage("");
-    }
-  }
 
   // ----------------------------  //
   // ----- 🠝 ANIMATION  🠝 -----  //
@@ -203,7 +129,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       // ----- Pressed Show Artefacts ----- //
 
       socket.on("pressedShowArtefacts", () => {
-        setAnimationStatus(ANIMATION_STATUS_TYPES.ANIMATING);
+        // If Pressed Show Artefacts, we show the buttons to valide or reset to Mortimer. 
+        setPressedShowArtefacts(true);
+
+        if (playerData.role === "ACOLYTE") {
+          setMessage("Waiting for Mortimer's validation...");
+        } else if (playerData.role === "VILLAIN") {
+          setMessage("Acolytes are waiting for Mortimer's validation...");
+        } else if (playerData?.role === "MORTIMER") { 
+          setMessage("");
+        }
       });
 
       // ----- Mortimer Validation Response ----- //
@@ -256,6 +191,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       }
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (pressedShowArtefacts && playerData.role === "MORTIMER" /*&& !animationTriggered*/) {
+      // setAnimationTriggered(true);
+      setAnimationModalVisible(true);
+    }
+  }, [pressedShowArtefacts, playerData.role, /*animationTriggered*/]);
 
 
   // ------------------------- //
@@ -362,6 +304,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
   };
 
+  const closeModal = () => {
+    setAnimationModalVisible(false);
+  };
+ 
+
 
   // ---------------------- //
   // -----   RENDER   ----- //
@@ -374,35 +321,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
       
-      {animationStatus === ANIMATION_STATUS_TYPES.ANIMATING && (
-
-        <AnimationView style={{ opacity: fadeAnim }}>
-          {artefacts && artefacts.map((artefact, index) => {
-              const imageSource = artefactImages[artefact.name];
-
-              if (imageSource && acolytesLayout[index] && mortimerLayout) {
-                const startX = acolytesLayout[index].x;
-                const startY = acolytesLayout[index].y;
-                const endX = mortimerLayout.x;
-                const endY = mortimerLayout.y;
-
-                return (
-                  <AnimatedArtifact
-                    index={index}
-                    key={index}
-                    source={imageSource}
-                    startPosition={{ x: startX, y: startY }}
-                    endPosition={{ x: endX, y: endY }}
-                  />
-                );
-              }
-
-              return null;
-            })}
-
-        </AnimationView>
-
-      )}
 
       <MortimerValidationModal 
         validated={validated}
@@ -410,9 +328,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setModalVisible={setModalVisible}
       />
 
-      {!hideReturns && (
         <NavigateButton label='Return to Old School' screenName='Old School' />
-      )}
+    
        
       <GapView />
 
@@ -420,8 +337,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       <PlayersList 
         acolytes={acolytes}
         mortimer={mortimer}
-        setMortimerLayout={setMortimerLayout}
-        setAcolytesLayout={setAcolytesLayout}
+        
       />
 
       {/* View that shows Villains avatar */}
@@ -458,7 +374,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           )}
 
           {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
-          {allAcolytesInside && mortimer && allArtifactsCollected && !pressedShowArtefacts && animationStatus !== ANIMATION_STATUS_TYPES.ANIMATING && playerData.role === "ACOLYTE" && (
+          {allAcolytesInside && mortimer && allArtifactsCollected && !pressedShowArtefacts && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
                 title="Show the Artifacts"
@@ -477,52 +393,47 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           )}
         </>
       )} 
+
+
+      {/* Modal for Flying Animation */}
+   <Modal
+       visible={animationModalVisible}
+       transparent={true}
+       animationType="fade"
+       onRequestClose={() => setAnimationModalVisible(false)} // Handle back press or modal dismissal
+     >
+       <View style={styles.modalContainer}>
+         <FlyingAnimation socket={socket} onCloseModal={closeModal}/>
+       </View>
+     </Modal>
+
       
     </KaotikaBackground>
   );
 }
 
-const PlayersList = ({acolytes, mortimer, setMortimerLayout, setAcolytesLayout}) => {
+const PlayersList = ({acolytes, mortimer}) => {
 
   return (
     <PlayersView>
       <Row>
-        {acolytes[0] && <PlayerItem player={acolytes[0]} index={0} setAcolytesLayout={setAcolytesLayout} />}
+        {acolytes[0] && <PlayerItem player={acolytes[0]} />}
       </Row>
       <Row>
-        {acolytes[1] ? <PlayerItem player={acolytes[1]} index={1} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
-        {mortimer ? <PlayerItem player={mortimer} setMortimerLayout={setMortimerLayout} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
-        {acolytes[2] ? <PlayerItem player={acolytes[2]} index={2} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[1] ? <PlayerItem player={acolytes[1]} /> : <PlayerItem placeholder player={undefined} />}
+        {mortimer ? <PlayerItem player={mortimer}  /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[2] ? <PlayerItem player={acolytes[2]} /> : <PlayerItem placeholder player={undefined} />}
       </Row>
       <Row>
-        {acolytes[3] && <PlayerItem player={acolytes[3]} index={3} setAcolytesLayout={setAcolytesLayout} />}
+        {acolytes[3] && <PlayerItem player={acolytes[3]}  />}
       </Row>
     </PlayersView>
     );
 }
 
-const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, setAcolytesLayout }) => {
+const PlayerItem = ({ player, placeholder = false, }) => {
   const imageRef = useRef(null);
   const [imageError, setImageError] = useState(false);
-
-  const handleLayout = () => {
-    if (imageRef.current) {
-
-        imageRef.current.measureInWindow((x, y, width, height) => {
-
-          if (player.role === "MORTIMER") {
-            setMortimerLayout({ x: x + scale(10), y, width, height });
-          } else if (index !== undefined) {
-            setAcolytesLayout(prevLayout => {
-              const newLayout = [...prevLayout];
-              newLayout[index] = { x, y: y - scale(5), width, height };
-              return newLayout;
-            });
-          }
-
-      });
-    }
-  };
 
   if (placeholder) {
     return <AvatarPlaceholder />;
@@ -530,47 +441,9 @@ const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, set
 
   return (
     <Avatar
-      ref={imageRef}
-      onLayout={handleLayout} // Añadir el manejador de layout
       source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
       onError={() => setImageError(true)}
       role={player.role}
-    />
-  );
-};
-
-const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
-  const animation = useRef(new Animated.ValueXY(startPosition)).current;
-  const initialTimeout = 2000;
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      // Start the vibration when the animation starts
-      Vibration.vibrate(300); // Vibrate for 300 milliseconds
-
-      Animated.timing(animation, {
-        toValue: endPosition,
-        duration: 1500, // Duration of the animation in milliseconds
-        useNativeDriver: false, // Necessary for animating 'left' and 'top' styles
-      }).start(() => {
-        // Optional callback after animation completes
-      });
-    }, initialTimeout + (index * 1000)); // Delay based on index
-
-    // Cleanup the timeout if the component unmounts before the timeout completes
-    return () => clearTimeout(timeout);
-  }, []);
-  return (
-    <Animated.Image
-      source={source}
-      style={{
-        position: 'absolute',
-        width: 50, // Ajusta el tamaño según tus necesidades
-        height: 50,
-        left: animation.x,
-        top: animation.y,
-        zIndex: 2, // Asegura que las imágenes de artefactos estén por encima de otros elementos
-      }}
-      resizeMode="contain"
     />
   );
 };
@@ -737,5 +610,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 3,
     marginHorizontal: scale(15),
-  }
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)', // Semi-transparent background
+  },
+ 
 });
