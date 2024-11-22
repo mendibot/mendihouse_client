@@ -280,7 +280,7 @@ function AppContent() {
 
 function HomeStack({ navigation, route }) {
 
-  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
+  const { tabBarHidden } = useHideTabBar();
   const [isInSwamp, setIsInSwamp] = useState(false);
 
   const { playerData } = usePlayerData() || {};
@@ -300,7 +300,7 @@ function HomeStack({ navigation, route }) {
       screenOptions={{
         ...headerStyles,
         headerShown: false,
-        swipeEnabled: !isInSwamp,
+        swipeEnabled: !isInSwamp && !tabBarHidden,
       }}
     >
 
