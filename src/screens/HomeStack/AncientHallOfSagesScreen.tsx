@@ -36,8 +36,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification} = useMortimerNotificationContext();
-  const [animationTriggered, setAnimationTriggered] = useState(true);
-  const [animationModalVisible, setAnimationModalVisible] = useState(true);
+  // const [animationTriggered, setAnimationTriggered] = useState(false);
+  const [animationModalVisible, setAnimationModalVisible] = useState(false);
 
   
   // --------------------------- //
@@ -58,11 +58,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   }, []);
 
   useEffect(() => {
-    if (pressedShowArtefacts && playerData.role === "MORTIMER" && !animationTriggered) {
-      setAnimationTriggered(true);
+    if (pressedShowArtefacts && playerData.role === "MORTIMER" /*&& !animationTriggered*/) {
+      // setAnimationTriggered(true);
       setAnimationModalVisible(true);
     }
-  }, [pressedShowArtefacts, playerData.role, animationTriggered]);
+  }, [pressedShowArtefacts, playerData.role, /*animationTriggered*/]);
    
   useEffect(() => {
     console.log(" ==== modalVisible ==== ");
