@@ -267,6 +267,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
   };
 
+  const closeModal = () => {
+    setAnimationModalVisible(false);
+  };
+
   // ---------------------- //
   // -----   RENDER   ----- //
   // ---------------------- //
@@ -356,7 +360,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         onRequestClose={() => setAnimationModalVisible(false)} // Handle back press or modal dismissal
       >
         <View style={styles.modalContainer}>
-          <FlyingAnimation />
+          <FlyingAnimation socket={socket} onCloseModal={closeModal}/>
         </View>
       </Modal>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Button, Dimensions, Image } from 'react-native';
+import { StyleSheet, View, Button, Dimensions, Image, ToastAndroid } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -7,6 +7,8 @@ import Animated, {
   withRepeat,
   Easing,
 } from 'react-native-reanimated';
+import ImageButton from './ImageButton';
+import { scale } from '../utils/scaling';
 
 const { width, height } = Dimensions.get('window');
 
@@ -17,9 +19,10 @@ const artefactImages = {
   "The Spider's Fang": require('../assets/icons/TheSpidersFang.png'),
 };
 
-export default function FlyingAnimation() {
+export default function FlyingAnimation({socket, onCloseModal}) {
   const [running, setRunning] = useState(false);
   const [showFace, setShowFace] = useState(false);
+  const [showButtons, setShowButtons] = useState(false);
   const bagScale = useSharedValue(1); // Initial scale for the bag
   const faceScale = useSharedValue(1); // Initial scale for the face
   const faceOpacity = useSharedValue(0); // Initial opacity for the face
@@ -131,16 +134,17 @@ setTimeout(() => {
     setTimeout(() => {
       if (index < 2) {
         // Move top row circles (separated)
-        position.y.value = withTiming(-height * 0.5, { duration: 500 });
+        position.y.value = withTiming(-height * 0.2, { duration: 500 });
         position.x.value = withTiming(index === 0 ? -width * 0.2 : width * 0.2, { duration: 500 }); // Separate horizontally
       } else {
         // Move bottom row circles (separated)
-        position.y.value = withTiming(-height * 0.3, { duration: 500 });
+        position.y.value = withTiming(-height * 0.0, { duration: 500 });
         position.x.value = withTiming(index === 2 ? -width * 0.2 : width * 0.2, { duration: 500 }); // Separate horizontally
       }
       position.scale.value = withTiming(2, { duration: 500, easing: Easing.ease }); // Scale-up circles
     }, delay);
   });
+  setShowButtons(true);
 }, 10000); // Start after 12 seconds
 };
 
@@ -156,6 +160,28 @@ setTimeout(() => {
 
     // Reset the bag
     bagScale.value = withTiming(1, { duration: 500 });
+  };
+
+  const handleValidateArtifacts = () => {
+    setShowButtons(false);
+    if (socket) {
+      socket.emit('statusValidateArtifacts', { validated: true });
+      ToastAndroid.show('You have validated the artifacts search.', ToastAndroid.SHORT);
+    }
+    if (onCloseModal) {
+      onCloseModal(); // Close the modal
+    }
+  };
+
+  const handleRejectArtifacts = () => {
+    setShowButtons(false);
+    if (socket) {
+      socket.emit('statusValidateArtifacts', { validated: false });
+      ToastAndroid.show('You have rejected the artifacts search.', ToastAndroid.SHORT);
+    }
+    if (onCloseModal) {
+      onCloseModal(); // Close the modal
+    }
   };
 
   return (
@@ -191,10 +217,16 @@ setTimeout(() => {
         </Animated.View>
       ))}
 
+        {showButtons && (
+        <View style={styles.buttonContainerMortimer}>
+          <ImageButton title="Validate" onPress={handleValidateArtifacts} />
+          <ImageButton title="Reject" onPress={handleRejectArtifacts} />
+        </View>
+        )}
+
       {/* Buttons */}
       <View style={styles.buttonContainer}>
         <Button title="Fly!" onPress={startBouncing} />
-        <Button title="Stop" onPress={stopBouncing} />
       </View>
     </View>
   );
@@ -239,6 +271,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '50%',
+  },
+  buttonContainerMortimer: {
+    position: 'absolute',
+    bottom: 130,
+    flexDirection: 'column', 
+    gap: scale(10),          // Remove quotes around `${scale(10)}px`
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
