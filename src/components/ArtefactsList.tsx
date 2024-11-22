@@ -248,8 +248,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   bag: {
-    width: 100,
-    height: 100,
+    width: scale(100),
+    height: scale(100),
   },
   face: {
     position: 'absolute',
@@ -260,8 +260,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
   circle: {
-    width: 50,
-    height: 50,
+    width: scale(50),
+    height: scale(50),
     position: 'absolute',
   },
   artifactImage: {
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     position: 'absolute',
-    bottom: 50,
+    bottom: scale(50),
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '50%',
