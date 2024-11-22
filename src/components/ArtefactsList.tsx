@@ -19,10 +19,10 @@ export default function FlyingAnimation() {
 
   // Initial positions
   const positions = [
-    { x: useSharedValue(0), y: useSharedValue(0) },
-    { x: useSharedValue(0), y: useSharedValue(0) },
-    { x: useSharedValue(0), y: useSharedValue(0) },
-    { x: useSharedValue(0), y: useSharedValue(0) },
+    { x: useSharedValue(0), y: useSharedValue(0), scale: useSharedValue(1) },
+    { x: useSharedValue(0), y: useSharedValue(0), scale: useSharedValue(1) },
+    { x: useSharedValue(0), y: useSharedValue(0), scale: useSharedValue(1) },
+    { x: useSharedValue(0), y: useSharedValue(0), scale: useSharedValue(1) },
   ];
 
   // Assign random velocities (directions and speeds) for each circle
@@ -35,11 +35,12 @@ export default function FlyingAnimation() {
   ];
 
   // Animated styles
-  const animatedStyles = positions.map(({ x, y }) =>
+  const animatedStyles = positions.map(({ x, y, scale }, index) =>
     useAnimatedStyle(() => ({
       transform: [
         { translateX: x.value },
         { translateY: y.value },
+        { scale: scale.value },
       ],
     }))
   );
@@ -103,8 +104,38 @@ export default function FlyingAnimation() {
       faceOpacity.value = withTiming(0.7, { duration: 1000 }); // Fade-in face
       faceScale.value = withTiming(2, { duration: 3000 }); // Scale-up face to 3x its size
       setShowFace(true);
-    }, 5000);
-  };
+    }, 8000);
+
+  // After 10 seconds (when face scaling completes), disappear the face
+  setTimeout(() => {
+    // Start fading out the face after it fully scales
+    faceOpacity.value = withTiming(0, { duration: 1000 });
+    faceScale.value = withTiming(1, { duration: 500 });
+
+    // Set showFace to false after animation is complete
+    setShowFace(false);
+  }, 10000); // Adjust this delay to match the scaling time
+
+// After 12 seconds, start animating the circles back to their separated positions
+setTimeout(() => {
+  positions.forEach((position, index) => {
+    const delay = index * 1000; // Delay each circle by 1 second
+
+    setTimeout(() => {
+      if (index < 2) {
+        // Move top row circles (separated)
+        position.y.value = withTiming(-height * 0.5, { duration: 500 });
+        position.x.value = withTiming(index === 0 ? -width * 0.2 : width * 0.2, { duration: 500 }); // Separate horizontally
+      } else {
+        // Move bottom row circles (separated)
+        position.y.value = withTiming(-height * 0.3, { duration: 500 });
+        position.x.value = withTiming(index === 2 ? -width * 0.2 : width * 0.2, { duration: 500 }); // Separate horizontally
+      }
+      position.scale.value = withTiming(2, { duration: 500, easing: Easing.ease }); // Scale-up circles
+    }, delay);
+  });
+}, 10000); // Start after 12 seconds
+};
 
   const stopBouncing = () => {
     setRunning(false);
@@ -113,6 +144,7 @@ export default function FlyingAnimation() {
     positions.forEach((position) => {
       position.x.value = withTiming(0, { duration: 500 });
       position.y.value = withTiming(0, { duration: 500 });
+      position.scale.value = withTiming(1, { duration: 500 }); 
     });
 
     // Reset the bag
