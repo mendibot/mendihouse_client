@@ -14,7 +14,7 @@ import NavigateButton from "../../components/NavigateButton";
 import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
-import { useHideTabBar } from "../../context/HideTabBarContext";
+import { useDisableTabBar } from "../../context/DisableTabBarContext";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -32,7 +32,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const { socket } = useSocket();
   const { playerData, setPlayerData } = usePlayerData();
   const { loading, setLoading, setLoadingMessage } = useLoading();
-  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
+  const { setTabBarDisabled } = useDisableTabBar();
 
   const [acolytes, setAcolytes] = useState([]);
   const [mortimer, setMortimer] = useState(null);
@@ -113,7 +113,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const animationStarted = () => {
     setMessage("Acolytes are giving the artifacts to Mortimer");
     setHideReturns(true);
-    setTabBarHidden(true);
+    setTabBarDisabled(true);
   }
 
   // ----- Animation Ended -----  //
@@ -150,7 +150,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
     return () => {
       socket.emit('refreshAncientHallOfSagesListForPlayers', { email: playerData.email, isInsideHall: false });
-      setTabBarHidden(false);
+      setTabBarDisabled(false);
     };
 
   }, []);
@@ -223,7 +223,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         
         setValidated(validated); 
         setHideReturns(false);
-        setTabBarHidden(false);
+        setTabBarDisabled(false);
 
  
         if (playerData?.role === "ACOLYTE") {

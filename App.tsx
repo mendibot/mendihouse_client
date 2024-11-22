@@ -23,7 +23,7 @@ import { SocketProvider, useSocket } from './src/context/SocketContext';
 import { PlayerDataProvider, usePlayerData } from './src/context/PlayerDataContext';
 import LoadingProvider, { useLoading } from './src/context/LoadingContext';
 import { useMortimerNotificationContext } from './src/context/MortimerNotification.tsx';
-import { HideTabBarProvider, useHideTabBar } from './src/context/HideTabBarContext.tsx';
+import { HideTabBarProvider, useDisableTabBar } from './src/context/DisableTabBarContext.tsx';
 // -- SCREENS -- // 
 
 // HomeStack
@@ -280,7 +280,7 @@ function AppContent() {
 
 function HomeStack({ navigation, route }) {
 
-  const { tabBarHidden } = useHideTabBar();
+  const { tabBarDisabled } = useDisableTabBar();
   const [isInSwamp, setIsInSwamp] = useState(false);
 
   const { playerData } = usePlayerData() || {};
@@ -300,7 +300,7 @@ function HomeStack({ navigation, route }) {
       screenOptions={{
         ...headerStyles,
         headerShown: false,
-        swipeEnabled: !isInSwamp && !tabBarHidden,
+        swipeEnabled: !isInSwamp && !tabBarDisabled,
       }}
     >
 
@@ -465,8 +465,6 @@ function MapStack({ route, setIsInSwamp }) {
 
 function LabStack({ navigation, route }) {
 
-  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
-
   useLayoutEffect(() => {
     // Update header title when user changes tab.
     const routeName = getFocusedRouteNameFromRoute(route) ?? 'LABORATORY';
@@ -495,8 +493,6 @@ function LabStack({ navigation, route }) {
 
 
 function TowerStack({ navigation, route }) {
-
-  const { tabBarHidden, setTabBarHidden } = useHideTabBar();
 
   useLayoutEffect(() => {
     // Update header title when user changes tab.
@@ -537,7 +533,7 @@ const getRouteName = (route) => {
 
 function TabBar({ state, descriptors, navigation }) {
 
-  const { tabBarHidden } = useHideTabBar();
+  const { tabBarDisabled } = useDisableTabBar();
 
   const {playerData} = usePlayerData();
   const { mortimerNotification } = useMortimerNotificationContext();
@@ -551,10 +547,6 @@ function TabBar({ state, descriptors, navigation }) {
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
   }
-
-  // if (tabBarHidden) {
-  //   return null;
-  // }
 
   return (
     <View style={[styles.tabBarHeaderContainer, { height: scale(60), borderTopWidth: scale(2), borderTopColor: '#171717' }]}>
@@ -574,9 +566,9 @@ function TabBar({ state, descriptors, navigation }) {
 
             const isFocused = state.index === index;
 
-            const onPress = () => {
-              if (!tabBarHidden) {
+            const onPress = () => { 
 
+              if (!tabBarDisabled) {
                 const event = navigation.emit({
                   type: 'tabPress',
                   target: route.key,
