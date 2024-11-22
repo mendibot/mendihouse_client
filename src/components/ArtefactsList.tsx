@@ -10,6 +10,13 @@ import Animated, {
 
 const { width, height } = Dimensions.get('window');
 
+const artefactImages = {
+  "Aetheris' Skull": require('../assets/icons/AetherisSkull.png'),
+  "Obsidian Heart": require('../assets/icons/ObsidianHeart.png'),
+  "The Heart of Aetherion": require('../assets/icons/TheHearOfAetherion.png'),
+  "The Spider's Fang": require('../assets/icons/TheSpidersFang.png'),
+};
+
 export default function FlyingAnimation() {
   const [running, setRunning] = useState(false);
   const [showFace, setShowFace] = useState(false);
@@ -174,9 +181,14 @@ setTimeout(() => {
       />
       )}
 
-      {/* Circles */}
-      {animatedStyles.map((style, index) => (
-        <Animated.View key={index} style={[styles.circle, style]} />
+        {animatedStyles.map((style, index) => (
+        <Animated.View key={index} style={[styles.circle, style]}>
+          <Image 
+            source={artefactImages[Object.keys(artefactImages)[index]]} // Dynamically select the artifact image based on index
+            style={styles.artifactImage} // Use styles to fit the image correctly
+            resizeMode="contain"
+          />
+        </Animated.View>
       ))}
 
       {/* Buttons */}
@@ -212,11 +224,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
   circle: {
-    width: 30,
-    height: 30,
-    backgroundColor: 'tomato',
-    borderRadius: 15,
+    width: 50,
+    height: 50,
     position: 'absolute',
+  },
+  artifactImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 15, // To make it circular if necessary
   },
   buttonContainer: {
     position: 'absolute',
