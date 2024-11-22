@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, Vibration, Modal, Animated  } from "react-native";
+import { FlatList, StyleSheet, View, Button, Image, ToastAndroid, Modal, Animated  } from "react-native";
 import { Text } from "react-native";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
@@ -604,7 +604,7 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
   useEffect(() => {
     const timeout = setTimeout(() => {
       // Start the vibration when the animation starts
-      Vibration.vibrate(300); // Vibrate for 300 milliseconds
+      // Vibration.vibrate(300); // Vibrate for 300 milliseconds
 
       Animated.timing(animation, {
         toValue: endPosition,
