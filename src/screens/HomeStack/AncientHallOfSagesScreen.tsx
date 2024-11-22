@@ -173,7 +173,6 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         
         let {acolytesList, mortimer, villain} = playersObject;
  
-        acolytesList = [];
 
         // Update players states
           setAcolytes(mapPlayerData(acolytesList));
