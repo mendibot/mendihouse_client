@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Button, Dimensions, Image, ToastAndroid } from 'react-native';
+import { StyleSheet, View, Button, Dimensions, Image, ToastAndroid, Vibration } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -114,6 +114,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
       faceOpacity.value = withTiming(0.7, { duration: 1000 }); // Fade-in face
       faceScale.value = withTiming(2, { duration: 3000 }); // Scale-up face to 3x its size
       setShowFace(true);
+      Vibration.vibrate(2000);
     }, 8000);
 
   // After 10 seconds (when face scaling completes), disappear the face
