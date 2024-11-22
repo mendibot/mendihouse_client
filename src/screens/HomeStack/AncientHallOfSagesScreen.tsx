@@ -185,11 +185,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
        })
 
 
-    //    acolytesList.push({
-    //     nickname: 'Julen',
-    //     avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
-    //     role: 'ACOLYTE'
-    //  })
+       acolytesList.push({
+        nickname: 'Julen',
+        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocJDpGZXYH-cugKGTQv9M9s_Rdxs_z3ZqIm-_P95xr5vB-w58Q=s64-c',
+        role: 'ACOLYTE'
+     })
 
     //     acolytesList.push({
     //       nickname: 'Julen',

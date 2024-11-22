@@ -21,7 +21,7 @@ export const foregroundPushHandle = async (remoteMessage, setmortimerNotificatio
   console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
   console.log("Notification Received: ", remoteMessage);
   console.log("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%");
-  ToastAndroid.show(remoteMessage.notification?.body!, 8000);
+
 
   if(remoteMessage.data?.topic === "NotifyMortimerEnterHall") {
     if (getCurrentRoute() !== "Ancient Hall Of Sages") {
