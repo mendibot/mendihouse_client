@@ -587,7 +587,7 @@ function TabBar({ state, descriptors, navigation }) {
                   navigation.navigate(route.name, route.params);
                 }
               } else {
-                ToastAndroid.show("The navigation has been disabled until Mortimer validates de artifacts.", ToastAndroid.SHORT);
+                ToastAndroid.show("Navigation is disabled until Mortimer validates the artifacts.", ToastAndroid.SHORT);
               }
             }
 
