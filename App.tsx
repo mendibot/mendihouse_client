@@ -552,9 +552,9 @@ function TabBar({ state, descriptors, navigation }) {
     return null;
   }
 
-  if (tabBarHidden) {
-    return null;
-  }
+  // if (tabBarHidden) {
+  //   return null;
+  // }
 
   return (
     <View style={[styles.tabBarHeaderContainer, { height: scale(60), borderTopWidth: scale(2), borderTopColor: '#171717' }]}>
@@ -575,16 +575,21 @@ function TabBar({ state, descriptors, navigation }) {
             const isFocused = state.index === index;
 
             const onPress = () => {
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
+              if (!tabBarHidden) {
 
-              if (!isFocused && !event.defaultPrevented) {
-                navigation.navigate(route.name, route.params);
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+
+                if (!isFocused && !event.defaultPrevented) {
+                  navigation.navigate(route.name, route.params);
+                }
+              } else {
+                ToastAndroid.show("Navigation is disabled until Mortimer validates the artifacts.", ToastAndroid.SHORT);
               }
-            };
+            }
 
             const onLongPress = () => {
               navigation.emit({
