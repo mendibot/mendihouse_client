@@ -36,6 +36,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [allArtifactsCollected, setAllArtifactsCollected] = useState(false);  // Track if all artefacts are collected
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification} = useMortimerNotificationContext();
+  const [animationTriggered, setAnimationTriggered] = useState(true);
+  const [animationModalVisible, setAnimationModalVisible] = useState(true);
+
   
   // --------------------------- //
   // -----   USE EFFECTS   ----- //
@@ -53,6 +56,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     };
 
   }, []);
+
+  useEffect(() => {
+    if (pressedShowArtefacts && playerData.role === "MORTIMER" && !animationTriggered) {
+      setAnimationTriggered(true);
+      setAnimationModalVisible(true);
+    }
+  }, [pressedShowArtefacts, playerData.role, animationTriggered]);
    
   useEffect(() => {
     console.log(" ==== modalVisible ==== ");
@@ -336,7 +346,22 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           )}
         </>
       )} 
-    <FlyingAnimation />
+
+
+    {/* Modal for Flying Animation */}
+    <Modal
+        visible={animationModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setAnimationModalVisible(false)} // Handle back press or modal dismissal
+      >
+        <View style={styles.modalContainer}>
+          <FlyingAnimation />
+        </View>
+      </Modal>
+
+
+
     </KaotikaBackground>
   );
 }
@@ -526,5 +551,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 3,
     marginHorizontal: scale(15),
-  }
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)', // Semi-transparent background
+  },
 });

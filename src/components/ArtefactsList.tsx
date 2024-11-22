@@ -33,7 +33,7 @@ export default function FlyingAnimation() {
   ];
 
   // Assign random velocities (directions and speeds) for each circle
-  const randomVelocity = () => Math.random() * 200 + 100; // Random speed between 100 and 300
+  const randomVelocity = () => Math.random() * 600 + 300; // Random speed between 100 and 300
   const directions = [
     { x: randomVelocity(), y: randomVelocity() },
     { x: -randomVelocity(), y: randomVelocity() },
