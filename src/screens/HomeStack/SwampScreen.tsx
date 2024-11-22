@@ -650,9 +650,6 @@ const ArtifactsCollectedModal = ({modalVisible, setModalVisible}) => {
 
 
 const PlayerMarker = ({ player }) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  const handleOnLoadEnd = () => setImageLoaded(true);
 
   const hasValidAvatar = player.avatar && typeof player.avatar === 'string' && player.avatar.length > 0;
 
@@ -660,14 +657,12 @@ const PlayerMarker = ({ player }) => {
     <Marker
       coordinate={player.coordinates}
       title={player.nickname}
-      tracksViewChanges={!imageLoaded}
     >
       {hasValidAvatar ? (
         <View>
           <Image
             source={{ uri: player.avatar }}
             style={styles.avatarStyle}
-            onLoadEnd={handleOnLoadEnd}
             resizeMode="cover"
           />
         </View>
@@ -677,6 +672,7 @@ const PlayerMarker = ({ player }) => {
     </Marker>
   );
 };
+
 
 
 // ---------------------- //
