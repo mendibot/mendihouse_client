@@ -51,7 +51,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const {setMortimerNotification, setEnterHallMortimer} = useMortimerNotificationContext();
   const [hideReturns, setHideReturns] = useState(false);
   const [animationTriggered, setAnimationTriggered] = useState(false);
-  const [animationModalVisible, setAnimationModalVisible] = useState(false);
+  const [animationModalVisible, setAnimationModalVisible] = useState(true);
 
   // ----------------------------  //
   // ----- 🡇 ANIMATION  🡇 -----  //
@@ -375,6 +375,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         validated={validated}
         modalVisible={modalVisible}
         setModalVisible={setModalVisible}
+        setPressedShowArtefacts={setPressedShowArtefacts}
       />
 
         <NavigateButton label='Return to Old School' screenName='Old School' />
@@ -446,6 +447,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
          <FlyingAnimation socket={socket} onCloseModal={() => {
     closeModal(); // Hide modal
     setAnimationTriggered(false); // Reset animation state
+    setPressedShowArtefacts(false);
   }} />
        </View>
      </Modal>
@@ -491,7 +493,7 @@ const PlayerItem = ({ player, placeholder = false, }) => {
   );
 };
 
-const MortimerValidationModal = ({modalVisible, setModalVisible, validated}) => {
+const MortimerValidationModal = ({modalVisible, setModalVisible, validated, setPressedShowArtefacts}) => {
   return (
     <Modal
         animationType="slide"
@@ -499,6 +501,7 @@ const MortimerValidationModal = ({modalVisible, setModalVisible, validated}) => 
         visible={modalVisible}
         onRequestClose={() => {
           setModalVisible(false);
+          setPressedShowArtefacts(false)
         }}
         style={{
           position: 'absolute'
