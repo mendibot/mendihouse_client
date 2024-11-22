@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Button, Dimensions, Image, ToastAndroid } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -184,6 +184,14 @@ setTimeout(() => {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      startBouncing();
+    }, 2000);
+
+    return () => clearTimeout(timer); // Clean up timer on unmount
+  }, []);
+
   return (
     <View style={styles.container}>
       {/* Bag Image */}
@@ -223,11 +231,6 @@ setTimeout(() => {
           <ImageButton title="Reject" onPress={handleRejectArtifacts} />
         </View>
         )}
-
-      {/* Buttons */}
-      <View style={styles.buttonContainer}>
-        <Button title="Fly!" onPress={startBouncing} />
-      </View>
     </View>
   );
 }
