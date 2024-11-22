@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Button, Dimensions } from 'react-native';
+import { StyleSheet, View, Button, Dimensions, Image } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -12,6 +12,10 @@ const { width, height } = Dimensions.get('window');
 
 export default function FlyingAnimation() {
   const [running, setRunning] = useState(false);
+  const [showFace, setShowFace] = useState(false);
+  const bagScale = useSharedValue(1); // Initial scale for the bag
+  const faceScale = useSharedValue(1); // Initial scale for the face
+  const faceOpacity = useSharedValue(0); // Initial opacity for the face
 
   // Initial positions
   const positions = [
@@ -40,9 +44,24 @@ export default function FlyingAnimation() {
     }))
   );
 
+  const bagStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: bagScale.value }],
+  }));
+
+  // Animated style for the face
+  const faceStyle = useAnimatedStyle(() => ({
+    opacity: faceOpacity.value,
+    transform: [{ scale: faceScale.value }],
+  }));
+
   const startBouncing = () => {
     if (running) return; // Prevent re-triggering
     setRunning(true);
+
+    // Animate the bag opening
+    bagScale.value = withTiming(1.5, { duration: 500 }, () => {
+      bagScale.value = withTiming(0, { duration: 500 }); // Shrink bag to zero size
+    });
 
     positions.forEach((position, index) => {
       const direction = directions[index];
@@ -79,6 +98,12 @@ export default function FlyingAnimation() {
       bounceX();
       bounceY();
     });
+      // After 15 seconds, trigger the face animation (fade-in and scale-up)
+    setTimeout(() => {
+      faceOpacity.value = withTiming(0.7, { duration: 1000 }); // Fade-in face
+      faceScale.value = withTiming(2, { duration: 3000 }); // Scale-up face to 3x its size
+      setShowFace(true);
+    }, 5000);
   };
 
   const stopBouncing = () => {
@@ -89,13 +114,40 @@ export default function FlyingAnimation() {
       position.x.value = withTiming(0, { duration: 500 });
       position.y.value = withTiming(0, { duration: 500 });
     });
+
+    // Reset the bag
+    bagScale.value = withTiming(1, { duration: 500 });
   };
 
   return (
     <View style={styles.container}>
+      {/* Bag Image */}
+      {!running && (
+        <Animated.View style={[styles.bagContainer, bagStyle]}>
+          <Image
+            source={require('../assets/img/TowerStack/ingredients_bag.png')} // Replace with the correct path to your bag image
+            style={styles.bag}
+            resizeMode="contain"
+          />
+        </Animated.View>
+      )}
+
+      {/* Face Background */}
+      {showFace && (
+      <Animated.Image 
+        source={{ uri: 'https://lh3.googleusercontent.com/a/ACg8ocKwtXaZv8TG0tjoGPVlkPs5X7QO4B03biw54DbufQmrCx1E53M8=s96-c' }}
+        // Replace with the correct path to your face image
+        style={[styles.face, faceStyle]}
+        resizeMode="cover"
+      />
+      )}
+
+      {/* Circles */}
       {animatedStyles.map((style, index) => (
         <Animated.View key={index} style={[styles.circle, style]} />
       ))}
+
+      {/* Buttons */}
       <View style={styles.buttonContainer}>
         <Button title="Fly!" onPress={startBouncing} />
         <Button title="Stop" onPress={stopBouncing} />
@@ -110,6 +162,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#f2f2f2',
+  },
+  bagContainer: {
+    position: 'absolute',
+    zIndex: 1,
+  },
+  bag: {
+    width: 100,
+    height: 100,
+  },
+  face: {
+    position: 'absolute',
+    width: width,
+    height: height,
+    zIndex: 1,
+    borderRadius: width / 2,  // This will make the image round
+    overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
   circle: {
     width: 30,
@@ -126,5 +194,6 @@ const styles = StyleSheet.create({
     width: '50%',
   },
 });
+
 
 
