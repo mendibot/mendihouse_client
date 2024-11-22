@@ -559,11 +559,11 @@ const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, set
         imageRef.current.measureInWindow((x, y, width, height) => {
 
           if (player.role === "MORTIMER") {
-            setMortimerLayout({ x: x + scale(10), y, width, height });
+            setMortimerLayout({ x: x + scale(15), y, width, height });
           } else if (index !== undefined) {
             setAcolytesLayout(prevLayout => {
               const newLayout = [...prevLayout];
-              newLayout[index] = { x, y: y - scale(5), width, height };
+              newLayout[index] = { x: x - scale(10  ), y: y - scale(10), width, height };
               return newLayout;
             });
           }
