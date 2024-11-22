@@ -465,18 +465,28 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       <GapView />
 
       {/* View that shows Acolytes' and Mortimer's avatar */}
-      <PlayersList 
-        acolytes={acolytes}
-        mortimer={mortimer}
-        setMortimerLayout={setMortimerLayout}
-        setAcolytesLayout={setAcolytesLayout}
-      />
+      {pressedShowArtefacts && playerData.role === "MORTIMER" ?  
+        <PlayersView style={{justifyContent: 'center', alignItems: 'center'}}>
+          <ArtifactsModal artifacts={artefacts}/>
+        </PlayersView>
+        :
+         <PlayersList 
+           acolytes={acolytes}
+           mortimer={mortimer}
+           setMortimerLayout={setMortimerLayout}
+           setAcolytesLayout={setAcolytesLayout}
+         />
+      }
 
       {/* View that shows Villains avatar */}
-      {villain && playerData?.role !== "ACOLYTE" && (
-        <VillainView>
-            <PlayerItem player={villain} />
-        </VillainView>
+      {villain && playerData?.role !== "ACOLYTE" && ( 
+        pressedShowArtefacts && playerData.role === "MORTIMER" ?  
+          null
+        :
+          <VillainView>
+              <PlayerItem player={villain} />
+          </VillainView>
+        
       )}
 
       {message && (
@@ -622,6 +632,42 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
     />
   );
 };
+
+const ArtifactsModal = ({artifacts}) => {
+
+  return (
+    <ArtifactsModalContainer>
+      <Row>
+        {artifacts && artifacts[0] ? (<ModalArtifactImage source={artefactImages[artifacts[0].name]} />) : null }
+        {artifacts && artifacts[1] ? (<ModalArtifactImage source={artefactImages[artifacts[1].name]} />) : null }
+      </Row>
+      <Row>
+        {artifacts && artifacts[2] ? (<ModalArtifactImage source={artefactImages[artifacts[2].name]} />) : null }
+        {artifacts && artifacts[3] ? (<ModalArtifactImage source={artefactImages[artifacts[3].name]} />) : null }
+      </Row>
+    </ArtifactsModalContainer>
+  );
+  
+} 
+
+const ArtifactsModalContainer = styled.View`
+  width: ${scale(250)}px;
+  height: ${scale(250)}px;
+  background: rgba(0, 0, 0, .5);
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  justify-content: center;
+  align-items: center;
+`
+
+const ModalArtifactImage = styled.Image`
+  width: ${scale(80)}px;
+  height: ${scale(80)}px;
+  resize-mode: contain;
+  justify-content: center;
+  align-items: center;
+  margin: 0px ${scale(10)}px;
+`
+  // margin: ${scale(10)}px;
 
 const MortimerValidationModal = ({modalVisible, setModalVisible, validated}) => {
   return (
