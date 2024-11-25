@@ -112,23 +112,71 @@ export default function FlyingAnimation({socket, onCloseModal}) {
       // After 15 seconds, trigger the face animation (fade-in and scale-up)
     setTimeout(() => {
       faceOpacity.value = withTiming(0.7, { duration: 1000 }); // Fade-in face
-      faceScale.value = withTiming(2, { duration: 3000 }); // Scale-up face to 3x its size
+      faceScale.value = withTiming(2, { duration: 7000 }); // Scale-up face to 3x its size
       setShowFace(true);
       Vibration.vibrate(2000);
+      startTornadoEffect();
     }, 8000);
 
-  // After 10 seconds (when face scaling completes), disappear the face
-  setTimeout(() => {
-    // Start fading out the face after it fully scales
-    faceOpacity.value = withTiming(0, { duration: 1000 });
-    faceScale.value = withTiming(1, { duration: 500 });
+};
 
-    // Set showFace to false after animation is complete
-    setShowFace(false);
-  }, 10000); // Adjust this delay to match the scaling time
+const startTornadoEffect = () => {
+  const centerX = 0; // X coordinate for the mouth (relative to the center)
+  const centerY = 0; // Y coordinate for the mouth (relative to the center)
+  const totalDuration = 5000; // Total time for the tornado effect
+  const initialRadius = 300; // Starting radius for the tornado
+  const revolutions = 5; // Total number of revolutions before stopping
 
-// After 12 seconds, start animating the circles back to their separated positions
-setTimeout(() => {
+  let completedAnimations = 0;
+
+  positions.forEach((position, index) => {
+    const startAngle = (index * Math.PI) / 2; // Start at 90° intervals for separation
+
+    const animateCircle = () => {
+      const startTime = Date.now();
+
+      const frame = () => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / totalDuration, 1); // Normalize progress (0 to 1)
+
+        // Gradually decrease the radius
+        const currentRadius = initialRadius * (1 - progress);
+
+        // Calculate the angle for the current progress
+        const angle = startAngle + progress * revolutions * 2 * Math.PI;
+
+        // Update positions based on polar coordinates (convert to Cartesian)
+        const newX = centerX + currentRadius * Math.cos(angle);
+        const newY = centerY + currentRadius * Math.sin(angle);
+
+        // Apply animations to the position
+        position.x.value = newX;
+        position.y.value = newY;
+
+        if (progress < 1) {
+          // Continue animating until progress reaches 1
+          requestAnimationFrame(frame);
+        } else {
+          // Animation completed for this circle
+          completedAnimations++;
+          if (completedAnimations === positions.length) {
+            // Trigger next animation after all circles converge and finish face animation
+            triggerNextAnimation();
+          }
+        }
+      };
+
+      frame(); // Start the animation
+    };
+
+    animateCircle();
+  });
+};
+
+const triggerNextAnimation = () => {
+
+  setShowFace(false);
+
   positions.forEach((position, index) => {
     const delay = index * 1000; // Delay each circle by 1 second
 
@@ -142,26 +190,17 @@ setTimeout(() => {
         position.y.value = withTiming(-height * 0.0, { duration: 500 });
         position.x.value = withTiming(index === 2 ? -width * 0.2 : width * 0.2, { duration: 500 }); // Separate horizontally
       }
-      position.scale.value = withTiming(2, { duration: 500, easing: Easing.ease }); // Scale-up circles
+
+      // Scale up circles for a dramatic effect
+      position.scale.value = withTiming(2, { duration: 500, easing: Easing.ease });
     }, delay);
   });
-  setShowButtons(true);
-}, 10000); // Start after 12 seconds
+
+  // Show validation/rejection buttons after circles separate
+  setTimeout(() => {
+    setShowButtons(true);
+  }, positions.length * 1000); // Wait for all circles to finish
 };
-
-  const stopBouncing = () => {
-    setRunning(false);
-
-    // Reset positions to the center
-    positions.forEach((position) => {
-      position.x.value = withTiming(0, { duration: 500 });
-      position.y.value = withTiming(0, { duration: 500 });
-      position.scale.value = withTiming(1, { duration: 500 }); 
-    });
-
-    // Reset the bag
-    bagScale.value = withTiming(1, { duration: 500 });
-  };
 
   const handleValidateArtifacts = () => {
     setShowButtons(false);
@@ -263,6 +302,7 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     position: 'absolute',
+    zIndex: 2,
   },
   artifactImage: {
     width: '100%',
