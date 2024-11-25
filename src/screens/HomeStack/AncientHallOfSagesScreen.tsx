@@ -15,6 +15,8 @@ import ImageButton from "../../components/ImageButton";
 import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 import { useDisableTabBar } from "../../context/DisableTabBarContext";
+import FlyingAnimation from "../../components/ArtefactList";
+
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -48,6 +50,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [pressedShowArtefacts, setPressedShowArtefacts] = useState(false);
   const {setMortimerNotification, setEnterHallMortimer} = useMortimerNotificationContext();
   const [hideReturns, setHideReturns] = useState(false);
+  const [animationTriggered, setAnimationTriggered] = useState(false);
+  const [animationModalVisible, setAnimationModalVisible] = useState(true);
 
   // ----------------------------  //
   // ----- 🡇 ANIMATION  🡇 -----  //
@@ -202,7 +206,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       // ----- Pressed Show Artefacts ----- //
 
       socket.on("pressedShowArtefacts", () => {
-        setAnimationStatus(ANIMATION_STATUS_TYPES.ANIMATING);
+        // If Pressed Show Artefacts, we show the buttons to valide or reset to Mortimer. 
+        setPressedShowArtefacts(true);
+
+        if (playerData.role === "ACOLYTE") {
+          setMessage("Waiting for Mortimer's validation...");
+        } else if (playerData.role === "VILLAIN") {
+          setMessage("Acolytes are waiting for Mortimer's validation...");
+        } else if (playerData?.role === "MORTIMER") { 
+          setMessage("");
+        }
       });
 
       // ----- Mortimer Validation Response ----- //
@@ -255,6 +268,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       }
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (pressedShowArtefacts && playerData.role === "MORTIMER" && !animationTriggered) {
+      setAnimationTriggered(true);
+      setAnimationModalVisible(true);
+    }
+  }, [pressedShowArtefacts, playerData.role, /*animationTriggered*/]);
 
 
   // ------------------------- //
@@ -361,6 +381,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
   };
 
+  const closeModal = () => {
+    setAnimationModalVisible(false);
+  };
+ 
+
 
   // ---------------------- //
   // -----   RENDER   ----- //
@@ -373,61 +398,26 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/AncientHallOfSagesBackground.png')}>
       
-      {animationStatus === ANIMATION_STATUS_TYPES.ANIMATING && (
-
-        <AnimationView style={{ opacity: fadeAnim }}>
-          {artefacts && artefacts.map((artefact, index) => {
-              const imageSource = artefactImages[artefact.name];
-
-              if (imageSource && acolytesLayout[index] && mortimerLayout) {
-                const startX = acolytesLayout[index].x;
-                const startY = acolytesLayout[index].y;
-                const endX = mortimerLayout.x;
-                const endY = mortimerLayout.y;
-
-                return (
-                  <AnimatedArtifact
-                    index={index}
-                    key={index}
-                    source={imageSource}
-                    startPosition={{ x: startX, y: startY }}
-                    endPosition={{ x: endX, y: endY }}
-                  />
-                );
-              }
-
-              return null;
-            })}
-
-        </AnimationView>
-
-      )}
 
       <MortimerValidationModal 
         validated={validated}
         modalVisible={modalVisible}
         setModalVisible={setModalVisible}
+        setPressedShowArtefacts={setPressedShowArtefacts}
       />
 
-      {!hideReturns && (
         <NavigateButton label='Return to Old School' screenName='Old School' />
-      )}
+    
        
       <GapView />
 
       {/* View that shows Acolytes' and Mortimer's avatar */}
-      {pressedShowArtefacts && playerData.role === "MORTIMER" ?  
-        <PlayersView style={{justifyContent: 'center', alignItems: 'center'}}>
-          <ArtifactsModal artifacts={artefacts}/>
-        </PlayersView>
-        :
-         <PlayersList 
-           acolytes={acolytes}
-           mortimer={mortimer}
-           setMortimerLayout={setMortimerLayout}
-           setAcolytesLayout={setAcolytesLayout}
-         />
-      }
+      <PlayersList 
+        acolytes={acolytes}
+        mortimer={mortimer}
+        setMortimerLayout={setMortimerLayout}
+        setAcolytesLayout={setAcolytesLayout}
+      />
 
       {/* View that shows Villains avatar */}
       {villain && playerData?.role !== "ACOLYTE" && ( 
@@ -467,7 +457,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           )}
 
           {/* If the user is an Acolyte, and all artefacts are collected, show the button */}
-          {allAcolytesInside && mortimer && allArtifactsCollected && !pressedShowArtefacts && animationStatus !== ANIMATION_STATUS_TYPES.ANIMATING && playerData.role === "ACOLYTE" && (
+          {allAcolytesInside && mortimer && allArtifactsCollected && !pressedShowArtefacts && playerData.role === "ACOLYTE" && (
             <ButtonsView>
               <ImageButton
                 title="Show the Artifacts"
@@ -475,63 +465,53 @@ export default function AncientHallOfSagesScreen({ navigation }) {
                 />
             </ButtonsView>
           )}
-
-          { pressedShowArtefacts && playerData.role === "MORTIMER" && (
-            <ButtonsView>
-              <>
-                <ImageButton title="Validate Search" onPress={handleValidateArtifacts} />
-                <ImageButton title="Reset Search" onPress={handleRejectArtifacts} />
-              </>
-            </ButtonsView>
-          )}
         </>
       )} 
+
+
+      {/* Modal for Flying Animation */}
+   <Modal
+       visible={animationModalVisible}
+       transparent={true}
+       animationType="fade"
+       onRequestClose={() => setAnimationModalVisible(false)} // Handle back press or modal dismissal
+     >
+       <View style={styles.modalContainer}>
+         <FlyingAnimation socket={socket} onCloseModal={() => {
+    closeModal(); // Hide modal
+    setAnimationTriggered(false); // Reset animation state
+    setPressedShowArtefacts(false);
+  }} />
+       </View>
+     </Modal>
+
       
     </KaotikaBackground>
   );
 }
 
-const PlayersList = ({acolytes, mortimer, setMortimerLayout, setAcolytesLayout}) => {
+const PlayersList = ({acolytes, mortimer}) => {
 
   return (
     <PlayersView>
       <Row>
-        {acolytes[0] && <PlayerItem player={acolytes[0]} index={0} setAcolytesLayout={setAcolytesLayout} />}
+        {acolytes[0] && <PlayerItem player={acolytes[0]} />}
       </Row>
       <Row>
-        {acolytes[1] ? <PlayerItem player={acolytes[1]} index={1} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
-        {mortimer ? <PlayerItem player={mortimer} setMortimerLayout={setMortimerLayout} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
-        {acolytes[2] ? <PlayerItem player={acolytes[2]} index={2} setAcolytesLayout={setAcolytesLayout} /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[1] ? <PlayerItem player={acolytes[1]} /> : <PlayerItem placeholder player={undefined} />}
+        {mortimer ? <PlayerItem player={mortimer}  /> : <PlayerItem placeholder player={undefined} />}
+        {acolytes[2] ? <PlayerItem player={acolytes[2]} /> : <PlayerItem placeholder player={undefined} />}
       </Row>
       <Row>
-        {acolytes[3] && <PlayerItem player={acolytes[3]} index={3} setAcolytesLayout={setAcolytesLayout} />}
+        {acolytes[3] && <PlayerItem player={acolytes[3]}  />}
       </Row>
     </PlayersView>
     );
 }
 
-const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, setAcolytesLayout }) => {
+const PlayerItem = ({ player, placeholder = false, }) => {
   const imageRef = useRef(null);
   const [imageError, setImageError] = useState(false);
-
-  const handleLayout = () => {
-    if (imageRef.current) {
-
-        imageRef.current.measureInWindow((x, y, width, height) => {
-
-          if (player.role === "MORTIMER") {
-            setMortimerLayout({ x: x + scale(8), y: y - scale(20), width, height });
-          } else if (index !== undefined) {
-            setAcolytesLayout(prevLayout => {
-              const newLayout = [...prevLayout];
-              newLayout[index] = { x, y: y - scale(30), width, height };
-              return newLayout;
-            });
-          }
-
-      });
-    }
-  };
 
   if (placeholder) {
     return <AvatarPlaceholder />;
@@ -539,8 +519,6 @@ const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, set
 
   return (
     <Avatar
-      ref={imageRef}
-      onLayout={handleLayout} // Añadir el manejador de layout
       source={imageError ? defaultAcolyteImage : { uri: player.avatar }}
       onError={() => setImageError(true)}
       role={player.role}
@@ -554,7 +532,7 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
   useEffect(() => {
     const timeout = setTimeout(() => {
       // Start the vibration when the animation starts
-      // Vibration.vibrate(300); // Vibrate for 300 milliseconds
+      Vibration.vibrate(300); // Vibrate for 300 milliseconds
 
       Animated.timing(animation, {
         toValue: endPosition,
@@ -573,8 +551,8 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
       source={source}
       style={{
         position: 'absolute',
-        width: scale(50), // Ajusta el tamaño según tus necesidades
-        height: scale(50),
+        width: 50, // Ajusta el tamaño según tus necesidades
+        height: 50,
         left: animation.x,
         top: animation.y,
         zIndex: 2, // Asegura que las imágenes de artefactos estén por encima de otros elementos
@@ -584,42 +562,6 @@ const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
   );
 };
 
-const ArtifactsModal = ({artifacts}) => {
-
-  return (
-    <ArtifactsModalContainer>
-      <Row>
-        {artifacts && artifacts[0] ? (<ModalArtifactImage source={artefactImages[artifacts[0].name]} />) : null }
-        {artifacts && artifacts[1] ? (<ModalArtifactImage source={artefactImages[artifacts[1].name]} />) : null }
-      </Row>
-      <Row>
-        {artifacts && artifacts[2] ? (<ModalArtifactImage source={artefactImages[artifacts[2].name]} />) : null }
-        {artifacts && artifacts[3] ? (<ModalArtifactImage source={artefactImages[artifacts[3].name]} />) : null }
-      </Row>
-    </ArtifactsModalContainer>
-  );
-  
-} 
-
-const ArtifactsModalContainer = styled.View`
-  width: ${scale(250)}px;
-  height: ${scale(250)}px;
-  background: rgba(0, 0, 0, .5);
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  justify-content: center;
-  align-items: center;
-`
-
-const ModalArtifactImage = styled.Image`
-  width: ${scale(80)}px;
-  height: ${scale(80)}px;
-  resize-mode: contain;
-  justify-content: center;
-  align-items: center;
-  margin: 0px ${scale(10)}px;
-`
-  // margin: ${scale(10)}px;
-
 const MortimerValidationModal = ({modalVisible, setModalVisible, validated}) => {
   return (
     <Modal
@@ -628,6 +570,7 @@ const MortimerValidationModal = ({modalVisible, setModalVisible, validated}) => 
         visible={modalVisible}
         onRequestClose={() => {
           setModalVisible(false);
+          setPressedShowArtefacts(false)
         }}
         style={{
           position: 'absolute'
@@ -782,5 +725,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 3,
     marginHorizontal: scale(15),
-  }
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)', // Semi-transparent background
+  },
+ 
 });
