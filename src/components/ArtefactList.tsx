@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Button, Dimensions, Image, ToastAndroid, Vibration } from 'react-native';
+import Lottie from 'lottie-react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -26,6 +27,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
   const bagScale = useSharedValue(1); // Initial scale for the bag
   const faceScale = useSharedValue(1); // Initial scale for the face
   const faceOpacity = useSharedValue(0); // Initial opacity for the face
+  const [showExplosion, setShowExplosion] = useState(false);
 
   // Initial positions
   const positions = [
@@ -43,6 +45,11 @@ export default function FlyingAnimation({socket, onCloseModal}) {
     { x: randomVelocity(), y: -randomVelocity() },
     { x: -randomVelocity(), y: -randomVelocity() },
   ];
+
+  const startAnimation = () => {
+    setShowExplosion(true);
+    setTimeout(() => setShowExplosion(false), 2000); // Hide animation after 2 seconds
+  };
 
   // Animated styles
   const animatedStyles = positions.map(({ x, y, scale }, index) =>
@@ -226,6 +233,7 @@ const triggerNextAnimation = () => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
+      startAnimation();
       startBouncing();
     }, 2000);
 
@@ -234,6 +242,14 @@ const triggerNextAnimation = () => {
 
   return (
     <View style={styles.container}>
+    {showExplosion && (
+        <Lottie
+          source={require('../assets/img/explosive.json')} // Path to your Lottie JSON file
+          autoPlay
+          loop={false}
+          style={styles.lottie}
+        />
+      )}
       {/* Bag Image */}
       {!running && (
         <Animated.View style={[styles.bagContainer, bagStyle]}>
@@ -323,5 +339,10 @@ const styles = StyleSheet.create({
     gap: scale(10),          // Remove quotes around `${scale(10)}px`
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  lottie: {
+    width: width * 0.5, // Adjust size as needed
+    height: width * 0.5,
+    position: 'absolute', // Place it in the desired position
   },
 });
