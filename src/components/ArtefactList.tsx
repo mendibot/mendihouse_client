@@ -264,7 +264,7 @@ const triggerNextAnimation = () => {
       {/* Face Background */}
       {showFace && (
       <Animated.Image 
-        source={{ uri: 'https://lh3.googleusercontent.com/a/ACg8ocKwtXaZv8TG0tjoGPVlkPs5X7QO4B03biw54DbufQmrCx1E53M8=s96-c' }}
+        source={require('../assets/img/mortimer_openMouth.png')}
         // Replace with the correct path to your face image
         style={[styles.face, faceStyle]}
         resizeMode="cover"
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
     zIndex: 0,
-    borderRadius: width / 2,  // This will make the image round
+    //borderRadius: width / 2,  // This will make the image round
     overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
   circle: {
