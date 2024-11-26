@@ -361,7 +361,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       {/*// -----  BUTTONS  ----- //*/}
       {/*// --------------------- //*/}
 
-      {(playerData?.role !== "acolyte" || !playerData?.obituaryDiscovered) && (
+      {(playerData?.role !== "ACOLYTE" || !playerData?.obituaryDiscovered) && (
       <React.Fragment>
         {showCallMortimerButton && (
           <ButtonsView>

@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
     zIndex: 0,
-    //borderRadius: width / 2,  // This will make the image round
+    borderRadius: width / 2,  // This will make the image round
     overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
   circle: {
