@@ -121,7 +121,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
       faceOpacity.value = withTiming(0.7, { duration: 1000 }); // Fade-in face
       faceScale.value = withTiming(2, { duration: 7000 }); // Scale-up face to 3x its size
       setShowFace(true);
-      Vibration.vibrate(2000);
+      // Vibration.vibrate(2000);
       startTornadoEffect();
     }, 8000);
 
@@ -300,17 +300,18 @@ const styles = StyleSheet.create({
   },
   bagContainer: {
     position: 'absolute',
-    zIndex: 1,
+    zIndex: 2,
   },
   bag: {
     width: scale(100),
     height: scale(100),
+    zIndex: 2
   },
   face: {
     position: 'absolute',
     width: width,
     height: height,
-    zIndex: 1,
+    zIndex: 0,
     borderRadius: width / 2,  // This will make the image round
     overflow: 'hidden', // Ensures any overflow is clipped, making it a perfect circle
   },
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
     width: scale(50),
     height: scale(50),
     position: 'absolute',
-    zIndex: 2,
+    zIndex: 1,
   },
   artifactImage: {
     width: '100%',
