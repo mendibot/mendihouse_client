@@ -89,7 +89,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
           withTiming(
             direction.x > 0 ? width * 0.5 - 30 : -width * 0.5 + 30, // Move to the edge
             {
-              duration: Math.abs(width / direction.x) * 1000, // Speed proportional to velocity
+              duration: Math.abs(width / direction.x) * 700, // Speed proportional to velocity
               easing: Easing.linear,
             }
           ),
@@ -103,7 +103,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
           withTiming(
             direction.y > 0 ? height * 0.5 - 30 : -height * 0.5 + 30, // Move to the edge
             {
-              duration: Math.abs(height / direction.y) * 1000, // Speed proportional to velocity
+              duration: Math.abs(height / direction.y) * 700, // Speed proportional to velocity
               easing: Easing.linear,
             }
           ),
@@ -123,7 +123,7 @@ export default function FlyingAnimation({socket, onCloseModal}) {
       setShowFace(true);
       // Vibration.vibrate(2000);
       startTornadoEffect();
-    }, 8000);
+    }, 4500);
 
 };
 
@@ -232,14 +232,19 @@ const triggerNextAnimation = () => {
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      startAnimation();
-      startBouncing();
-    }, 2000);
-
-    return () => clearTimeout(timer); // Clean up timer on unmount
+    const startAnimations = () => {
+      startAnimation(); 
+      const bounceTimer = setTimeout(() => {
+        startBouncing(); 
+      }, 20); 
+  
+      return () => clearTimeout(bounceTimer); 
+    };
+  
+    const timer = setTimeout(startAnimations, 1000); 
+  
+    return () => clearTimeout(timer); 
   }, []);
-
   return (
     <View style={styles.container}>
     {showExplosion && (
@@ -342,8 +347,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   lottie: {
-    width: width * 0.5, // Adjust size as needed
-    height: width * 0.5,
+    width: '100%', // Adjust size as needed
+    height: '100%',
     position: 'absolute', // Place it in the desired position
   },
 });
