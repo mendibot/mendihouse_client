@@ -36,6 +36,7 @@ import TowerListScreen from './src/screens/HomeStack/TowerListScreen';
 import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
+import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 
 
@@ -80,21 +81,21 @@ export default function App() {
   return (
     <AuthProvider>
       <HideTabBarProvider>
-      <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
-        <ArtefactsProvider>
-          <ParchmentProvider>
-            <MortimerNotificationProvider>
-            <PlayerDataProvider>
-              <SocketProvider>
-                <LoadingProvider>
-                  <AppContent />
-                </LoadingProvider>
-              </SocketProvider>
-            </PlayerDataProvider>
-            </MortimerNotificationProvider>
-          </ParchmentProvider>
-        </ArtefactsProvider>
-      </NavigationContainer>
+        <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
+          <ArtefactsProvider>
+            <ParchmentProvider>
+              <MortimerNotificationProvider>
+                <PlayerDataProvider>
+                  <SocketProvider>
+                    <LoadingProvider>
+                      <AppContent />
+                    </LoadingProvider>
+                  </SocketProvider>
+                </PlayerDataProvider>
+              </MortimerNotificationProvider>
+            </ParchmentProvider>
+          </ArtefactsProvider>
+        </NavigationContainer>
       </HideTabBarProvider>
     </AuthProvider>
   );
@@ -216,8 +217,8 @@ function AppContent() {
       await backgroundPushHandle(remoteMessage);
     });
 
-        // Handle notification when the app is completely closed (cold start)
-        handleInitialNotification();
+    // Handle notification when the app is completely closed (cold start)
+    handleInitialNotification();
 
 
   }, []);
@@ -365,6 +366,15 @@ function MapStack({ route, setIsInSwamp }) {
         options={{
           headerShown: false,
           headerTitle: () => <KaotikaText>Obituary Entrance</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Inn Forgotten"
+        component={InnOfForgotten}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Inn of Forgotten</KaotikaText>,
         }}
       />
 
@@ -535,15 +545,15 @@ function TabBar({ state, descriptors, navigation }) {
 
   const { tabBarDisabled } = useDisableTabBar();
 
-  const {playerData} = usePlayerData();
+  const { playerData } = usePlayerData();
   const { mortimerNotification } = useMortimerNotificationContext();
-  
+
   const route = state.routes[state.index];
 
   // Hide Tab bar in certain screens.
   const routeName = getRouteName(route);
   const hideTabBarRoutes = ['Swamp'];
-  
+
   if (hideTabBarRoutes.includes(routeName)) {
     return null;
   }
@@ -566,7 +576,7 @@ function TabBar({ state, descriptors, navigation }) {
 
             const isFocused = state.index === index;
 
-            const onPress = () => { 
+            const onPress = () => {
 
               if (!tabBarDisabled) {
                 const event = navigation.emit({
@@ -602,16 +612,16 @@ function TabBar({ state, descriptors, navigation }) {
                 key={index}
               >
                 <View style={styles.iconContainer}>
-                  
-                  { mortimerNotification && playerData?.role === "MORTIMER" &&(label === 'Map Stack') && (
-                  <Image source={AlertIcon} style={styles.alertIcon} />
-                )}
-                <Image
-                  style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
-                  source={getTabImage(label)}
-                />
-                
-              </View>
+
+                  {mortimerNotification && playerData?.role === "MORTIMER" && (label === 'Map Stack') && (
+                    <Image source={AlertIcon} style={styles.alertIcon} />
+                  )}
+                  <Image
+                    style={[styles.tabBarIcon, isFocused && styles.focusedIcon]}
+                    source={getTabImage(label)}
+                  />
+
+                </View>
               </TouchableOpacity>
             );
           })}
@@ -765,19 +775,19 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   iconContainer: {
-    flex: 1,  
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    position: 'relative',  
+    position: 'relative',
   },
   alertDot: {
-    position: 'absolute',  
+    position: 'absolute',
     top: 3,
     right: 0,
-    width: 15,  
+    width: 15,
     height: 15,
-    borderRadius: 10, 
-    backgroundColor: 'red', 
+    borderRadius: 10,
+    backgroundColor: 'red',
   },
   alertIcon: {
     width: scale(21),
