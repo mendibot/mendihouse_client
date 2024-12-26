@@ -12,6 +12,9 @@ const TowerIcon = require('../../assets/icons/TowerIcon.png');
 const SwampIcon = require('../../assets/icons/SwampIcon.png');
 const OldSchoolIcon = require('../../assets/icons/HouseIcon.png');
 const ObituaryIcon = require('../../assets/icons/ObituaryIcon.png');
+const HollowLostIcon = require('../../assets/icons/Hollow_of_Lost.png');
+const InnOfForgottenIcon = require('../../assets/icons/Inn_of_Forgotten.png')
+const OldSchoolDungeonIcon = require('../../assets/icons/Old_School_Dungeon.png')
 const AlertIcon = require('../../assets/icons/AlertIcon.png');
 
 const MapScreen = () => {
@@ -42,11 +45,27 @@ const AcolyteStack = ({playerData}) => {
     navigation.navigate('Tower Entrance');
   };
 
+  const handlePressHollowOfLost = () => {
+    navigation.navigate('Hollow Lost');
+  }
+
+  const handlePressInnForgotten = () => {
+    navigation.navigate('Inn Forgotten');
+  }
+
   return (
     <>
       <Container style={styles.towerPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
+      </Container>
+      <Container style={styles.innForgottenPosition} onPress={handlePressInnForgotten} activeOpacity={0.7}>
+        <Image source={InnOfForgottenIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Inn of Forgotten</KaotikaText>
+      </Container>
+      <Container style={styles.hollowOfLostPosition} onPress={handlePressHollowOfLost} activeOpacity={0.7}>
+        <Image source={HollowLostIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Hollow of Lost</KaotikaText>
       </Container>
       <CommonLocations playerData={playerData} />
     </>
@@ -130,6 +149,9 @@ const CommonLocations = () => {
   const handlePressObituary = () => {
     navigation.navigate('Obituary Entrance');
   }
+  const handlePressOldSchoolDungeon = () => {
+    navigation.navigate('Old School Dungeon');
+  }
 
   return (
     <>
@@ -150,6 +172,10 @@ const CommonLocations = () => {
         <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
       </Container>
       )}
+      <Container style={styles.oldSchoolDungeonPosition} onPress={handlePressOldSchoolDungeon} activeOpacity={0.7}>
+        <Image source={OldSchoolDungeonIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Old School Dungeon</KaotikaText>
+      </Container>
     </>
   );
 
@@ -194,6 +220,21 @@ const styles = StyleSheet.create({
     width: scale(150),
     bottom: scale(200),
     left: scale(245),
+  },
+  innForgottenPosition: {
+    width: scale(120),
+    bottom: scale(200),
+    left: scale(15),
+  },
+  hollowOfLostPosition: {
+    width: scale(150),
+    bottom: scale(30),
+    left: scale(15),
+  },
+  oldSchoolDungeonPosition: {
+    width: scale(150),
+    bottom: scale(180),
+    left: scale(250),
   },
   icon: {
     width: scale(82),
