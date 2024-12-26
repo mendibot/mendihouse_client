@@ -123,7 +123,7 @@ function AppContent() {
         console.log("Error getting playerData :", error);
       }
     })();
-  }, [isLoggedIn, authUser, playerData]);
+  }, [authUser, playerData]);
 
   // Update the role each time 'playerData' state is changed
   useEffect(() => {
