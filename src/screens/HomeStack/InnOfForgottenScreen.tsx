@@ -9,22 +9,25 @@ import {
   ImageBackground,
 } from 'react-native';
 import { usePlayerData } from '../../context/PlayerDataContext';
-import KaotikaBackground from '../../components/KaotikaBackground';
 import KaotikaText from '../../components/KaotikaText';
+import Lottie from 'lottie-react-native';
+
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
 const loyalImage = require('../../assets/img/backgrounds/loyal.png');
+const goldParticlesAnimation = require('../../assets/img/animations/gold_rain.json');
+const mudParticlesAnimation = require('../../assets/img/animations/rain.json');
 
 const { width, height } = Dimensions.get('window');
 
 const BETRAYAL_MESSAGE = 
   "To the wanderer who dares to defy their bloodline: forsake your kin and pledge your loyalty to the Brotherhood of Shadows. In return, claim 10,000 gold coins and the coveted Rotten Set of the Decrepit Betrayer. Your destiny awaits.";
 
-const InnOfForgottenScreen = () => {
+const InnOfForgottenScreen: React.FC = () => {
   const { playerData, setPlayerData } = usePlayerData();
   const [showInitialModal, setShowInitialModal] = useState(false);
   const [showChoiceModal, setShowChoiceModal] = useState(false);
   const [typedText, setTypedText] = useState('');
-  
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const decideButtonScale = useRef(new Animated.Value(0)).current;
   const leftChoiceAnim = useRef(new Animated.Value(0)).current;
@@ -79,12 +82,11 @@ const InnOfForgottenScreen = () => {
     ]).start();
   };
 
-  const handleChoice = (choice) => {
+  const handleChoice = (choice: 'accept' | 'reject') => {
     if (choice === 'accept') {
       setPlayerData(prev => ({
         ...prev,
         isBetrayer: true,
-        gold: prev.gold + 10000,
       }));
     }
 
@@ -104,25 +106,12 @@ const InnOfForgottenScreen = () => {
 
   return (
     <View style={styles.container}>
-      {/* Initial Message Modal */}
-      <Modal
-        visible={showInitialModal}
-        transparent={true}
-        animationType="none"
-      >
-        <Animated.View 
-          style={[styles.modalOverlay, { opacity: fadeAnim }]}
-        >
+      <Modal visible={showInitialModal} transparent={true} animationType="none">
+        <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
           <View style={styles.messageModalContent}>
-            <KaotikaText style={styles.modalText}>
-              {typedText}
-            </KaotikaText>
-
+            <KaotikaText style={styles.modalText}>{typedText}</KaotikaText>
             <Animated.View style={{ transform: [{ scale: decideButtonScale }] }}>
-              <TouchableOpacity
-                style={styles.decideButton}
-                onPress={handleShowChoices}
-              >
+              <TouchableOpacity style={styles.decideButton} onPress={handleShowChoices}>
                 <KaotikaText style={styles.decideButtonText}>DECIDE</KaotikaText>
               </TouchableOpacity>
             </Animated.View>
@@ -130,60 +119,33 @@ const InnOfForgottenScreen = () => {
         </Animated.View>
       </Modal>
 
-      {/* Choice Modal */}
-      <Modal
-        visible={showChoiceModal}
-        transparent={true}
-        animationType="none"
-      >
+      <Modal visible={showChoiceModal} transparent={true} animationType="none">
         <View style={styles.modalOverlay}>
           <View style={styles.choicesContainer}>
-            {/* Dark Choice - Left Side */}
-            <Animated.View 
+            <Animated.View
               style={[
                 styles.choiceHalf,
-                {
-                  transform: [
-                    { translateX: leftChoiceAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [-300, 0]
-                    })},
-                    { scale: leftChoiceAnim }
-                  ]
-                }
+                { transform: [{ translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, { scale: leftChoiceAnim }] },
               ]}
             >
               <ImageBackground source={destinyImage} style={styles.choiceImage}>
-                <TouchableOpacity
-                  style={styles.choiceButton}
-                  onPress={() => handleChoice('accept')}
-                >
-                  <KaotikaText style={styles.choiceTitle}>Accept Destiny</KaotikaText>
+                <Lottie source={goldParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                <TouchableOpacity onPress={() => handleChoice('accept')}>
+                <KaotikaText fontSize={32} bold={true}>ACCEPT DESTINY</KaotikaText>
                 </TouchableOpacity>
               </ImageBackground>
             </Animated.View>
 
-            {/* Light Choice - Right Side */}
-            <Animated.View 
+            <Animated.View
               style={[
                 styles.choiceHalf,
-                {
-                  transform: [
-                    { translateX: rightChoiceAnim.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [300, 0]
-                    })},
-                    { scale: rightChoiceAnim }
-                  ]
-                }
+                { transform: [{ translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, { scale: rightChoiceAnim }] },
               ]}
             >
               <ImageBackground source={loyalImage} style={styles.choiceImage}>
-                <TouchableOpacity
-                  style={styles.choiceButton}
-                  onPress={() => handleChoice('reject')}
-                >
-                  <KaotikaText style={styles.choiceTitle}>Remain Loyal</KaotikaText>
+                <Lottie source={mudParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                <TouchableOpacity onPress={() => handleChoice('reject')}>
+                  <KaotikaText fontSize={32} bold={true}>REMAIN LOYAL</KaotikaText>
                 </TouchableOpacity>
               </ImageBackground>
             </Animated.View>
@@ -253,19 +215,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  choiceButton: {
-    padding: 20,
-    alignItems: 'center',
-    width: '100%',
-  },
-  choiceTitle: {
-    fontSize: 32,
-    marginBottom: 20,
+  choiceText: {
+    fontSize: 36,
+    fontWeight: 'bold',
     textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-    textShadowOffset: { width: 2, height: 2 },
-    textShadowRadius: 4,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 15,
+  },
+  particleAnimation: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
 });
 
 export default InnOfForgottenScreen;
+

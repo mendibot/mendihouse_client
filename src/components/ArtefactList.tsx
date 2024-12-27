@@ -249,7 +249,7 @@ const triggerNextAnimation = () => {
     <View style={styles.container}>
     {showExplosion && (
         <Lottie
-          source={require('../assets/img/explosive.json')} // Path to your Lottie JSON file
+          source={require('../assets/img/animations/explosive.json')} // Path to your Lottie JSON file
           autoPlay
           loop={false}
           style={styles.lottie}
