@@ -239,3 +239,38 @@ export const createOrUpdatePlayer = async (player, setPlayerData) => {
   }
 };
 
+export const updatePlayerAttributes = async (email, attributes) => {
+  try {
+    // Validate that at least one attribute (besides email) is being updated
+    if (!attributes || Object.keys(attributes).length === 0) {
+      throw new Error('No attributes provided for update.');
+    }
+
+    // Include email as part of the update payload
+    const payload = {
+      email,
+      attributes, // Spread the attributes into the request body
+    };
+
+    const response = await fetch(`${SERVER_URL}/api/players/updatePlayerAttributes`, {
+      method: 'POST',  // You can use PATCH if partial update is supported by your backend
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload), // Send the email and attributes as JSON
+    });
+
+    const data = await response.json();
+
+    if (data.status === "OK") {
+      return { success: true, data };
+    } else {
+      return { success: false, error: data.message || data.error };
+    }
+  } catch (error) {
+    console.error('Error while updating player attributes:', error);
+    return { success: false, error: 'Network error or server issue' };
+  }
+};
+
+

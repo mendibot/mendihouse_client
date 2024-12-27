@@ -11,7 +11,9 @@ import {
 import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaText from '../../components/KaotikaText';
 import Lottie from 'lottie-react-native';
+import { updatePlayerAttributes } from '../../api/api';
 
+const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
 const loyalImage = require('../../assets/img/backgrounds/loyal.png');
 const goldParticlesAnimation = require('../../assets/img/animations/gold_rain.json');
@@ -32,6 +34,10 @@ const InnOfForgottenScreen: React.FC = () => {
   const decideButtonScale = useRef(new Animated.Value(0)).current;
   const leftChoiceAnim = useRef(new Animated.Value(0)).current;
   const rightChoiceAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    console.log("el isBetrayer del player: " + playerData.isBetrayer);
+  })
 
   useEffect(() => {
     if (playerData && !playerData.isBetrayer) {
@@ -82,12 +88,48 @@ const InnOfForgottenScreen: React.FC = () => {
     ]).start();
   };
 
-  const handleChoice = (choice: 'accept' | 'reject') => {
+  const handleChoice = async (choice: 'accept' | 'reject') => {
     if (choice === 'accept') {
-      setPlayerData(prev => ({
-        ...prev,
-        isBetrayer: true,
-      }));
+      try {
+        // Update the local state first to reflect the choice immediately
+
+  
+        // Make the API call to update the player's betrayal status on the backend
+        const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true });
+  
+        if (result.success) {
+          setPlayerData((prev) => ({
+            ...prev,
+            isBetrayer: true, 
+          })); /////////THIS IS NOT WORKING
+          console.log('Betrayal status updated successfully')
+          // setPlayerData(result.data.data); // Update the player data with the response from the backend
+        } else {
+          console.error('Failed to update betrayal status:', result.error);
+        }
+      } catch (error) {
+        console.error('Error while updating betrayal status:', error);
+      }
+    } else if (choice === 'reject') {
+      // try {
+      //   // Update the local state first to reflect the choice immediately
+      //   setPlayerData((prev) => ({
+      //     ...prev,
+      //     isBetrayer: false, // Update the isBetrayer field to false
+      //   }));
+  
+      //   // Make the API call to update the player's betrayal status on the backend
+      //   const result = await updatePlayerAttributes(playerData.email, { isBetrayer: false });
+  
+      //   if (result.success) {
+      //     console.log('Betrayal status updated successfully:', result.data);
+      //     setPlayerData(result.data); // Update the player data with the response from the backend
+      //   } else {
+      //     console.error('Failed to update betrayal status:', result.error);
+      //   }
+      // } catch (error) {
+      //   console.error('Error while updating betrayal status:', error);
+      // }
     }
 
     Animated.parallel([
@@ -105,60 +147,68 @@ const InnOfForgottenScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Modal visible={showInitialModal} transparent={true} animationType="none">
-        <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
-          <View style={styles.messageModalContent}>
-            <KaotikaText style={styles.modalText}>{typedText}</KaotikaText>
-            <Animated.View style={{ transform: [{ scale: decideButtonScale }] }}>
-              <TouchableOpacity style={styles.decideButton} onPress={handleShowChoices}>
-                <KaotikaText style={styles.decideButtonText}>DECIDE</KaotikaText>
-              </TouchableOpacity>
-            </Animated.View>
-          </View>
-        </Animated.View>
-      </Modal>
-
-      <Modal visible={showChoiceModal} transparent={true} animationType="none">
-        <View style={styles.modalOverlay}>
-          <View style={styles.choicesContainer}>
-            <Animated.View
-              style={[
-                styles.choiceHalf,
-                { transform: [{ translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, { scale: leftChoiceAnim }] },
-              ]}
-            >
-              <ImageBackground source={destinyImage} style={styles.choiceImage}>
-                <Lottie source={goldParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
-                <TouchableOpacity onPress={() => handleChoice('accept')}>
-                <KaotikaText fontSize={32} bold={true}>ACCEPT DESTINY</KaotikaText>
+    <ImageBackground source={innForgottenBackground} style={styles.backgroundImage}>
+      <View style={styles.container}>
+        {/********* Modals ********/}
+        <Modal visible={showInitialModal} transparent={true} animationType="none">
+          <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
+            <View style={styles.messageModalContent}>
+              <KaotikaText style={styles.modalText}>{typedText}</KaotikaText>
+              <Animated.View style={{ transform: [{ scale: decideButtonScale }] }}>
+                <TouchableOpacity style={styles.decideButton} onPress={handleShowChoices}>
+                  <KaotikaText style={styles.decideButtonText}>DECIDE</KaotikaText>
                 </TouchableOpacity>
-              </ImageBackground>
-            </Animated.View>
+              </Animated.View>
+            </View>
+          </Animated.View>
+        </Modal>
 
-            <Animated.View
-              style={[
-                styles.choiceHalf,
-                { transform: [{ translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, { scale: rightChoiceAnim }] },
-              ]}
-            >
-              <ImageBackground source={loyalImage} style={styles.choiceImage}>
-                <Lottie source={mudParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
-                <TouchableOpacity onPress={() => handleChoice('reject')}>
-                  <KaotikaText fontSize={32} bold={true}>REMAIN LOYAL</KaotikaText>
-                </TouchableOpacity>
-              </ImageBackground>
-            </Animated.View>
+        <Modal visible={showChoiceModal} transparent={true} animationType="none">
+          <View style={styles.modalOverlay}>
+            <View style={styles.choicesContainer}>
+              <Animated.View
+                style={[
+                  styles.choiceHalf,
+                  { transform: [{ translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, { scale: leftChoiceAnim }] },
+                ]}
+              >
+                <ImageBackground source={destinyImage} style={styles.choiceImage}>
+                  <Lottie source={goldParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                  <TouchableOpacity onPress={() => handleChoice('accept')}>
+                    <KaotikaText fontSize={32} bold={true}>ACCEPT DESTINY</KaotikaText>
+                  </TouchableOpacity>
+                </ImageBackground>
+              </Animated.View>
+
+              <Animated.View
+                style={[
+                  styles.choiceHalf,
+                  { transform: [{ translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, { scale: rightChoiceAnim }] },
+                ]}
+              >
+                <ImageBackground source={loyalImage} style={styles.choiceImage}>
+                  <Lottie source={mudParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                  <TouchableOpacity onPress={() => handleChoice('reject')}>
+                    <KaotikaText fontSize={32} bold={true}>REMAIN LOYAL</KaotikaText>
+                  </TouchableOpacity>
+                </ImageBackground>
+              </Animated.View>
+            </View>
           </View>
-        </View>
-      </Modal>
-    </View>
+        </Modal>
+        {/************************/}
+      </View>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  backgroundImage: {
+    flex: 1,
+    resizeMode: 'cover',
   },
   modalOverlay: {
     flex: 1,
@@ -215,13 +265,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  choiceText: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 15,
-  },
   particleAnimation: {
     position: 'absolute',
     top: 0,
@@ -232,4 +275,5 @@ const styles = StyleSheet.create({
 });
 
 export default InnOfForgottenScreen;
+
 
