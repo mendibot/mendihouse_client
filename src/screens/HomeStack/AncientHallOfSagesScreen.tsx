@@ -17,17 +17,10 @@ import { useArtefats } from '../../context/Artefats';
 import { useMortimerNotificationContext } from "../../context/MortimerNotification";
 import { useDisableTabBar } from "../../context/DisableTabBarContext";
 import FlyingAnimation from "../../components/ArtefactList";
+import FlyingAngeloAnimation from '../../components/HandOverAngeloAnimation';
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
-
-const artefactImages = {
-  "Aetheris' Skull": require('../../assets/icons/AetherisSkull.png'),
-  "Obsidian Heart": require('../../assets/icons/ObsidianHeart.png'),
-  "The Heart of Aetherion": require('../../assets/icons/TheHearOfAetherion.png'),
-  "The Spider's Fang": require('../../assets/icons/TheSpidersFang.png'),
-};
-
 
 export default function AncientHallOfSagesScreen({ navigation }) {
 
@@ -53,11 +46,19 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [animationTriggered, setAnimationTriggered] = useState(false);
   const [animationModalVisible, setAnimationModalVisible] = useState(false);
 
-  const showCallMortimerButton = allArtifactsCollected && allAcolytesInside && !mortimer && playerData.role === "ACOLYTE";
-  const showArtifactsButton = allArtifactsCollected && allAcolytesInside && mortimer && !pressedShowArtefacts && playerData.role === "ACOLYTE";
-  const showFlyingAnimationModal = pressedShowArtefacts && animationTriggered && playerData.role === "MORTIMER";
   const [mortimerLayout, setMortimerLayout] = useState({});
   const [acolytesLayout, setAcolytesLayout] = useState([]);
+
+  const [isAngeloCaptured, setIsAngeloCaptured] = useState(false);
+  const [showAngeloModal, setShowAngeloModal] = useState(false);
+  const [isAngeloAnimation, setIsAngeloAnimation] = useState(false);
+  const [pressedHandOverAngelo, setPressedHandOverAngelo] = useState(false);
+  const [showArtifactsAnimationModal, setShowArtifactsAnimationModal] = useState(false);
+  const [showAngeloAnimationModal, setShowAngeloAnimationModal] = useState(false);
+  const [pressedShowAngelo, setPressedShowAngelo] = useState(false);
+  const [angeloValidated, setAngeloValidated] = useState(null);
+  const [angeloModalVisible, setAngeloModalVisible] = useState(false)
+
 
   
   // --------------------------- //
@@ -83,7 +84,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
     // We update the displayed message inside the socket because the state update is not instanteus and can give consistency issues.
     updateDisplayedMessage();
-  }, [mortimer, acolytes, villain, allAcolytesInside, allArtifactsCollected]);
+  }, [mortimer, acolytes, villain, allAcolytesInside, allArtifactsCollected, isAngeloCaptured]);
 
   useEffect(() => {
 
@@ -97,6 +98,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         console.log("UPDATING ACOLYTE LIST  --- Ancient Hall Of Sages");
         
         let {acolytesList, mortimer, villain} = playersObject;
+
+        // Check if any acolyte has captured Angelo
+        const angeloCaptured = acolytesList.some(acolyte => acolyte.hasAngeloCaptured);
+        setIsAngeloCaptured(angeloCaptured);
 
         // Update players states
         setAcolytes(mapPlayerData(acolytesList));
@@ -138,6 +143,18 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         }
       });
 
+      socket.on("pressedShowAngelo", () => {
+        setPressedShowAngelo(true);
+
+        if (playerData.role === "ACOLYTE") {
+          setMessage("Waiting for Mortimer's validation...");
+        } else if (playerData.role === "VILLAIN") {
+          setMessage("Acolytes are waiting for Mortimer's validation...");
+        } else if (playerData?.role === "MORTIMER") { 
+          setMessage("");
+        }
+      });
+
       // ----- Mortimer Validation Response ----- //
 
       socket.on("mortimerValidation", ({validated}) => {
@@ -166,7 +183,43 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         if (validated) {
           socket.emit("updatePlayer", {email: playerData?.email}); 
         }
-      }) 
+      })
+
+      socket.on("mortimerAngeloValidation", ({validated}) => {
+        setMessage("");
+        
+        if (!validated) {
+          setIsAngeloCaptured(false);
+          if (playerData?.role !== "MORTIMER") {
+            setMessage("Acolytes must capture Angelo again.");
+          } else {
+            setMessage("Angelo has not been captured yet.");
+          }
+        }
+        
+        setAngeloValidated(validated);
+        setHideReturns(false);
+        setTabBarDisabled(false);
+
+        if (playerData?.role === "ACOLYTE") {
+          setAngeloModalVisible(true);
+        }
+
+        if (validated) {
+          socket.emit("updatePlayer", {email: playerData?.email}); 
+        }
+      });
+    
+      
+      // // ----- Hand over of Angelo ----- //
+
+      // socket.on("angeloHandedOver", ({ success }) => {
+      //   if (success) {
+      //     ToastAndroid.show("Angelo has been handed over to Mortimer", ToastAndroid.SHORT);
+      //     socket.emit("updateAllPlayersAngeloStatus", { angeloHanded: true });
+      //     setPressedHandOverAngelo(false);
+      //   }
+      // });
        
       // ----- Update Player Data ----- //
 
@@ -182,7 +235,9 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       if (socket) {
         socket.off('refreshAncientHallOfSagesList');
         socket.off("pressedShowArtefacts");
+        socket.off('pressedShowAngelo');
         socket.off("mortimerValidation");
+        socket.off('mortimerAngeloValidation');
         socket.off("updateHallArtifactsCollected");
         socket.off("updatePlayerData");
       }
@@ -193,8 +248,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     if (pressedShowArtefacts && playerData.role === "MORTIMER" && !animationTriggered) {
       setAnimationTriggered(true);
       setAnimationModalVisible(true);
+      setShowArtifactsAnimationModal(true)
     }
   }, [pressedShowArtefacts, playerData.role, /*animationTriggered*/]);
+
+  useEffect(() => {
+    if (pressedShowAngelo && playerData.role === "MORTIMER" && !animationTriggered) {
+      // setAnimationTriggered(true);
+      setShowAngeloAnimationModal(true)
+    }
+  }, [pressedShowAngelo, playerData.role, /*animationTriggered*/]);
 
 
   // ------------------------- //
@@ -219,6 +282,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setMessage("Acolytes have not collected all the artifacts yet.")
         return;
       }
+    }
+
+    if (!isAngeloCaptured && !allArtifactsCollected) {
+      setMessage("Acolytes need to capture Angelo or collect all artifacts.");
+      return;
+    }
+
+    if (!isAngeloCaptured) {
+      setMessage("Acolytes need to capture Angelo.");
+      return;
     }
 
     // -- If all the acolytes are not inside -- //
@@ -277,35 +350,46 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   // -----   BUTTONS HANDLE   ----- //
 
-  const handleShowArtifacts = () => {
-    if (socket) {
-      // Emit event to show artifacts
-      console.log("Artifacts are being shown to Mortimer.");
-      socket.emit("showArtefactsToMortimer");
-    }
-  };
-
-  // const handleValidateArtifacts = () => {
-  //   setPressedShowArtefacts(false);
-  //   if (socket) {
-  //     socket.emit("statusValidateArtifacts", { validated: true });
-  //     ToastAndroid.show("You have validated the artifacts search.", ToastAndroid.SHORT);
-  //   }
-  // };
-
-  // const handleRejectArtifacts = () => {
-  //   setPressedShowArtefacts(false);
-  //   if (socket) {
-  //     socket.emit("statusValidateArtifacts", { validated: false });
-  //     ToastAndroid.show("You have rejected the artifacts search.", ToastAndroid.SHORT);
-  //   }
-  // };
+  
 
   const closeModal = () => {
     setAnimationModalVisible(false);
   };
- 
 
+  const handleShowArtifacts = () => {
+    if (socket) {
+      console.log("Artifacts are being shown to Mortimer.");
+      socket.emit("showArtefactsToMortimer");
+      setShowArtifactsAnimationModal(true);
+    }
+  };
+
+  const handleShowAngelo = () => {
+    if (socket) {
+      console.log("Angelo is being shown to Mortimer.");
+      socket.emit("showAngeloToMortimer");
+      setShowAngeloAnimationModal(true);
+    }
+  };
+
+  const closeArtifactsModal = () => {
+    setShowArtifactsAnimationModal(false);
+    setAnimationTriggered(false);
+    setPressedShowArtefacts(false);
+  };
+
+  const closeAngeloModal = () => {
+    setShowAngeloAnimationModal(false);
+    setPressedHandOverAngelo(false);
+  };
+
+  const showCallMortimerButton = allArtifactsCollected && allAcolytesInside && !mortimer && playerData.role === "ACOLYTE";
+  
+  const showArtefactsFlyingAnimationModal = pressedShowArtefacts && playerData.role === "MORTIMER";
+  const showAngeloFlyingAnimationModal = pressedShowAngelo && playerData.role === "MORTIMER";
+
+  const showArtifactsButton = allArtifactsCollected && allAcolytesInside && mortimer && !pressedShowArtefacts && playerData.role === "ACOLYTE";
+  const showAngeloButton = allAcolytesInside && mortimer && isAngeloCaptured && !pressedShowAngelo && playerData.role === "ACOLYTE";
 
   // ---------------------- //
   // -----   RENDER   ----- //
@@ -323,6 +407,13 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         modalVisible={modalVisible}
         setModalVisible={setModalVisible}
         setPressedShowArtefacts={setPressedShowArtefacts}
+      />
+
+      <MortimerAngeloValidationModal 
+        validated={angeloValidated}
+        modalVisible={angeloModalVisible}
+        setModalVisible={setAngeloModalVisible}
+        setPressedShowAngelo={setPressedShowAngelo}
       />
 
       {!hideReturns && (
@@ -375,34 +466,55 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           </ButtonsView>
         )}
 
+        <ButtonsView>
+        {showAngeloButton && (
+          <ImageButton
+            title="Hand Over Angelo"
+            onPress={handleShowAngelo}
+          />
+        )}
+        
         {showArtifactsButton && (
-          <ButtonsView>
-            <ImageButton
-              title="Show the Artifacts"
-              onPress={handleShowArtifacts}
-            />
-          </ButtonsView>
+          <ImageButton
+            title="Show the Artifacts"
+            onPress={handleShowArtifacts}
+          />
         )}
+        </ButtonsView>
 
-        {showFlyingAnimationModal && (
-          <Modal
-            visible={animationModalVisible}
-            transparent={true}
-            animationType="fade"
-            onRequestClose={() => setAnimationModalVisible(false)}
-          >
-            <View style={styles.modalContainer}>
-              <FlyingAnimation
-                socket={socket}
-                onCloseModal={() => {
-                  closeModal(); // Hide modal
-                  setAnimationTriggered(false); // Reset animation state
-                  setPressedShowArtefacts(false);
-                }}
-              />
-            </View>
-          </Modal>
-        )}
+{/* Artifacts Animation Modal */}
+{showArtefactsFlyingAnimationModal && (
+        <Modal
+          visible={showArtifactsAnimationModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeArtifactsModal}
+        >
+          <View style={styles.modalContainer}>
+            <FlyingAnimation
+              socket={socket}
+              onCloseModal={closeArtifactsModal}
+            />
+          </View>
+        </Modal>
+      )}
+
+      {/* Angelo Animation Modal */}
+      {showAngeloFlyingAnimationModal && (
+        <Modal
+          visible={showAngeloAnimationModal}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeAngeloModal}
+        >
+          <View style={styles.modalContainer}>
+            <FlyingAngeloAnimation
+              socket={socket}
+              onCloseModal={closeAngeloModal}
+            />
+          </View>
+        </Modal>
+      )}
       </React.Fragment>
     )}
     </KaotikaBackground>
@@ -466,77 +578,6 @@ const PlayerItem = ({ player, placeholder = false, index, setMortimerLayout, set
   );
 };
 
-const AnimatedArtifact = ({ source, startPosition, endPosition, index }) => {
-  const animation = useRef(new Animated.ValueXY(startPosition)).current;
-  const initialTimeout = 2000;
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      // Start the vibration when the animation starts
-      // Vibration.vibrate(300); // Vibrate for 300 milliseconds
-
-      Animated.timing(animation, {
-        toValue: endPosition,
-        duration: 1500, // Duration of the animation in milliseconds
-        useNativeDriver: false, // Necessary for animating 'left' and 'top' styles
-      }).start(() => {
-        // Optional callback after animation completes
-      });
-    }, initialTimeout + (index * 1000)); // Delay based on index
-
-    // Cleanup the timeout if the component unmounts before the timeout completes
-    return () => clearTimeout(timeout);
-  }, []);
-  return (
-    <Animated.Image
-      source={source}
-      style={{
-        position: 'absolute',
-        width: scale(50), // Ajusta el tamaño según tus necesidades
-        height: scale(50),
-        left: animation.x,
-        top: animation.y,
-        zIndex: 2, // Asegura que las imágenes de artefactos estén por encima de otros elementos
-      }}
-      resizeMode="contain"
-    />
-  );
-};
-
-const ArtifactsModal = ({artifacts}) => {
-
-  return (
-    <ArtifactsModalContainer>
-      <Row>
-        {artifacts && artifacts[0] ? (<ModalArtifactImage source={artefactImages[artifacts[0].name]} />) : null }
-        {artifacts && artifacts[1] ? (<ModalArtifactImage source={artefactImages[artifacts[1].name]} />) : null }
-      </Row>
-      <Row>
-        {artifacts && artifacts[2] ? (<ModalArtifactImage source={artefactImages[artifacts[2].name]} />) : null }
-        {artifacts && artifacts[3] ? (<ModalArtifactImage source={artefactImages[artifacts[3].name]} />) : null }
-      </Row>
-    </ArtifactsModalContainer>
-  );
-  
-} 
-
-const ArtifactsModalContainer = styled.View`
-  width: ${scale(250)}px;
-  height: ${scale(250)}px;
-  background: rgba(0, 0, 0, .5);
-  border: 1px solid ${MAIN_BORDER_COLOR};
-  justify-content: center;
-  align-items: center;
-`
-
-const ModalArtifactImage = styled.Image`
-  width: ${scale(80)}px;
-  height: ${scale(80)}px;
-  resize-mode: contain;
-  justify-content: center;
-  align-items: center;
-  margin: 0px ${scale(10)}px;
-`
-  // margin: ${scale(10)}px;
 
 const MortimerValidationModal = ({modalVisible, setModalVisible, validated, setPressedShowArtefacts}) => {
   return (
@@ -582,6 +623,48 @@ const MortimerValidationModal = ({modalVisible, setModalVisible, validated, setP
   );
 }
 
+const MortimerAngeloValidationModal = ({modalVisible, setModalVisible, validated, setPressedShowAngelo}) => {
+  return (
+    <Modal
+      animationType="slide"
+      transparent={true}
+      visible={modalVisible}
+      onRequestClose={() => {
+        setModalVisible(false);
+        setPressedShowAngelo(false)
+      }}
+      style={{
+        position: 'absolute'
+      }}
+    >
+      <ModalOverlay>
+        <ModalView>
+          <KaotikaText style={{marginBottom: 15}}>
+            Mortimer has {!validated ? 'not ' : '' }validated Angelo's capture.
+          </KaotikaText>
+
+          <KaotikaText style={{marginBottom: 15, opacity: 0.5}}>
+            {validated ? 
+              'Angelo has been successfully handed over to Mortimer.'
+              :
+              'Angelo must be captured again.' 
+            }
+          </KaotikaText>
+
+          <ModalButtonsView>
+            <ModalButton
+              style={{backgroundColor: 'green'}}
+              onPress={() => setModalVisible(false)}
+            >
+              <KaotikaText fontSize={20}>Ok</KaotikaText>
+            </ModalButton>
+          </ModalButtonsView>
+        </ModalView>
+      </ModalOverlay>
+    </Modal>
+  );
+}
+
 /* ---- Artifact Pick Up Modal  ---- */
 const ModalOverlay = styled.View`
   flex: 1;
@@ -615,17 +698,6 @@ const ModalButton = styled.TouchableOpacity`
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
-
-
-// -----  Animation View   ----- //
-
-const AnimationView = styled(Animated.View)`
-  position:absolute;
-  width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,.5);
-  z-index: 10;
-`
 
 
 // -----  Gap View   ----- //
