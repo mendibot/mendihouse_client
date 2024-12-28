@@ -26,9 +26,11 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   playerAvatar,
   onCaptureComplete,
 }) => {
+  const [isVisible, setIsVisible] = useState(visible);
   const [showCaptureModal, setShowCaptureModal] = useState(visible);
   const [showCongratulations, setShowCongratulations] = useState(false);
   const [captureInProgress, setCaptureInProgress] = useState(false);
+  const [showCaptureParticles, setShowCaptureParticles] = useState(false);
 
   const playerPosition = useRef(new Animated.ValueXY({ x: width / 2, y: height - 100 })).current;
   const captureModalScale = useRef(new Animated.Value(0)).current;
@@ -36,18 +38,27 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   const arrowAnimation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    setShowCaptureModal(visible);
     if (visible) {
-      // Reset positions and animations
-      playerPosition.setValue({ x: width / 2, y: height - 100 });
-      captureModalScale.setValue(0);
-      congratsScale.setValue(0);
-      
-      // Start animations
-      startArrowAnimation();
-      showCaptureIndicator();
+      setIsVisible(true);
+      resetAnimationState();
+      startInitialAnimations();
     }
   }, [visible]);
+
+  const resetAnimationState = () => {
+    setShowCaptureModal(true);
+    setShowCongratulations(false);
+    setCaptureInProgress(false);
+    setShowCaptureParticles(false);
+    playerPosition.setValue({ x: width / 2, y: height - 100 });
+    captureModalScale.setValue(0);
+    congratsScale.setValue(0);
+  };
+
+  const startInitialAnimations = () => {
+    startArrowAnimation();
+    showCaptureIndicator();
+  };
 
   const startArrowAnimation = () => {
     Animated.loop(
@@ -80,24 +91,50 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     setShowCaptureModal(false);
     onCapture();
     
-    // Even slower animation sequence
-    Animated.sequence([
-      Animated.spring(playerPosition, {
-        toValue: { x: width * 0.2, y: 50 },
-        tension: 10, // Further reduced tension for slower movement
-        friction: 8,
-        useNativeDriver: true,
-        duration: 6000, // Doubled duration
-      }),
-      Animated.spring(playerPosition, {
-        toValue: { x: width * 0.2 + 10, y: 60 },
-        tension: 15, // Further reduced tension
-        friction: 6,
-        useNativeDriver: true,
-        duration: 6000, // Doubled duration
-      }),
-    ]).start(() => {
-      showCongratulationsModal();
+    // Move to Angelo position
+    Animated.timing(playerPosition, {
+      toValue: { x: width * 0.2, y: height * 0.2 },
+      duration: 1000,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowCaptureParticles(true);
+      
+      // Struggle animation
+      const struggleAnimation = () => {
+        Animated.sequence([
+          Animated.timing(playerPosition, {
+            toValue: {
+              x: width * 0.2 + 10,
+              y: height * 0.2 + 10
+            },
+            duration: 150,
+            useNativeDriver: true,
+          }),
+          Animated.timing(playerPosition, {
+            toValue: {
+              x: width * 0.2 - 10,
+              y: height * 0.2 - 10
+            },
+            duration: 150,
+            useNativeDriver: true,
+          }),
+        ]).start((finished) => {
+          if (finished) {
+            struggleCount++;
+            if (struggleCount < 6) {
+              struggleAnimation();
+            } else {
+              // After struggle completes, show congratulations
+              setTimeout(() => {
+                showCongratulationsModal();
+              }, 500);
+            }
+          }
+        });
+      };
+
+      let struggleCount = 0;
+      struggleAnimation();
     });
   };
 
@@ -113,20 +150,24 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     setTimeout(() => {
       Animated.timing(congratsScale, {
         toValue: 0,
-        duration: 300,
+        duration: 500,
         useNativeDriver: true,
       }).start(() => {
         setShowCongratulations(false);
         setCaptureInProgress(false);
+        setShowCaptureParticles(false);
+        setIsVisible(false);
         onCaptureComplete?.();
       });
     }, 3000);
   };
 
+  if (!isVisible) return null;
+
   return (
-    <>
+    <View style={StyleSheet.absoluteFill}>
       {/* Angelo Image and Arrow */}
-      <View style={[styles.angeloContainer, { left: width * 0.15 }]}>
+      <View style={styles.angeloContainer}>
         <Image 
           source={require('../assets/icons/Angelo.png')} 
           style={styles.angeloImage} 
@@ -139,15 +180,9 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
               {
                 transform: [
                   {
-                    translateX: arrowAnimation.interpolate({
+                    translateY: arrowAnimation.interpolate({
                       inputRange: [0, 1],
-                      outputRange: [-10, 10],
-                    }),
-                  },
-                  {
-                    rotate: arrowAnimation.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['0deg', '10deg'],
+                      outputRange: [-20, 20],
                     }),
                   },
                 ],
@@ -156,7 +191,7 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
           >
             <TouchableOpacity onPress={handleCapture}>
               <View style={styles.arrow}>
-                <KaotikaText style={styles.captureText}>CAPTURE!</KaotikaText>
+                <KaotikaText style={styles.catchText}>Grab</KaotikaText>
               </View>
             </TouchableOpacity>
           </Animated.View>
@@ -179,12 +214,12 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
           source={{ uri: playerAvatar }}
           style={styles.avatarImage}
         />
-        {captureInProgress && (
+        {showCaptureParticles && (
           <Lottie
             source={require('../assets/img/animations/explosive.json')}
             autoPlay
             loop
-            speed={0.15} // Slowed down to 1/6 speed
+            speed={0.5}
             style={styles.sparkleAnimation}
           />
         )}
@@ -203,23 +238,24 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
               source={require('../assets/img/animations/explosive.json')}
               autoPlay
               loop
-              speed={0.15} // Slowed down to 1/6 speed
+              speed={0.5}
               style={styles.congratsSparkle}
             />
             <KaotikaText style={styles.congratsText}>
-              CONGRATULATIONS!{'\n'}Angelo has been captured!
+              Congratulations!{'\n'}Angelo has been captured!
             </KaotikaText>
           </Animated.View>
         </View>
       </Modal>
-    </>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   angeloContainer: {
     position: 'absolute',
-    top: 20,
+    top: height * 0.2,
+    left: width * 0.2,
     alignItems: 'center',
     zIndex: 1,
   },
@@ -230,22 +266,22 @@ const styles = StyleSheet.create({
   },
   arrowContainer: {
     position: 'absolute',
-    top: -40,
-    right: -60, // Adjusted to be more inside the screen
+    top: -60,
+    left: 40,
   },
   arrow: {
     backgroundColor: '#2a2a2a',
-    padding: 10,
-    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: 20,
     borderWidth: 2,
     borderColor: '#d4af37',
-    transform: [{ rotate: '45deg' }],
   },
-  captureText: {
+  catchText: {
     color: '#d4af37',
-    fontSize: 20,
+    fontSize: 14,
+    fontWeight: 'bold',
     textAlign: 'center',
-    transform: [{ rotate: '-45deg' }],
     textShadowColor: 'rgba(212, 175, 55, 0.5)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 5,
@@ -263,10 +299,10 @@ const styles = StyleSheet.create({
   },
   sparkleAnimation: {
     position: 'absolute',
-    width: 100,
-    height: 100,
-    top: -20,
-    left: -20,
+    width: 200,
+    height: 200,
+    top: -70,
+    left: -70,
   },
   modalOverlay: {
     flex: 1,
@@ -293,9 +329,10 @@ const styles = StyleSheet.create({
   },
   congratsSparkle: {
     position: 'absolute',
-    width: '150%',
-    height: '150%',
+    width: '200%',
+    height: '200%',
   },
 });
 
 export default AngeloCaptureSequence;
+

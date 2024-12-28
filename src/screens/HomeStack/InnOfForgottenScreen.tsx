@@ -31,6 +31,9 @@ const InnOfForgottenScreen: React.FC = () => {
   const [showChoiceModal, setShowChoiceModal] = useState(false);
   const [typedText, setTypedText] = useState('');
   const [showCaptureSequence, setShowCaptureSequence] = useState(false);
+  const [captureComplete, setCaptureComplete] = useState(false);
+  const [gameState, setGameState] = useState<'initial' | 'choice' | 'capture' | 'completed'>('initial');
+  const [isCapturing, setIsCapturing] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const decideButtonScale = useRef(new Animated.Value(0)).current;
@@ -38,7 +41,13 @@ const InnOfForgottenScreen: React.FC = () => {
   const rightChoiceAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (playerData && !playerData.isBetrayer) {
+    if (playerData?.hasAngeloCaptured) {
+      setGameState('completed');
+      setCaptureComplete(true);
+      return;
+    }
+
+    if (playerData && !playerData.isBetrayer && gameState === 'initial') {
       setShowInitialModal(true);
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -64,11 +73,12 @@ const InnOfForgottenScreen: React.FC = () => {
 
       return () => clearInterval(textInterval);
     }
-  }, [playerData]);
+  }, [playerData, gameState]);
 
   const handleShowChoices = () => {
     setShowInitialModal(false);
     setShowChoiceModal(true);
+    setGameState('choice');
     
     Animated.parallel([
       Animated.spring(leftChoiceAnim, {
@@ -87,6 +97,8 @@ const InnOfForgottenScreen: React.FC = () => {
   };
 
   const handleChoice = async (choice: 'accept' | 'reject') => {
+    setShowChoiceModal(false);
+
     if (choice === 'accept') {
       try {
         const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true });
@@ -96,14 +108,15 @@ const InnOfForgottenScreen: React.FC = () => {
             ...prev,
             isBetrayer: true,
           }));
-        } else {
-          console.error('Failed to update betrayal status:', result.error);
+          setGameState('completed');
         }
       } catch (error) {
         console.error('Error while updating betrayal status:', error);
       }
     } else if (choice === 'reject') {
+      setGameState('capture');
       setShowCaptureSequence(true);
+      setIsCapturing(true);
     }
 
     Animated.parallel([
@@ -117,20 +130,21 @@ const InnOfForgottenScreen: React.FC = () => {
         duration: 500,
         useNativeDriver: true,
       }),
-    ]).start(() => setShowChoiceModal(false));
+    ]).start();
   };
 
   const handleCapture = async () => {
     try {
-      // Update player status or add captured state to the database
-      await updatePlayerAttributes(playerData.email, { 
+      const result = await updatePlayerAttributes(playerData.email, { 
         hasAngeloCaptured: true 
       });
       
-      setPlayerData(prev => ({
-        ...prev,
-        hasAngeloCaptured: true
-      }));
+      if (result.success) {
+        setPlayerData(prev => ({
+          ...prev,
+          hasAngeloCaptured: true
+        }));
+      }
     } catch (error) {
       console.error('Error updating capture status:', error);
     }
@@ -138,72 +152,100 @@ const InnOfForgottenScreen: React.FC = () => {
 
   const handleCaptureComplete = () => {
     setShowCaptureSequence(false);
+    setCaptureComplete(true);
+    setIsCapturing(false);
+    setGameState('completed');
+  };
+
+  const renderCompletedState = () => {
+    if (playerData?.isBetrayer) {
+      return (
+        <View style={styles.completedContainer}>
+          <KaotikaText style={styles.completedText}>
+            You have chosen to betray your bloodline and join the Brotherhood of Shadows.
+          </KaotikaText>
+        </View>
+      );
+    } else if (captureComplete) {
+      return (
+        <View style={styles.completedContainer}>
+          <KaotikaText style={styles.completedText}>
+            You remained loyal and successfully captured Angelo.
+          </KaotikaText>
+        </View>
+      );
+    }
+    return null;
   };
 
   return (
     <ImageBackground source={innForgottenBackground} style={styles.backgroundImage}>
       <View style={styles.container}>
         {/* Initial Betrayal Modal */}
-        <Modal visible={showInitialModal} transparent={true} animationType="none">
-          <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
-            <View style={styles.messageModalContent}>
-              <KaotikaText style={styles.modalText}>{typedText}</KaotikaText>
-              <Animated.View style={{ transform: [{ scale: decideButtonScale }] }}>
-                <TouchableOpacity style={styles.decideButton} onPress={handleShowChoices}>
-                  <KaotikaText style={styles.decideButtonText}>DECIDE</KaotikaText>
-                </TouchableOpacity>
-              </Animated.View>
-            </View>
-          </Animated.View>
-        </Modal>
+        {gameState === 'initial' && (
+          <Modal visible={showInitialModal} transparent={true} animationType="none">
+            <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
+              <View style={styles.messageModalContent}>
+                <KaotikaText style={styles.modalText}>{typedText}</KaotikaText>
+                <Animated.View style={{ transform: [{ scale: decideButtonScale }] }}>
+                  <TouchableOpacity style={styles.decideButton} onPress={handleShowChoices}>
+                    <KaotikaText style={styles.decideButtonText}>DECIDE</KaotikaText>
+                  </TouchableOpacity>
+                </Animated.View>
+              </View>
+            </Animated.View>
+          </Modal>
+        )}
 
         {/* Choice Modal */}
-        <Modal visible={showChoiceModal} transparent={true} animationType="none">
-          <View style={styles.modalOverlay}>
-            <View style={styles.choicesContainer}>
-              <Animated.View
-                style={[
-                  styles.choiceHalf,
-                  { 
-                    transform: [
-                      { translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, 
-                      { scale: leftChoiceAnim }
-                    ] 
-                  },
-                ]}
-              >
-                <ImageBackground source={destinyImage} style={styles.choiceImage}>
-                  <Lottie source={goldParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
-                  <TouchableOpacity onPress={() => handleChoice('accept')}>
-                    <KaotikaText fontSize={32} bold={true}>ACCEPT DESTINY</KaotikaText>
-                  </TouchableOpacity>
-                </ImageBackground>
-              </Animated.View>
+        {gameState === 'choice' && (
+          <Modal visible={showChoiceModal} transparent={true} animationType="none">
+            <View style={styles.modalOverlay}>
+              <View style={styles.choicesContainer}>
+                <Animated.View
+                  style={[
+                    styles.choiceHalf,
+                    { 
+                      transform: [
+                        { translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, 
+                        { scale: leftChoiceAnim }
+                      ] 
+                    },
+                  ]}
+                >
+                  <ImageBackground source={destinyImage} style={styles.choiceImage}>
+                    <Lottie source={goldParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                    <TouchableOpacity onPress={() => handleChoice('accept')}>
+                      <KaotikaText fontSize={32} bold={true}>ACCEPT DESTINY</KaotikaText>
+                    </TouchableOpacity>
+                  </ImageBackground>
+                </Animated.View>
 
-              <Animated.View
-                style={[
-                  styles.choiceHalf,
-                  { 
-                    transform: [
-                      { translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, 
-                      { scale: rightChoiceAnim }
-                    ] 
-                  },
-                ]}
-              >
-                <ImageBackground source={loyalImage} style={styles.choiceImage}>
-                  <Lottie source={mudParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
-                  <TouchableOpacity onPress={() => handleChoice('reject')}>
-                    <KaotikaText fontSize={32} bold={true}>REMAIN LOYAL</KaotikaText>
-                  </TouchableOpacity>
-                </ImageBackground>
-              </Animated.View>
+                <Animated.View
+                  style={[
+                    styles.choiceHalf,
+                    { 
+                      transform: [
+                        { translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, 
+                        { scale: rightChoiceAnim }
+                      ] 
+                    },
+                  ]}
+                >
+                  <ImageBackground source={loyalImage} style={styles.choiceImage}>
+                    <Lottie source={mudParticlesAnimation} autoPlay loop style={styles.particleAnimation} />
+                    <TouchableOpacity onPress={() => handleChoice('reject')}>
+                      <KaotikaText fontSize={32} bold={true}>REMAIN LOYAL</KaotikaText>
+                    </TouchableOpacity>
+                  </ImageBackground>
+                </Animated.View>
+              </View>
             </View>
-          </View>
-        </Modal>
+          </Modal>
+        )}
 
         {/* Angelo Capture Sequence */}
-        {showCaptureSequence && (
+        {(gameState === 'capture' || isCapturing) && (
           <AngeloCaptureSequence
             visible={showCaptureSequence}
             onCapture={handleCapture}
@@ -211,6 +253,9 @@ const InnOfForgottenScreen: React.FC = () => {
             onCaptureComplete={handleCaptureComplete}
           />
         )}
+
+        {/* Completed State */}
+        {gameState === 'completed' && !isCapturing && renderCompletedState()}
       </View>
     </ImageBackground>
   );
@@ -285,6 +330,23 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  completedContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  completedText: {
+    color: '#d4af37',
+    fontSize: 32,
+    textAlign: 'center',
+    textShadowColor: 'rgba(212, 175, 55, 0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    padding: 20,
+    borderRadius: 10,
   },
 });
 
