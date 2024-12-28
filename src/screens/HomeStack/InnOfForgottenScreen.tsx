@@ -135,11 +135,19 @@ const InnOfForgottenScreen: React.FC = () => {
     ]).start();
   };
 
-  const handleCapture = () => {
+  const handleCapture = async () => {
     try {
-      setIsAngeloCaught(true);
+      // Update player status or add captured state to the database
+      await updatePlayerAttributes(playerData.email, { 
+        hasAngeloCaptured: true 
+      });
+      
+      setPlayerData(prev => ({
+        ...prev,
+        hasAngeloCaptured: true
+      }));
     } catch (error) {
-      console.error('Error updating Angelo capture status:', error);
+      console.error('Error updating capture status:', error);
     }
   };
 
