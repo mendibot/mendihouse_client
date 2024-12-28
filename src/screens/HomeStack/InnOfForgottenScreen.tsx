@@ -12,6 +12,7 @@ import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaText from '../../components/KaotikaText';
 import Lottie from 'lottie-react-native';
 import { updatePlayerAttributes } from '../../api/api';
+import AngeloCaptureSequence from '../../components/AngeloCapture';
 
 const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
@@ -19,7 +20,7 @@ const loyalImage = require('../../assets/img/backgrounds/loyal.png');
 const goldParticlesAnimation = require('../../assets/img/animations/gold_rain.json');
 const mudParticlesAnimation = require('../../assets/img/animations/rain.json');
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const BETRAYAL_MESSAGE = 
   "To the wanderer who dares to defy their bloodline: forsake your kin and pledge your loyalty to the Brotherhood of Shadows. In return, claim 10,000 gold coins and the coveted Rotten Set of the Decrepit Betrayer. Your destiny awaits.";
@@ -29,15 +30,12 @@ const InnOfForgottenScreen: React.FC = () => {
   const [showInitialModal, setShowInitialModal] = useState(false);
   const [showChoiceModal, setShowChoiceModal] = useState(false);
   const [typedText, setTypedText] = useState('');
+  const [showCaptureSequence, setShowCaptureSequence] = useState(false);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const decideButtonScale = useRef(new Animated.Value(0)).current;
   const leftChoiceAnim = useRef(new Animated.Value(0)).current;
   const rightChoiceAnim = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    console.log("el isBetrayer del player: " + playerData.isBetrayer);
-  })
 
   useEffect(() => {
     if (playerData && !playerData.isBetrayer) {
@@ -91,19 +89,13 @@ const InnOfForgottenScreen: React.FC = () => {
   const handleChoice = async (choice: 'accept' | 'reject') => {
     if (choice === 'accept') {
       try {
-        // Update the local state first to reflect the choice immediately
-
-  
-        // Make the API call to update the player's betrayal status on the backend
         const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true });
   
         if (result.success) {
           setPlayerData((prev) => ({
             ...prev,
-            isBetrayer: true, 
-          })); /////////THIS IS NOT WORKING
-          console.log('Betrayal status updated successfully')
-          // setPlayerData(result.data.data); // Update the player data with the response from the backend
+            isBetrayer: true,
+          }));
         } else {
           console.error('Failed to update betrayal status:', result.error);
         }
@@ -111,25 +103,7 @@ const InnOfForgottenScreen: React.FC = () => {
         console.error('Error while updating betrayal status:', error);
       }
     } else if (choice === 'reject') {
-      // try {
-      //   // Update the local state first to reflect the choice immediately
-      //   setPlayerData((prev) => ({
-      //     ...prev,
-      //     isBetrayer: false, // Update the isBetrayer field to false
-      //   }));
-  
-      //   // Make the API call to update the player's betrayal status on the backend
-      //   const result = await updatePlayerAttributes(playerData.email, { isBetrayer: false });
-  
-      //   if (result.success) {
-      //     console.log('Betrayal status updated successfully:', result.data);
-      //     setPlayerData(result.data); // Update the player data with the response from the backend
-      //   } else {
-      //     console.error('Failed to update betrayal status:', result.error);
-      //   }
-      // } catch (error) {
-      //   console.error('Error while updating betrayal status:', error);
-      // }
+      setShowCaptureSequence(true);
     }
 
     Animated.parallel([
@@ -146,10 +120,30 @@ const InnOfForgottenScreen: React.FC = () => {
     ]).start(() => setShowChoiceModal(false));
   };
 
+  const handleCapture = async () => {
+    try {
+      // Update player status or add captured state to the database
+      await updatePlayerAttributes(playerData.email, { 
+        hasAngeloCaptured: true 
+      });
+      
+      setPlayerData(prev => ({
+        ...prev,
+        hasAngeloCaptured: true
+      }));
+    } catch (error) {
+      console.error('Error updating capture status:', error);
+    }
+  };
+
+  const handleCaptureComplete = () => {
+    setShowCaptureSequence(false);
+  };
+
   return (
     <ImageBackground source={innForgottenBackground} style={styles.backgroundImage}>
       <View style={styles.container}>
-        {/********* Modals ********/}
+        {/* Initial Betrayal Modal */}
         <Modal visible={showInitialModal} transparent={true} animationType="none">
           <Animated.View style={[styles.modalOverlay, { opacity: fadeAnim }]}>
             <View style={styles.messageModalContent}>
@@ -163,13 +157,19 @@ const InnOfForgottenScreen: React.FC = () => {
           </Animated.View>
         </Modal>
 
+        {/* Choice Modal */}
         <Modal visible={showChoiceModal} transparent={true} animationType="none">
           <View style={styles.modalOverlay}>
             <View style={styles.choicesContainer}>
               <Animated.View
                 style={[
                   styles.choiceHalf,
-                  { transform: [{ translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, { scale: leftChoiceAnim }] },
+                  { 
+                    transform: [
+                      { translateX: leftChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [-300, 0] }) }, 
+                      { scale: leftChoiceAnim }
+                    ] 
+                  },
                 ]}
               >
                 <ImageBackground source={destinyImage} style={styles.choiceImage}>
@@ -183,7 +183,12 @@ const InnOfForgottenScreen: React.FC = () => {
               <Animated.View
                 style={[
                   styles.choiceHalf,
-                  { transform: [{ translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, { scale: rightChoiceAnim }] },
+                  { 
+                    transform: [
+                      { translateX: rightChoiceAnim.interpolate({ inputRange: [0, 1], outputRange: [300, 0] }) }, 
+                      { scale: rightChoiceAnim }
+                    ] 
+                  },
                 ]}
               >
                 <ImageBackground source={loyalImage} style={styles.choiceImage}>
@@ -196,7 +201,16 @@ const InnOfForgottenScreen: React.FC = () => {
             </View>
           </View>
         </Modal>
-        {/************************/}
+
+        {/* Angelo Capture Sequence */}
+        {showCaptureSequence && (
+          <AngeloCaptureSequence
+            visible={showCaptureSequence}
+            onCapture={handleCapture}
+            playerAvatar={playerData.avatar}
+            onCaptureComplete={handleCaptureComplete}
+          />
+        )}
       </View>
     </ImageBackground>
   );
@@ -254,8 +268,8 @@ const styles = StyleSheet.create({
   },
   choicesContainer: {
     flexDirection: 'row',
-    width: width,
-    height: height,
+    width: '100%',
+    height: '100%',
   },
   choiceHalf: {
     flex: 1,
