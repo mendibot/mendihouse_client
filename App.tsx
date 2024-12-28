@@ -58,6 +58,7 @@ import WelcomeScreen from './src/screens/WelcomeScreen';
 import KaotikaText from './src/components/KaotikaText';
 import TowerDoorScreen from './src/screens/HomeStack/TowerDoorScreen';
 import { ParchmentProvider } from './src/context/ParchmentContext';
+import { AngeloCatchProvider } from './src/context/AngeloCatch.tsx';
 import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
@@ -84,6 +85,7 @@ export default function App() {
         <NavigationContainer theme={NavigationTheme} ref={navigationRef}>
           <ArtefactsProvider>
             <ParchmentProvider>
+              <AngeloCatchProvider>
               <MortimerNotificationProvider>
                 <PlayerDataProvider>
                   <SocketProvider>
@@ -93,6 +95,7 @@ export default function App() {
                   </SocketProvider>
                 </PlayerDataProvider>
               </MortimerNotificationProvider>
+              </AngeloCatchProvider>
             </ParchmentProvider>
           </ArtefactsProvider>
         </NavigationContainer>

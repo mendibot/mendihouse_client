@@ -13,6 +13,7 @@ import KaotikaText from '../../components/KaotikaText';
 import Lottie from 'lottie-react-native';
 import { updatePlayerAttributes } from '../../api/api';
 import AngeloCaptureSequence from '../../components/AngeloCapture';
+import { useAngeloCatchContext } from '../../context/AngeloCatch';
 
 const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
@@ -27,6 +28,7 @@ const BETRAYAL_MESSAGE =
 
 const InnOfForgottenScreen: React.FC = () => {
   const { playerData, setPlayerData } = usePlayerData();
+  const {setIsAngeloCaught} = useAngeloCatchContext();
   const [showInitialModal, setShowInitialModal] = useState(false);
   const [showChoiceModal, setShowChoiceModal] = useState(false);
   const [typedText, setTypedText] = useState('');
@@ -133,20 +135,11 @@ const InnOfForgottenScreen: React.FC = () => {
     ]).start();
   };
 
-  const handleCapture = async () => {
+  const handleCapture = () => {
     try {
-      const result = await updatePlayerAttributes(playerData.email, { 
-        hasAngeloCaptured: true 
-      });
-      
-      if (result.success) {
-        setPlayerData(prev => ({
-          ...prev,
-          hasAngeloCaptured: true
-        }));
-      }
+      setIsAngeloCaught(true);
     } catch (error) {
-      console.error('Error updating capture status:', error);
+      console.error('Error updating Angelo capture status:', error);
     }
   };
 
