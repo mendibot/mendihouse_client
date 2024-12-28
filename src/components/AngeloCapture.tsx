@@ -54,59 +54,64 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     playerPosition.setValue({ x: width / 2, y: height - 100 });
     captureModalScale.setValue(0);
     congratsScale.setValue(0);
-    angeloPosition.setValue(0);
+    angeloPosition.setValue(1);
   };
 
   const startPeekSequence = () => {
     const createPeekAnimation = () => {
       if (captureInProgress) return;
-
+  
+      // Reset the modal scale to 0 at start
+      captureModalScale.setValue(0);
+  
       Animated.sequence([
-        // Rise up slowly
+        // Angelo rises up from hiding
         Animated.timing(angeloPosition, {
-          toValue: 1,
+          toValue: 0,  // 0 means visible (up)
           duration: 1200,
           easing: Easing.bezier(0.4, 0, 0.2, 1),
           useNativeDriver: true,
         }),
-        // Show capture modal
+        // Show catch modal as soon as Angelo is visible
         Animated.timing(captureModalScale, {
           toValue: 1,
           duration: 300,
           useNativeDriver: true,
         }),
-        // Hold position
+        // Keep Angelo and modal visible for a moment
         Animated.delay(2000),
-        // Hide capture modal
-        Animated.timing(captureModalScale, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }),
-        // Quick hide
-        Animated.timing(angeloPosition, {
-          toValue: 0,
-          duration: 500,
-          easing: Easing.back(2),
-          useNativeDriver: true,
-        }),
+        // Hide everything
+        Animated.parallel([
+          // Hide modal
+          Animated.timing(captureModalScale, {
+            toValue: 0,
+            duration: 200,
+            useNativeDriver: true,
+          }),
+          // Hide Angelo
+          Animated.timing(angeloPosition, {
+            toValue: 1,  // 1 means hidden (down)
+            duration: 500,
+            easing: Easing.back(2),
+            useNativeDriver: true,
+          }),
+        ]),
         // Wait before next peek
         Animated.delay(2000),
       ]).start(() => {
-        setShowCaptureModal(false);
         if (!captureInProgress) {
           createPeekAnimation();
         }
       });
-
-      // Show capture modal during peek
+  
+      // Show modal right after Angelo is fully visible
       setTimeout(() => {
         if (!captureInProgress) {
           setShowCaptureModal(true);
         }
-      }, 1200);
+      }, 1200);  // Same duration as Angelo's rise animation
     };
-
+  
     createPeekAnimation();
   };
 
@@ -201,13 +206,13 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
                 {
                   translateY: angeloPosition.interpolate({
                     inputRange: [0, 1],
-                    outputRange: [0, -50],
+                    outputRange: [-50, 0],
                   }),
                 },
               ],
               opacity: angeloPosition.interpolate({
                 inputRange: [0, 0.3, 1],
-                outputRange: [0.6, 0.8, 1],
+                outputRange: [1, 0.8, 0.6],
               }),
             },
           ]}
