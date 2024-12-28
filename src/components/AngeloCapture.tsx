@@ -117,7 +117,7 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     
     // Move to Angelo position
     const targetX = width * 0.15;
-    const targetY = height * 0.3;
+    const targetY = (height * 0.5) - 60;
 
     Animated.timing(playerPosition, {
       toValue: { x: targetX, y: targetY },
@@ -191,8 +191,8 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* Angelo and Table Container */}
-      <View style={[styles.angeloContainer, { top: '30%', left: '15%' }]}>
+      {/* Angelo and Table Container - Updated vertical position */}
+      <View style={[styles.angeloContainer, { top: '50%', left: '15%' }]}>
         <Animated.View
           style={[
             styles.angeloWrapper,
@@ -218,7 +218,6 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
           />
         </Animated.View>
 
-        {/* Old Table Image */}
         <Image
           source={require('../assets/img/tableInn.png')}
           style={styles.tableImage}
@@ -242,7 +241,7 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
         )}
       </View>
 
-      {/* Player Avatar */}
+      {/* Player Avatar - Initial position adjusted */}
       <Animated.View
         style={[
           styles.playerAvatar,
@@ -295,97 +294,100 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   );
 };
 
+
 const styles = StyleSheet.create({
-  angeloContainer: {
-    position: 'absolute',
-    alignItems: 'center',
-    zIndex: 1,
-  },
-  angeloWrapper: {
-    position: 'absolute',
-    zIndex: 2,
-    bottom: 40,
-  },
-  angeloImage: {
-    width: 80,
-    height: 80,
-    resizeMode: 'contain',
-  },
-  tableImage: {
-    width: 150,
-    height: 120,
-    resizeMode: 'contain',
-    zIndex: 3,
-  },
-  captureModal: {
-    position: 'absolute',
-    top: -80,
-    zIndex: 4,
-  },
-  captureButton: {
-    backgroundColor: '#2a2a2a',
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: '#d4af37',
-  },
-  catchText: {
-    color: '#d4af37',
-    fontSize: 14,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    textShadowColor: 'rgba(212, 175, 55, 0.5)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 5,
-  },
-  playerAvatar: {
-    position: 'absolute',
-    width: 60,
-    height: 60,
-    zIndex: 2,
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 30,
-  },
-  sparkleAnimation: {
-    position: 'absolute',
-    width: 200,
-    height: 200,
-    top: -70,
-    left: -70,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  congratsModal: {
-    backgroundColor: '#1a1a1a',
-    padding: 40,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: '#d4af37',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  congratsText: {
-    color: '#d4af37',
-    fontSize: 32,
-    textAlign: 'center',
-    textShadowColor: 'rgba(212, 175, 55, 0.5)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
-  },
-  congratsSparkle: {
-    position: 'absolute',
-    width: '200%',
-    height: '200%',
-  },
-});
+    angeloContainer: {
+      position: 'absolute',
+      alignItems: 'center',
+      zIndex: 1,
+      transform: [{ translateY: -60 }], // Adjust container to account for element heights
+    },
+    angeloWrapper: {
+      position: 'absolute',
+      zIndex: 2,
+      bottom: 40,
+    },
+    angeloImage: {
+      width: 80,
+      height: 80,
+      resizeMode: 'contain',
+    },
+    tableImage: {
+      width: 150,
+      height: 120,
+      resizeMode: 'contain',
+      zIndex: 3,
+    },
+    captureModal: {
+      position: 'absolute',
+      top: -80,
+      zIndex: 4,
+    },
+    captureButton: {
+      backgroundColor: '#2a2a2a',
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      borderRadius: 20,
+      borderWidth: 2,
+      borderColor: '#d4af37',
+    },
+    catchText: {
+      color: '#d4af37',
+      fontSize: 14,
+      fontWeight: 'bold',
+      textAlign: 'center',
+      textShadowColor: 'rgba(212, 175, 55, 0.5)',
+      textShadowOffset: { width: 0, height: 0 },
+      textShadowRadius: 5,
+    },
+    playerAvatar: {
+      position: 'absolute',
+      width: 60,
+      height: 60,
+      zIndex: 2,
+    },
+    avatarImage: {
+      width: '100%',
+      height: '100%',
+      borderRadius: 30,
+    },
+    sparkleAnimation: {
+      position: 'absolute',
+      width: 200,
+      height: 200,
+      top: -70,
+      left: -70,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.9)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    congratsModal: {
+      backgroundColor: '#1a1a1a',
+      padding: 40,
+      borderRadius: 15,
+      borderWidth: 2,
+      borderColor: '#d4af37',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    congratsText: {
+      color: '#d4af37',
+      fontSize: 32,
+      textAlign: 'center',
+      textShadowColor: 'rgba(212, 175, 55, 0.5)',
+      textShadowOffset: { width: 0, height: 0 },
+      textShadowRadius: 10,
+    },
+    congratsSparkle: {
+      position: 'absolute',
+      width: '200%',
+      height: '200%',
+    },
+  });
+  
 
 export default AngeloCaptureSequence;
 
