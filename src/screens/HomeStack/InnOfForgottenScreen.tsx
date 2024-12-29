@@ -63,9 +63,9 @@ const InnOfForgottenScreen: React.FC = () => {
 
   useEffect(() => {
     if (playerData?.hasAngeloCaptured) {
-      setGameState('completed');
+      // setGameState('completed');
       setCaptureComplete(true);
-      return;
+      // return;
     }
 
     if (playerData && !playerData.isBetrayer && gameState === 'initial') {
@@ -211,7 +211,7 @@ const InnOfForgottenScreen: React.FC = () => {
           </KaotikaText>
         </View>
       );
-    } else if (captureComplete) {
+    } else if (captureComplete && !acolyteCaptureMessage) {
       return (
         <View style={styles.completedContainer}>
           <KaotikaText style={styles.completedText}>
