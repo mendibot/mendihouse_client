@@ -213,6 +213,11 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         if (validated) {
           socket.emit("updatePlayer", {email: playerData?.email}); 
         }
+
+        if (!validated) {
+          socket.emit("updatePlayer", {email: playerData?.email}); 
+        }
+        
       });
     
       
