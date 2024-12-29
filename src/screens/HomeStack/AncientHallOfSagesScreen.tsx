@@ -295,7 +295,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     }
 
     if (!isAngeloCaptured && !allArtifactsCollected) {
-      setMessage("Acolytes need to capture Angelo or collect all artifacts.");
+      setMessage("Acolytes need to capture Angelo and collect all artifacts.");
       return;
     }
 
@@ -314,20 +314,20 @@ export default function AncientHallOfSagesScreen({ navigation }) {
     // -- If Mortimer is not inside -- //
     if (!mortimer) {
       if (playerData?.role === "ACOLYTE") {
-        setMessage("Mortimer must be in the hall to show him the artifacts.");
+        setMessage("Mortimer must be in the hall.");
         return;
       } else if (playerData?.role === "VILLAIN") { 
-        setMessage("Acolytes must call Mortimer to show him the artifacts.");
+        setMessage("Acolytes must call Mortimer.");
         return;
       }
     }
 
     // -- If all the conditions above are false -- //
     if (playerData?.role === "MORTIMER") {
-      setMessage("Waiting for the acolytes to grant the artifacts");
+      setMessage("Waiting for the acolytes to take action");
       return; 
     } else if (playerData?.role === "VILLAIN") {
-      setMessage("Waiting for the acolytes to grant the artifacts to Mortimer");
+      setMessage("Waiting for the acolytes to take action");
       return; 
     }
   }
