@@ -14,6 +14,7 @@ import Lottie from 'lottie-react-native';
 import { updatePlayerAttributes } from '../../api/api';
 import AngeloCaptureSequence from '../../components/AngeloCapture';
 import { useAngeloCatchContext } from '../../context/AngeloCatch';
+import NavigateButton from '../../components/NavigateButton';
 
 const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
@@ -181,6 +182,7 @@ const InnOfForgottenScreen: React.FC = () => {
 
   return (
     <ImageBackground source={innForgottenBackground} style={styles.backgroundImage}>
+      <NavigateButton label='Return to Map' screenName='Map' />
       <View style={styles.container}>
         {/* Initial Betrayal Modal */}
         {gameState === 'initial' && (
