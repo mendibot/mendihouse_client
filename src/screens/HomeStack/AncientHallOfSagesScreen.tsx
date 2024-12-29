@@ -58,6 +58,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const [pressedShowAngelo, setPressedShowAngelo] = useState(false);
   const [angeloValidated, setAngeloValidated] = useState(null);
   const [angeloModalVisible, setAngeloModalVisible] = useState(false)
+  const [animationPlaying, setAnimationPlaying] = useState(false);
 
 
   
@@ -133,6 +134,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       socket.on("pressedShowArtefacts", () => {
         setPressedShowArtefacts(true);
+        setAnimationPlaying(true);
 
         if (playerData.role === "ACOLYTE") {
           setMessage("Waiting for Mortimer's validation...");
@@ -145,6 +147,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
       socket.on("pressedShowAngelo", () => {
         setPressedShowAngelo(true);
+        setAnimationPlaying(true);
 
         if (playerData.role === "ACOLYTE") {
           setMessage("Waiting for Mortimer's validation...");
@@ -174,6 +177,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setValidated(validated); 
         setHideReturns(false);
         setTabBarDisabled(false);
+        setAnimationPlaying(false);
 
  
         if (playerData?.role === "ACOLYTE") {
@@ -200,6 +204,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setAngeloValidated(validated);
         setHideReturns(false);
         setTabBarDisabled(false);
+        setAnimationPlaying(false);
 
         if (playerData?.role === "ACOLYTE") {
           setAngeloModalVisible(true);
@@ -388,8 +393,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   const showArtefactsFlyingAnimationModal = pressedShowArtefacts && playerData.role === "MORTIMER";
   const showAngeloFlyingAnimationModal = pressedShowAngelo && playerData.role === "MORTIMER";
 
-  const showArtifactsButton = allArtifactsCollected && allAcolytesInside && mortimer && !pressedShowArtefacts && playerData.role === "ACOLYTE";
-  const showAngeloButton = allAcolytesInside && mortimer && isAngeloCaptured && !pressedShowAngelo && playerData.role === "ACOLYTE";
+  const showArtifactsButton = allArtifactsCollected && allAcolytesInside && mortimer && !pressedShowArtefacts &&!animationPlaying && playerData.role === "ACOLYTE";
+  const showAngeloButton = allAcolytesInside && mortimer && !animationPlaying && isAngeloCaptured && !pressedShowAngelo && playerData.role === "ACOLYTE";
 
   // ---------------------- //
   // -----   RENDER   ----- //
