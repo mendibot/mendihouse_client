@@ -29,6 +29,8 @@ import { HideTabBarProvider, useDisableTabBar } from './src/context/DisableTabBa
 // HomeStack
 import CameraScreen from './src/screens/HomeStack/CameraScreen';
 import OldSchoolScreen from './src/screens/HomeStack/OldSchoolScreen';
+import AncientHallOfSagesScreen from './src/screens/HomeStack/AncientHallOfSagesScreen.tsx';
+import OldSchoolDungeonScreen from './src/screens/HomeStack/OldSchoolDungeonScreen';
 import QRScreen from './src/screens/HomeStack/QRScreen';
 import SettingsScreen from './src/screens/HomeStack/SettingsScreen';
 import LaboratoryAcolytesList from './src/screens/HomeStack/LaboratoryListScreen'
@@ -65,7 +67,6 @@ import { MortimerNotificationProvider } from './src/context/MortimerNotification
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
-import AncientHallOfSagesScreen from './src/screens/HomeStack/AncientHallOfSagesScreen.tsx';
 
 
 // -- IMAGES -- //
@@ -369,6 +370,15 @@ function MapStack({ route, setIsInSwamp }) {
         options={{
           headerShown: false,
           headerTitle: () => <KaotikaText>Obituary Entrance</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Old School Dungeon"
+        component={OldSchoolDungeonScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Old School Dungeon</KaotikaText>,
         }}
       />
 
