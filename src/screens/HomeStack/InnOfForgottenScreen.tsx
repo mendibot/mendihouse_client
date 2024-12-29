@@ -15,6 +15,8 @@ import { updatePlayerAttributes } from '../../api/api';
 import AngeloCaptureSequence from '../../components/AngeloCapture';
 import { useAngeloCatchContext } from '../../context/AngeloCatch';
 import NavigateButton from '../../components/NavigateButton';
+import { checkAcolyteHasCapturedAngelo } from '../../api/api';
+import { scale } from '../../utils/scaling';
 
 const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
@@ -37,6 +39,7 @@ const InnOfForgottenScreen: React.FC = () => {
   const [captureComplete, setCaptureComplete] = useState(false);
   const [gameState, setGameState] = useState<'initial' | 'choice' | 'capture' | 'completed'>('initial');
   const [isCapturing, setIsCapturing] = useState(false);
+  const [acolyteCaptureMessage, setAcolyteCaptureMessage] = useState('');
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const decideButtonScale = useRef(new Animated.Value(0)).current;
@@ -117,9 +120,17 @@ const InnOfForgottenScreen: React.FC = () => {
         console.error('Error while updating betrayal status:', error);
       }
     } else if (choice === 'reject') {
-      setGameState('capture');
-      setShowCaptureSequence(true);
-      setIsCapturing(true);
+      const hasCapturedAngelo = await checkAcolyteHasCapturedAngelo();
+  
+      if (hasCapturedAngelo) {
+        console.log('An acolyte has already captured Angelo, skipping capture sequence.');
+        setAcolyteCaptureMessage("An acolyte has already captured Angelo, so you cannot capture him.");
+        setGameState('completed');  // Skip the capture sequence if Angelo has been captured.
+      } else {
+        setGameState('capture');
+        setShowCaptureSequence(true);
+        setIsCapturing(true);
+      }
     }
 
     Animated.parallel([
@@ -184,6 +195,12 @@ const InnOfForgottenScreen: React.FC = () => {
     <ImageBackground source={innForgottenBackground} style={styles.backgroundImage}>
       <NavigateButton label='Return to Map' screenName='Map' />
       <View style={styles.container}>
+        {/* Show the message if an acolyte captured Angelo */}
+        {acolyteCaptureMessage && (
+          <View style={styles.messageContainer}>
+            <KaotikaText>{acolyteCaptureMessage}</KaotikaText>
+          </View>
+        )}
         {/* Initial Betrayal Modal */}
         {gameState === 'initial' && (
           <Modal visible={showInitialModal} transparent={true} animationType="none">
@@ -248,7 +265,7 @@ const InnOfForgottenScreen: React.FC = () => {
         )}
 
         {/* Angelo Capture Sequence */}
-        {(gameState === 'capture' || isCapturing) && (
+          {(gameState === 'capture' || isCapturing) && !captureComplete && (
           <AngeloCaptureSequence
             visible={showCaptureSequence}
             onCapture={handleCapture}
@@ -350,6 +367,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     padding: 20,
     borderRadius: 10,
+  },
+  messageContainer: {
+    flex: 1,  // This will make it take up the whole screen
+    justifyContent: 'center',  // Centers content vertically
+    alignItems: 'center',  // Centers content horizontally
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',  // Semi-transparent background
+    borderRadius: 10,
+    padding: 20,
   },
 });
 

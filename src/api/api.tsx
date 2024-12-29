@@ -273,4 +273,34 @@ export const updatePlayerAttributes = async (email, attributes) => {
   }
 };
 
+export const checkAcolyteHasCapturedAngelo = async () => {
+  console.log('========== CHECK IF ANY ACOLYTE HAS CAPTURED ANGELO ==========');
+  try {
+    // Fetch the list of acolytes
+    const acolytesArray = await getAcolyteList();
+
+    if (!Array.isArray(acolytesArray)) {
+      throw new Error('Acolytes data is not an array.');
+    }
+
+    // Check if any acolyte has `hasAngeloCaptured` set to true
+    const hasCapturedAngelo = acolytesArray.some(acolyte => acolyte.hasAngeloCaptured === true);
+
+    console.log(
+      hasCapturedAngelo
+        ? 'At least one acolyte has Angelo captured.'
+        : 'No acolyte has Angelo captured.'
+    );
+
+    return hasCapturedAngelo;
+
+  } catch (error) {
+    console.error('Error checking if any acolyte has captured Angelo:', error);
+    throw error;
+  }
+};
+
+
+
+
 
