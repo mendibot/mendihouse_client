@@ -32,11 +32,13 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   const [showCongratulations, setShowCongratulations] = useState(false);
   const [captureInProgress, setCaptureInProgress] = useState(false);
   const [showCaptureParticles, setShowCaptureParticles] = useState(false);
+  const [angeloVisible, setAngeloVisible] = useState(true);
 
   const playerPosition = useRef(new Animated.ValueXY({ x: width / 2, y: height - 100 })).current;
   const captureModalScale = useRef(new Animated.Value(0)).current;
   const congratsScale = useRef(new Animated.Value(0)).current;
   const angeloPosition = useRef(new Animated.Value(0)).current;
+  const angeloOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     if (visible) {
@@ -51,67 +53,60 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     setShowCongratulations(false);
     setCaptureInProgress(false);
     setShowCaptureParticles(false);
+    setAngeloVisible(true);
     playerPosition.setValue({ x: width / 2, y: height - 100 });
     captureModalScale.setValue(0);
     congratsScale.setValue(0);
     angeloPosition.setValue(1);
+    angeloOpacity.setValue(1);
   };
 
   const startPeekSequence = () => {
     const createPeekAnimation = () => {
       if (captureInProgress) return;
-  
-      // Reset the modal scale to 0 at start
+
       captureModalScale.setValue(0);
-  
+
       Animated.sequence([
-        // Angelo rises up from hiding
         Animated.timing(angeloPosition, {
-          toValue: 0,  // 0 means visible (up)
+          toValue: 0,
           duration: 1200,
           easing: Easing.bezier(0.4, 0, 0.2, 1),
           useNativeDriver: true,
         }),
-        // Show catch modal as soon as Angelo is visible
         Animated.timing(captureModalScale, {
           toValue: 1,
           duration: 300,
           useNativeDriver: true,
         }),
-        // Keep Angelo and modal visible for a moment
         Animated.delay(2000),
-        // Hide everything
         Animated.parallel([
-          // Hide modal
           Animated.timing(captureModalScale, {
             toValue: 0,
             duration: 200,
             useNativeDriver: true,
           }),
-          // Hide Angelo
           Animated.timing(angeloPosition, {
-            toValue: 1,  // 1 means hidden (down)
+            toValue: 1,
             duration: 500,
             easing: Easing.back(2),
             useNativeDriver: true,
           }),
         ]),
-        // Wait before next peek
         Animated.delay(2000),
       ]).start(() => {
         if (!captureInProgress) {
           createPeekAnimation();
         }
       });
-  
-      // Show modal right after Angelo is fully visible
+
       setTimeout(() => {
         if (!captureInProgress) {
           setShowCaptureModal(true);
         }
-      }, 1200);  // Same duration as Angelo's rise animation
+      }, 1200);
     };
-  
+
     createPeekAnimation();
   };
 
@@ -120,10 +115,10 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     setShowCaptureModal(false);
     onCapture();
     
-    // Move to Angelo position
     const targetX = width * 0.15;
     const targetY = (height * 0.5) - 60;
 
+    // Animate player to Angelo's position
     Animated.timing(playerPosition, {
       toValue: { x: targetX, y: targetY },
       duration: 1000,
@@ -131,22 +126,19 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     }).start(() => {
       setShowCaptureParticles(true);
       
+      // Start struggle animation
       let struggleCount = 0;
       const struggleAnimation = () => {
         Animated.sequence([
+          // Move right and down
           Animated.timing(playerPosition, {
-            toValue: {
-              x: targetX + 10,
-              y: targetY + 10
-            },
+            toValue: { x: targetX + 10, y: targetY + 10 },
             duration: 150,
             useNativeDriver: true,
           }),
+          // Move left and up
           Animated.timing(playerPosition, {
-            toValue: {
-              x: targetX - 10,
-              y: targetY - 10
-            },
+            toValue: { x: targetX - 10, y: targetY - 10 },
             duration: 150,
             useNativeDriver: true,
           }),
@@ -156,9 +148,17 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
             if (struggleCount < 6) {
               struggleAnimation();
             } else {
-              setTimeout(() => {
-                showCongratulationsModal();
-              }, 500);
+              // Fade out Angelo
+              Animated.timing(angeloOpacity, {
+                toValue: 0,
+                duration: 500,
+                useNativeDriver: true,
+              }).start(() => {
+                setAngeloVisible(false);
+                setTimeout(() => {
+                  showCongratulationsModal();
+                }, 500);
+              });
             }
           }
         });
@@ -196,32 +196,36 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      {/* Angelo and Table Container - Updated vertical position */}
       <View style={[styles.angeloContainer, { top: '50%', left: '15%' }]}>
-        <Animated.View
-          style={[
-            styles.angeloWrapper,
-            {
-              transform: [
-                {
-                  translateY: angeloPosition.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [-50, 0],
+        {angeloVisible && (
+          <Animated.View
+            style={[
+              styles.angeloWrapper,
+              {
+                transform: [
+                  {
+                    translateY: angeloPosition.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-50, 0],
+                    }),
+                  },
+                ],
+                opacity: Animated.multiply(
+                  angeloPosition.interpolate({
+                    inputRange: [0, 0.3, 1],
+                    outputRange: [1, 0.8, 0.6],
                   }),
-                },
-              ],
-              opacity: angeloPosition.interpolate({
-                inputRange: [0, 0.3, 1],
-                outputRange: [1, 0.8, 0.6],
-              }),
-            },
-          ]}
-        >
-          <Image 
-            source={require('../assets/icons/Angelo.png')} 
-            style={styles.angeloImage}
-          />
-        </Animated.View>
+                  angeloOpacity
+                ),
+              },
+            ]}
+          >
+            <Image 
+              source={require('../assets/icons/Angelo.png')} 
+              style={styles.angeloImage}
+            />
+          </Animated.View>
+        )}
 
         <Image
           source={require('../assets/img/tableInn.png')}
@@ -246,7 +250,6 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
         )}
       </View>
 
-      {/* Player Avatar - Initial position adjusted */}
       <Animated.View
         style={[
           styles.playerAvatar,
@@ -273,7 +276,6 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
         )}
       </Animated.View>
 
-      {/* Congratulations Modal */}
       <Modal visible={showCongratulations} transparent={true} animationType="none">
         <View style={styles.modalOverlay}>
           <Animated.View

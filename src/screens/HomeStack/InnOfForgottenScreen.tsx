@@ -17,6 +17,7 @@ import { useAngeloCatchContext } from '../../context/AngeloCatch';
 import NavigateButton from '../../components/NavigateButton';
 import { checkAcolyteHasCapturedAngelo } from '../../api/api';
 import { scale } from '../../utils/scaling';
+import { useSocket } from '../../context/SocketContext';
 
 const innForgottenBackground = require('../../assets/img/backgrounds/innForgottenScreen.png');
 const destinyImage = require('../../assets/img/backgrounds/destiny.png');
@@ -40,11 +41,25 @@ const InnOfForgottenScreen: React.FC = () => {
   const [gameState, setGameState] = useState<'initial' | 'choice' | 'capture' | 'completed'>('initial');
   const [isCapturing, setIsCapturing] = useState(false);
   const [acolyteCaptureMessage, setAcolyteCaptureMessage] = useState('');
+  const { socket } = useSocket();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const decideButtonScale = useRef(new Animated.Value(0)).current;
   const leftChoiceAnim = useRef(new Animated.Value(0)).current;
   const rightChoiceAnim = useRef(new Animated.Value(0)).current;
+
+  /////////EVENT LISTENERS//////////////
+  useEffect(() => {
+    // Listen for Angelo capture events from other players
+    socket.on('angeloCaptured', () => {
+      console.log("ANOTHER ONE CAPTURED ANGELO");
+      handleAngeloCapturedByOther();
+    });
+
+    return () => {
+      socket.off('angeloCaptured');
+    };
+  }, []);
 
   useEffect(() => {
     if (playerData?.hasAngeloCaptured) {
@@ -147,9 +162,23 @@ const InnOfForgottenScreen: React.FC = () => {
     ]).start();
   };
 
+  const handleAngeloCapturedByOther = () => {
+    if (isCapturing) {
+      setIsCapturing(false);
+      setShowCaptureSequence(false);
+    }
+    
+    setGameState('completed');
+    setIsCapturing(false);
+    setShowCaptureSequence(false);
+    setIsAngeloCaught(true);
+    renderCompletedState();
+    setAcolyteCaptureMessage("An acolyte captured Angelo");
+  };
+
   const handleCapture = async () => {
     try {
-      // Update player status or add captured state to the database
+      socket.emit('captureAngelo');
       await updatePlayerAttributes(playerData.email, { 
         hasAngeloCaptured: true 
       });
@@ -158,12 +187,15 @@ const InnOfForgottenScreen: React.FC = () => {
         ...prev,
         hasAngeloCaptured: true
       }));
+      // Don't set game state or capture complete here
+      // Let the animation sequence complete first
     } catch (error) {
       console.error('Error updating capture status:', error);
     }
   };
 
   const handleCaptureComplete = () => {
+    // Only update these states after the animation is complete
     setShowCaptureSequence(false);
     setCaptureComplete(true);
     setIsCapturing(false);
@@ -201,6 +233,7 @@ const InnOfForgottenScreen: React.FC = () => {
             <KaotikaText>{acolyteCaptureMessage}</KaotikaText>
           </View>
         )}
+  
         {/* Initial Betrayal Modal */}
         {gameState === 'initial' && (
           <Modal visible={showInitialModal} transparent={true} animationType="none">
@@ -216,7 +249,7 @@ const InnOfForgottenScreen: React.FC = () => {
             </Animated.View>
           </Modal>
         )}
-
+  
         {/* Choice Modal */}
         {gameState === 'choice' && (
           <Modal visible={showChoiceModal} transparent={true} animationType="none">
@@ -240,7 +273,7 @@ const InnOfForgottenScreen: React.FC = () => {
                     </TouchableOpacity>
                   </ImageBackground>
                 </Animated.View>
-
+  
                 <Animated.View
                   style={[
                     styles.choiceHalf,
@@ -263,19 +296,19 @@ const InnOfForgottenScreen: React.FC = () => {
             </View>
           </Modal>
         )}
-
-        {/* Angelo Capture Sequence */}
-          {(gameState === 'capture' || isCapturing) && !captureComplete && (
+  
+        {/* Angelo Capture Sequence - Updated condition */}
+        {((gameState === 'capture' && showCaptureSequence) || isCapturing) && (
           <AngeloCaptureSequence
-            visible={showCaptureSequence}
+            visible={true}
             onCapture={handleCapture}
             playerAvatar={playerData.avatar}
             onCaptureComplete={handleCaptureComplete}
           />
         )}
-
-        {/* Completed State */}
-        {gameState === 'completed' && !isCapturing && renderCompletedState()}
+  
+        {/* Completed State - Updated condition */}
+        {gameState === 'completed' && !isCapturing && !showCaptureSequence && renderCompletedState()}
       </View>
     </ImageBackground>
   );
