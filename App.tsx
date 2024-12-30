@@ -425,6 +425,15 @@ function MapStack({ route, setIsInSwamp }) {
         }}
       />
 
+      <MapStackNavigator.Screen
+        name="Hollow Lost"
+        component={HollowOfLost}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Hollow of Lost</KaotikaText>,
+        }}
+      />
+
       {role === 'VILLAIN' && (
         <MapStackNavigator.Screen
           name="Laboratory Entrance"
