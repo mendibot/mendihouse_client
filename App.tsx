@@ -40,6 +40,7 @@ import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
+const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
 
 // Player Profile Stack
@@ -67,6 +68,7 @@ import { MortimerNotificationProvider } from './src/context/MortimerNotification
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
+import HollowOfLost from './src/screens/HollowLostScreen.tsx';
 
 
 // -- IMAGES -- //
@@ -290,6 +292,7 @@ function HomeStack({ navigation, route }) {
 
   const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
+  const isBetrayer = playerData?.isBetrayer;
 
   useLayoutEffect(() => {
     // Update header title when user changes tab.
@@ -299,8 +302,8 @@ function HomeStack({ navigation, route }) {
 
   return (
     <Tab.Navigator
-      tabBar={(props) => <TabBar {...props} />} // Custom component as header
-      initialRouteName="Map"
+      tabBar={(props) => <TabBar {...props} />}
+      initialRouteName={isBetrayer ? "Hollow of Lost Stack" : "Map Stack"}
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,
@@ -309,12 +312,28 @@ function HomeStack({ navigation, route }) {
       }}
     >
 
-      {/* MAP SCREEN */}
-      <Tab.Screen name="Map Stack">
-        {props => <MapStack {...props} setIsInSwamp={setIsInSwamp} />}
+        {/* First Tab - Home */}
+        <Tab.Screen
+        name={isBetrayer ? "Hollow of Lost Stack" : "Map Stack"}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <Image
+              source={isBetrayer ? HollowOfLostIcon : require('./src/assets/icons/MapIcon.png')}
+              style={[styles.tabBarIcon, focused && styles.focusedIcon]}
+            />
+          ),
+        }}
+      >
+        {props =>
+          isBetrayer ? (
+            <HollowOfLostStack />
+          ) : (
+            <MapStack {...props} setIsInSwamp={setIsInSwamp} />
+          )
+        }
       </Tab.Screen>
 
-      {/* PLAYER PROFILE */}
+      {/* Player Profile */}
       {playerData && (
         <Tab.Screen
           name="Player Profile"
@@ -322,10 +341,25 @@ function HomeStack({ navigation, route }) {
         />
       )}
 
-      {/* SETTINGS SCREEN */}
+      {/* Settings Screen */}
       <Tab.Screen name="Settings" component={SettingsScreen} />
 
     </Tab.Navigator>
+  );
+}
+
+function HollowOfLostStack() {
+  return (
+    <MapStackNavigator.Navigator initialRouteName="Hollow of Lost">
+      <MapStackNavigator.Screen
+        name="Hollow of Lost"
+        component={HollowOfLost}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Hollow of Lost</KaotikaText>,
+        }}
+      />
+    </MapStackNavigator.Navigator>
   );
 }
 
@@ -703,7 +737,8 @@ const getTabImage = (tabName) => {
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
     'Map Stack': require('./src/assets/icons/MapIcon.png'),
     'Tower Screen': require('./src/assets/icons/TowerIcon.png'),
-    'Ancient Hall of Sages Screen': require('./src/assets/icons/TowerIcon.png')
+    'Ancient Hall of Sages Screen': require('./src/assets/icons/TowerIcon.png'),
+    'Hollow of Lost Stack': HollowOfLostIcon,
   };
   return icons[tabName];
 }
