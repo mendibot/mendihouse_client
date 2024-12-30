@@ -8,6 +8,7 @@ import {
   Animated,
   ImageBackground,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaText from '../../components/KaotikaText';
 import Lottie from 'lottie-react-native';
@@ -31,6 +32,7 @@ const BETRAYAL_MESSAGE =
   "To the wanderer who dares to defy their bloodline: forsake your kin and pledge your loyalty to the Brotherhood of Shadows. In return, claim 10,000 gold coins and the coveted Rotten Set of the Decrepit Betrayer. Your destiny awaits.";
 
 const InnOfForgottenScreen: React.FC = () => {
+  const navigation = useNavigation();
   const { playerData, setPlayerData } = usePlayerData();
   const {setIsAngeloCaught} = useAngeloCatchContext();
   const [showInitialModal, setShowInitialModal] = useState(false);
@@ -130,6 +132,7 @@ const InnOfForgottenScreen: React.FC = () => {
             isBetrayer: true,
           }));
           setGameState('completed');
+          navigation.navigate('HomeStack');
         }
       } catch (error) {
         console.error('Error while updating betrayal status:', error);
