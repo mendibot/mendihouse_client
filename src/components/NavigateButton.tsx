@@ -6,13 +6,14 @@ import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../constants/constants";
 interface NavigateButtonProps {
   label: string;
   screenName: string;
+  onPress?: () => void; // Optional onPress prop
 }
 
-const NavigateButton: React.FC<NavigateButtonProps> = ({ label, screenName }) => {
-  
+const NavigateButton: React.FC<NavigateButtonProps> = ({ label, screenName, onPress = () => {} }) => {
   const navigation = useNavigation();
-  
+
   const handleReturnButtonPress = () => {
+    onPress(); // Call the additional onPress handler if provided
     navigation.navigate(screenName);
   };
 
@@ -21,8 +22,7 @@ const NavigateButton: React.FC<NavigateButtonProps> = ({ label, screenName }) =>
       <KaotikaText>{label}</KaotikaText>
     </ReturnButton>
   );
-
-}
+};
 
 const ReturnButton = styled.TouchableOpacity`
   position: absolute;

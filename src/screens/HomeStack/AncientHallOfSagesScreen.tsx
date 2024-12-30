@@ -205,6 +205,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         setHideReturns(false);
         setTabBarDisabled(false);
         setAnimationPlaying(false);
+        setPressedShowAngelo(false); 
+        setAnimationTriggered(false);
 
         if (playerData?.role === "ACOLYTE") {
           setAngeloModalVisible(true);
@@ -265,9 +267,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
   useEffect(() => {
     if (pressedShowAngelo && playerData.role === "MORTIMER" && !animationTriggered) {
       // setAnimationTriggered(true);
-      setShowAngeloAnimationModal(true)
+      setShowAngeloAnimationModal(true);
+      setAnimationTriggered(true);
     }
-  }, [pressedShowAngelo, playerData.role, /*animationTriggered*/]);
+  }, [pressedShowAngelo, playerData.role, animationTriggered]);
 
 
   // ------------------------- //
@@ -379,6 +382,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       console.log("Angelo is being shown to Mortimer.");
       socket.emit("showAngeloToMortimer");
       setShowAngeloAnimationModal(true);
+      setPressedShowAngelo(true);
+      setAnimationTriggered(true);
     }
   };
 
@@ -390,7 +395,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
 
   const closeAngeloModal = () => {
     setShowAngeloAnimationModal(false);
-    setPressedHandOverAngelo(false);
+    setPressedShowAngelo(false);
+    setAnimationTriggered(false); 
   };
 
   const showCallMortimerButton = allArtifactsCollected && allAcolytesInside && !mortimer && playerData.role === "ACOLYTE";
@@ -427,7 +433,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       />
 
       {!hideReturns && (
-        <NavigateButton label='Return to Old School' screenName='Old School' />
+        <NavigateButton label='Return to Old School' screenName='Old School' 
+        onPress={() => setPlayerData(prev => ({ ...prev, isInsideHall: false }))}/>
       )}
        
       <GapView />
@@ -477,7 +484,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         )}
 
         <ButtonsView>
-        {showAngeloButton && (
+        {showAngeloButton && !playerData.angeloInDungeon &&(
           <ImageButton
             title="Hand Over Angelo"
             onPress={handleShowAngelo}
