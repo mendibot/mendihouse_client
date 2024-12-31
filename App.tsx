@@ -359,6 +359,14 @@ function HollowOfLostStack() {
           headerTitle: () => <KaotikaText>Hollow of Lost</KaotikaText>,
         }}
       />
+      <MapStackNavigator.Screen
+        name="Laboratory Entrance"
+        component={QRScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+        }}
+      />
     </MapStackNavigator.Navigator>
   );
 }
