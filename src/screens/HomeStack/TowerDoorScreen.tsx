@@ -29,7 +29,18 @@ function TowerDoorScreen() {
               return
           }
           
-          setPlayerData(newPlayerData);
+          setPlayerData((prevPlayerData) => {
+            // Remove 'diseases' property from newPlayerData because in the database is not populated.
+            const { diseases, ...restOfNewData } = newPlayerData;
+          
+            // Return a new object that keeps all previous properties and updates everything except 'diseases'
+            return {
+              ...prevPlayerData,
+              ...restOfNewData,
+            };
+          });
+          
+          
       });
     }
 
