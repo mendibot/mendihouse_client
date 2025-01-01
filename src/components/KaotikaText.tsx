@@ -1,9 +1,17 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import PropTypes from 'prop-types';
 import { scale } from '../utils/scaling';
+import { StyleProp, TextStyle } from 'react-native';
 
-const KaotikaText = ({ children, fontSize = 25, bold = false, color = 'white', style }) => {
+interface KaotikaTextProps {
+  children: React.ReactNode,
+  fontSize?: number,
+  bold?: boolean,
+  color?: string,
+  style?: StyleProp<TextStyle>
+}
+
+const KaotikaText: React.FC<KaotikaTextProps> = ({ children, fontSize = 25, bold = false, color = 'white', style }) => {
 
   // Determine the font family based on the 'bold' prop
   const fontFamily = bold ? 'kaotika-font-bold' : 'kaotika-font';
@@ -22,17 +30,5 @@ const styles = StyleSheet.create({
     textShadowRadius: 5,
   },
 });
-
-// Define prop types for the component
-KaotikaText.propTypes = {
-  children: PropTypes.node.isRequired,
-  fontSize: PropTypes.number,
-  bold: PropTypes.bool,
-  style: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.array,
-  ]),
-};
-
 
 export default KaotikaText;

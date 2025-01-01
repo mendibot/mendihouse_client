@@ -8,6 +8,7 @@ import { capitalizeFirstLetter } from "../../../utils/utils";
 import styled from "styled-components/native";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../../constants/constants";
 import DiseasesModal from "../../../components/PlayerProfileStack/DiseasesModal";
+import { Modifiers } from "../../../interfaces/potions/Modifier";
 
 const backgroundImage = require('../../../assets/img/backgrounds/HomeBackground.png');
 
@@ -42,9 +43,11 @@ const PlayerAttributes = () => {
 
 }
 
-const renderAttributes = (attributes) => {
+const renderAttributes = (attributes: Modifiers) => {
 
-  const attributesArray = Object.keys(attributes);
+  if (attributes === undefined) return (<KaotikaText style={styles.text}>Loading attributes...</KaotikaText>)
+
+  const attributesArray = Object.keys(attributes) as (keyof Modifiers)[];
 
   return attributesArray.map((attribute) => {
     const attributeText = capitalizeFirstLetter(attribute);
