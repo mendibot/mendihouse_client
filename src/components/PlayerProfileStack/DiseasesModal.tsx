@@ -4,6 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
+import { Disease } from '../../interfaces/potions/Disease.ts';
+import { Modifiers } from '../../interfaces/potions/Modifier.ts';
+import { capitalizeFirstLetter } from '../../utils/utils.tsx';
+import { Player } from '../../interfaces/Player.ts';
 
 interface DiseasesModalProps {
   setModalShown: Function
@@ -11,25 +15,33 @@ interface DiseasesModalProps {
 
 const DiseasesModal: React.FC<DiseasesModalProps> = ({setModalShown}) => {
 
-  const { playerData } = usePlayerData();
+  const { playerData } = usePlayerData() as {playerData: Player };
   const diseases = playerData?.diseases;
 
   return (
     
     <ModalBackground>
-			<FadeInView style={{flex:1, justifyContent: 'center', width: '80%' }}>
+			<FadeInView style={{flex:1, justifyContent: 'center', width: '80%', height: '30%'}}>
+				
+				<View style={{height: '80%'}}>
 
-				<ModalContainer>
-					
-					<KaotikaText fontSize={45} style={{paddingTop: 10}}>Diseases</KaotikaText>
+					<ModalContainer
+						persistentScrollbar={true}
+						contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-evenly' }}
+					>
 
-          {renderDiseases(diseases)}
+						<KaotikaText fontSize={45} style={{paddingTop: 10}}>Diseases</KaotikaText>
 
-					<ButtonContainer>
-						<Button text={"Close"} onPress={() => setModalShown(false)} />
-					</ButtonContainer>
+						{renderDiseases(diseases)}
 
-				</ModalContainer>
+						<ButtonContainer>
+							<Button text={"Close"} onPress={() => setModalShown(false)} />
+						</ButtonContainer>
+
+					</ModalContainer>
+						
+				</View>
+
 			</FadeInView>
 	</ModalBackground> 
   )
@@ -43,19 +55,50 @@ const Button = ({text, onPress}) => {
 	);
 }
 
-const renderDiseases = (diseases: Object | undefined) => {
-
-  // <View style={styles.container}>
-  //   <KaotikaText style={styles.label}>Potion Type</KaotikaText>
-  // </View>
+const renderDiseases = (diseases: Disease[] | undefined) => {
 
   if (!diseases) {
     return <KaotikaText style={{padding: 20}} fontSize={30}>You do not suffer any disease currently.</KaotikaText>
   }
 
-  
+  // Display the diseases
+	return (diseases.map((disease: Disease) => {
 
-  return <KaotikaText>e</KaotikaText>
+    return (
+			<View style={styles.container}>
+
+				{/* Disease Name */}
+			  <KaotikaText style={styles.label}>{disease.name}</KaotikaText>
+			
+				{/* Modifiers */}
+				<DiseaseTextContainer>
+					{renderModifiers(disease.modifiers)}
+				</DiseaseTextContainer>
+			</View>
+		)
+	}))
+
+}
+
+const renderModifiers = (modifiers: Modifiers) => {
+	
+	console.log(modifiers);
+
+	const attributes = Object.keys(modifiers) as (keyof Modifiers)[];
+
+	return (
+		attributes.map((attribute => {
+			
+			const value = modifiers[attribute];
+			const attributeName = capitalizeFirstLetter(attribute);
+
+			// If the value of the modifier is 0 or if its not either string or number do not print anything.
+			if (value === 0 || !["string", "number"].includes(typeof value)) return
+
+			return <KaotikaText>{attributeName}: <KaotikaText color='yellow'>{value}</KaotikaText></KaotikaText>
+
+		}))
+	)
 
 }
 
@@ -76,25 +119,16 @@ const ModalBackground = styled.View`
 	align-items:center;
 `
 
-const ModalContainer = styled.View`
-	height: 90%;
-	width: 100%;
+const ModalContainer = styled.ScrollView`
 	background: ${BLUE_BACKGROUND};
 	border: 1px solid ${MAIN_BORDER_COLOR};
 	border-radius: 5px;
-	justify-content:space-evenly;
 `
-
 const ButtonContainer = styled.View`
-	width:100%;
-	height:15%;
-	display: flex;
-	align-items: center;
 	justify-content: center;
 	flex-direction: row;
-	gap: 10px;
-	padding: 10px;
-  background: blue;
+	margin-top: 20px;
+	margin-bottom: 20px;
 `
 
 const CustomButton = styled.TouchableOpacity`
@@ -108,14 +142,19 @@ const ButtonText = styled.Text`
 	font-size: 25px;
 `
 
+const DiseaseTextContainer = styled.View`
+	display: flex;
+	gap: 8px;
+`
+
 const styles = StyleSheet.create({
 	container: {
-		padding: 20,
+		marginTop: 40,
 	},
 	label: {
 		marginBottom: 10,
-		textAlign: 'left',
-		zIndex: -2,
+		textAlign: 'center',
+		textDecorationLine: 'underline'
 	},
 });
 
