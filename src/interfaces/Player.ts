@@ -1,5 +1,5 @@
 import { Modifiers } from "./potions/Modifier";
-
+import { Disease } from "./potions/Disease";
 export interface Player {
   attributes: Modifiers,
   equipment: Object,
@@ -26,7 +26,7 @@ export interface Player {
   role: string,
   cardId: string,
   isBetrayer: boolean,
-  diseases: string[],
+  diseases: Disease[],
   hasAngeloCaptured: boolean,
   angeloInDungeon: boolean
 }
