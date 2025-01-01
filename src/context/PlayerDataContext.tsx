@@ -1,7 +1,14 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, ReactNode, Dispatch, SetStateAction } from "react";
+import { Player } from "../interfaces/Player";
 
 //Create context
-const PlayerDataContext = createContext();
+
+interface PlayerDataContextProps {
+    playerData: Player | undefined;
+    setPlayerData: Dispatch<SetStateAction<Player | undefined>>;
+  }
+
+const PlayerDataContext = createContext<PlayerDataContextProps|undefined>(undefined);
 
 //Export context
 export const usePlayerData = () => {
@@ -9,9 +16,9 @@ export const usePlayerData = () => {
 };
 
 //Provider component to wrap around your app
-export const PlayerDataProvider = ({children}) => {
+export const PlayerDataProvider: React.FC<{children: ReactNode}> = ({children}) => {
 
-    const [playerData, setPlayerData] = useState(null);
+    const [playerData, setPlayerData] = useState<Player|undefined>(undefined);
 
     return (
         <PlayerDataContext.Provider
