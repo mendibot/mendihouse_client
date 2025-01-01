@@ -7,7 +7,8 @@ export interface Modifiers {
     insanity: number,
     charisma: number,
     constitution: number,
-    strength: number
+    strength: number,
+    resistence?: number
 }
 
 

@@ -1,6 +1,7 @@
 import { SERVER_URL } from '@env';
 import { decypherParchmentApi } from '../../decrypt'
 import { getFcmToken } from '../utils/cloudMessaging';
+import { populateDiseases } from '../utils/player';
 
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
@@ -230,7 +231,8 @@ export const createOrUpdatePlayer = async (player, setPlayerData) => {
 
     if (newPlayerResponse.ok) {
       console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
-      setPlayerData(newPlayerData.data);
+      const populatedPlayer = await populateDiseases(newPlayerData.data); 
+      setPlayerData(populatedPlayer);
     } else {
       const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
       throw new Error(errorMessage);
