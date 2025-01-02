@@ -303,7 +303,7 @@ function HomeStack({ navigation, route }) {
   return (
     <Tab.Navigator
       tabBar={(props) => <TabBar {...props} />}
-      initialRouteName={isBetrayer ? "Hollow of Lost Stack" : "Map Stack"}
+      initialRouteName={isBetrayer ? "Hollow of Lost" : "Map Stack"}
       tabBarPosition="bottom"
       screenOptions={{
         ...headerStyles,
@@ -312,13 +312,13 @@ function HomeStack({ navigation, route }) {
       }}
     >
 
-        {/* First Tab - Home */}
-        <Tab.Screen
-        name={isBetrayer ? "Hollow of Lost Stack" : "Map Stack"}
+      {/* First Tab - Home */}
+      <Tab.Screen
+        name="HomeTab"  
         options={{
           tabBarIcon: ({ focused }) => (
             <Image
-              source={isBetrayer ? HollowOfLostIcon : require('./src/assets/icons/MapIcon.png')}
+              source={require('./src/assets/icons/MapIcon.png')}
               style={[styles.tabBarIcon, focused && styles.focusedIcon]}
             />
           ),
@@ -350,13 +350,21 @@ function HomeStack({ navigation, route }) {
 
 function HollowOfLostStack() {
   return (
-    <MapStackNavigator.Navigator initialRouteName="Hollow of Lost">
+    <MapStackNavigator.Navigator initialRouteName="BetrayerHollow">
       <MapStackNavigator.Screen
-        name="Hollow of Lost"
+        name="BetrayerHollow"
         component={HollowOfLost}
         options={{
           headerShown: false,
           headerTitle: () => <KaotikaText>Hollow of Lost</KaotikaText>,
+        }}
+      />
+      <MapStackNavigator.Screen
+        name="Laboratory Entrance"
+        component={QRScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
         }}
       />
     </MapStackNavigator.Navigator>
@@ -744,10 +752,9 @@ const getTabImage = (tabName) => {
     'Laboratory Entrance': require('./src/assets/icons/LaboratoryIcon.png'),
     'Laboratory Exit': require('./src/assets/icons/LaboratoryIcon.png'),
     'Player Profile': require('./src/assets/icons/PlayerIcon.png'),
-    'Map Stack': require('./src/assets/icons/MapIcon.png'),
+    'HomeTab': require('./src/assets/icons/MapIcon.png'),
     'Tower Screen': require('./src/assets/icons/TowerIcon.png'),
     'Ancient Hall of Sages Screen': require('./src/assets/icons/TowerIcon.png'),
-    'Hollow of Lost Stack': HollowOfLostIcon,
   };
   return icons[tabName];
 }
