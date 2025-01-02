@@ -9,12 +9,13 @@ import styled from "styled-components/native";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../../constants/constants";
 import DiseasesModal from "../../../components/PlayerProfileStack/DiseasesModal";
 import { Modifiers } from "../../../interfaces/potions/Modifier";
+import { Player } from "../../../interfaces/Player";
 
 const backgroundImage = require('../../../assets/img/backgrounds/HomeBackground.png');
 
 const PlayerAttributes = () => {
 
-  const {playerData} = usePlayerData();
+  const { playerData} = usePlayerData() as {playerData: Player};
   const [diseaseModalShown, setDiseasesModalShown] = useState<boolean>(false);
 
   return (
