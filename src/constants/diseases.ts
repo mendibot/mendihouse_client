@@ -1,8 +1,15 @@
+import { Disease } from "../interfaces/potions/Disease"
 
 // Diseases that are not in the kaotika API.
-export const otherDiseases = [
+export const otherDiseases: Disease[] = [
+
   {
     name: 'Putrid Plague',
+    _id: "6693fd5846527d0df5f0f010",
+    description: '',
+    type: 'illness',
+    antidote_effects: [],
+    poison_effects: [],
     modifiers: {
       "hit_points": 0,
       "intelligence": '-75%',
@@ -15,6 +22,11 @@ export const otherDiseases = [
   }, 
   {
     name: 'Epic Weakness',
+    _id: "6693fd5846527d0df5f0f011",
+    description: '',
+    type: 'illness',
+    antidote_effects: [],
+    poison_effects: [],
     modifiers: {
       "hit_points": 0,
       "intelligence": 0,
@@ -27,6 +39,11 @@ export const otherDiseases = [
   }, 
   {
     name: 'Medular Apocalypse',
+    _id: "6693fd5846527d0df5f0f012",
+    description: '',
+    type: 'illness',
+    antidote_effects: [],
+    poison_effects: [],
     modifiers: {
       "hit_points": 0,
       "intelligence": 0,

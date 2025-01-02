@@ -6,10 +6,10 @@ export interface Player {
   inventory: Object,
   _id: string,
   name: string,
-  nickname: String,
+  nickname: string,
   email: string,
-  avatar: String,
-  classroom_Id: String,
+  avatar: string,
+  classroom_Id: string,
   level: number,
   experience: number,
   is_active: boolean,
@@ -26,7 +26,7 @@ export interface Player {
   role: string,
   cardId: string,
   isBetrayer: boolean,
-  diseases: Disease[] | string[],
+  diseases: Disease[],
   hasAngeloCaptured: boolean,
   angeloInDungeon: boolean
 }
