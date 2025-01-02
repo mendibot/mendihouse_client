@@ -17,21 +17,29 @@ const PlayerAttributes = () => {
 
   const { playerData} = usePlayerData() as {playerData: Player};
   const [diseaseModalShown, setDiseasesModalShown] = useState<boolean>(false);
+  const couldHaveDiseases = playerData.role === "ACOLYTE" && !playerData.isBetrayer;
 
   return (
     <KaotikaBackground source={backgroundImage}>
       
-      {diseaseModalShown && (
-        <DiseasesModal
-          setModalShown={setDiseasesModalShown}
-        />
-      )}
+      {/* Diseases modal and its button. */}
+      {couldHaveDiseases && (
+        <>
+          {/* Diseases modal */}
+          {diseaseModalShown && (
+            <DiseasesModal
+              setModalShown={setDiseasesModalShown}
+            />
+          )}
 
-      <HeartButton
-        onPress={() => {setDiseasesModalShown(true)}}
-      >
-        <HeartImage source={require('../../../assets/icons/HeartIcon.png')} />
-      </HeartButton>
+          {/* Diseases button */}
+          <HeartButton
+            onPress={() => {setDiseasesModalShown(true)}}
+          >
+            <HeartImage source={require('../../../assets/icons/HeartIcon.png')} />
+          </HeartButton>
+        </>
+      )}
 
       <KaotikaText style={styles.title}>{playerData?.nickname}</KaotikaText>
       <KaotikaText style={[styles.text, {opacity:.9}]}>Role: {playerData?.role}</KaotikaText>
