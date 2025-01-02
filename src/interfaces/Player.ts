@@ -26,7 +26,7 @@ export interface Player {
   role: string,
   cardId: string,
   isBetrayer: boolean,
-  diseases: Disease[],
+  diseases: Disease[] | string[],
   hasAngeloCaptured: boolean,
   angeloInDungeon: boolean
 }

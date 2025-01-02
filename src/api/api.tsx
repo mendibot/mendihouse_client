@@ -2,6 +2,7 @@ import { SERVER_URL } from '@env';
 import { decypherParchmentApi } from '../../decrypt'
 import { getFcmToken } from '../utils/cloudMessaging';
 import { populateDiseases } from '../utils/player';
+import { otherDiseases } from '../constants/diseases'; // Diseases that are not in the kaotika API.
 
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
@@ -29,13 +30,14 @@ export const getIngredients = async () => {
 
 export const getDiseases = async () => {
     try {
-        let response = await fetch(API_URL_DISEASES);
-        let json = await response.json();
-        let diseasesApi = json.data;
-        return { success: true, data: diseasesApi }; 
+        const response = await fetch(API_URL_DISEASES);
+        const diseasesJson = await response.json();
+        const API_Diseases = diseasesJson.data;
+        const diseases = [...otherDiseases, ...API_Diseases]; 
+        return diseases;
     } catch (error) {
         console.error("Failed to fetch diseases:", error);
-        return { success: false, error: error.message }; 
+        return undefined;
     }
 }
 

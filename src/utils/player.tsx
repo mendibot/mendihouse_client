@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Disease } from "../interfaces/potions/Disease";
-import { otherDiseases } from "../constants/diseases";
 import { Player } from "../interfaces/Player";
+import { getDiseases } from "../api/api";
 
 // -------------------------------------- //
 // -  Save player role in AsyncStorage  - //
@@ -28,19 +28,14 @@ export const populateDiseases = async (playerData: Player) => {
   try {
 
     // Firstly check if player has any disease. If doesnt, we have nothing to populate.
-    const playerDiseases = playerData?.diseases;
+    const playerDiseases = playerData?.diseases as string[];
     if (playerDiseases === undefined) {throw new Error("Player has no property 'diseases'")}
     if (playerDiseases.length === 0)  {throw new Error("Player doest not suffer any disease")}
 
-    // Receive the diseases from the Kaotika's API.
-    const diseasesResponse = await fetch('https://kaotika-server.fly.dev/diseases');
-    const diseasesJson = await diseasesResponse.json();
+    // Receive the diseases: Kaotika API + Extra diseases.
+    const diseases = await getDiseases();
 
-    if (!diseasesResponse.ok) {throw new Error("Diseases response was not correct.")}
-
-    const API_Diseases = diseasesJson.data;
-    const diseases = [...otherDiseases, ...API_Diseases]; 
-
+    if (diseases === undefined) {throw new Error("There has been an error getting the diseases from the Kaotika API")}
     if (diseases.length === 0) {throw new Error("The array of diseases received from the API has no elements.")}
     
     // Populate player's diseases.
