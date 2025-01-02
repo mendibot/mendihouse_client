@@ -35,10 +35,12 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   const [angeloVisible, setAngeloVisible] = useState(true);
 
   const playerPosition = useRef(new Animated.ValueXY({ x: width / 2, y: height - 100 })).current;
+  const angeloStrugglePosition = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
   const captureModalScale = useRef(new Animated.Value(0)).current;
   const congratsScale = useRef(new Animated.Value(0)).current;
   const angeloPosition = useRef(new Animated.Value(0)).current;
   const angeloOpacity = useRef(new Animated.Value(1)).current;
+  const angeloRotation = useRef(new Animated.Value(0)).current;
   const modalBackgroundOpacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -55,10 +57,12 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     setShowCaptureParticles(false);
     setAngeloVisible(true);
     playerPosition.setValue({ x: width / 2, y: height - 100 });
+    angeloStrugglePosition.setValue({ x: 0, y: 0 });
     captureModalScale.setValue(0);
     congratsScale.setValue(0);
     angeloPosition.setValue(1);
     angeloOpacity.setValue(1);
+    angeloRotation.setValue(0);
   };
 
   const startPeekSequence = () => {
@@ -118,6 +122,7 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
     const targetX = width * 0.15;
     const targetY = height * 0.35;
 
+    // Move player to Angelo's position
     Animated.timing(playerPosition, {
       toValue: { x: targetX + 40, y: targetY + 40 }, 
       duration: 1500, 
@@ -128,27 +133,82 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
       
       let struggleCount = 0;
       const struggleAnimation = () => {
-        Animated.sequence([
-          Animated.timing(playerPosition, {
-            toValue: { x: targetX + 20, y: targetY + 20 },
-            duration: 150,
-            useNativeDriver: true,
-          }),
-          Animated.timing(playerPosition, {
-            toValue: { x: targetX - 20, y: targetY - 20 },
-            duration: 150,
-            useNativeDriver: true,
-          }),
-          Animated.timing(playerPosition, {
-            toValue: { x: targetX + 15, y: targetY - 15 },
-            duration: 150,
-            useNativeDriver: true,
-          }),
-          Animated.timing(playerPosition, {
-            toValue: { x: targetX - 15, y: targetY + 15 },
-            duration: 150,
-            useNativeDriver: true,
-          }),
+        // Synchronized struggle animation for both player and Angelo
+        Animated.parallel([
+          // Player struggle
+          Animated.sequence([
+            Animated.timing(playerPosition, {
+              toValue: { x: targetX + 20, y: targetY + 20 },
+              duration: 150,
+              useNativeDriver: true,
+            }),
+            Animated.timing(playerPosition, {
+              toValue: { x: targetX - 20, y: targetY - 20 },
+              duration: 150,
+              useNativeDriver: true,
+            }),
+            Animated.timing(playerPosition, {
+              toValue: { x: targetX + 15, y: targetY - 15 },
+              duration: 150,
+              useNativeDriver: true,
+            }),
+            Animated.timing(playerPosition, {
+              toValue: { x: targetX - 15, y: targetY + 15 },
+              duration: 150,
+              useNativeDriver: true,
+            }),
+          ]),
+          // Angelo struggle
+          Animated.sequence([
+            Animated.parallel([
+              Animated.timing(angeloStrugglePosition, {
+                toValue: { x: -10, y: -10 },
+                duration: 150,
+                useNativeDriver: true,
+              }),
+              Animated.timing(angeloRotation, {
+                toValue: -0.1,
+                duration: 150,
+                useNativeDriver: true,
+              }),
+            ]),
+            Animated.parallel([
+              Animated.timing(angeloStrugglePosition, {
+                toValue: { x: 10, y: 10 },
+                duration: 150,
+                useNativeDriver: true,
+              }),
+              Animated.timing(angeloRotation, {
+                toValue: 0.1,
+                duration: 150,
+                useNativeDriver: true,
+              }),
+            ]),
+            Animated.parallel([
+              Animated.timing(angeloStrugglePosition, {
+                toValue: { x: 5, y: -5 },
+                duration: 150,
+                useNativeDriver: true,
+              }),
+              Animated.timing(angeloRotation, {
+                toValue: -0.05,
+                duration: 150,
+                useNativeDriver: true,
+              }),
+            ]),
+            Animated.parallel([
+              Animated.timing(angeloStrugglePosition, {
+                toValue: { x: -5, y: 5 },
+                duration: 150,
+                useNativeDriver: true,
+              }),
+              Animated.timing(angeloRotation, {
+                toValue: 0.05,
+                duration: 150,
+                useNativeDriver: true,
+              }),
+            ]),
+          ]),
         ]).start((finished) => {
           if (finished) {
             struggleCount++;
@@ -200,7 +260,6 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
   return (
     <Modal visible={visible} transparent animationType="none">
       <View style={styles.modalContainer}>
-
         <View style={styles.topOverlay} />
         <View style={styles.bottomOverlay} />
 
@@ -215,6 +274,18 @@ const AngeloCaptureSequence: React.FC<AngeloCaptureSequenceProps> = ({
                       translateY: angeloPosition.interpolate({
                         inputRange: [0, 1],
                         outputRange: [-50, 0],
+                      }),
+                    },
+                    {
+                      translateX: angeloStrugglePosition.x,
+                    },
+                    {
+                      translateY: angeloStrugglePosition.y,
+                    },
+                    {
+                      rotate: angeloRotation.interpolate({
+                        inputRange: [-1, 1],
+                        outputRange: ['-45deg', '45deg'],
                       }),
                     },
                   ],
