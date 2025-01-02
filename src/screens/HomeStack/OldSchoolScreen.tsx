@@ -19,6 +19,7 @@ const LaboratoryIcon = require('../../assets/icons/LaboratoryIcon.png');
 const HallIcon = require('../../assets/icons/AncientHallOfSagesIcon.png');
 const MapIcon = require('../../assets/icons/MapIcon.png');
 const AlertIcon = require('../../assets/icons/AlertIcon.png');
+const CurseIcon = require('../../assets/icons/CurseRoomIcon.png');
 
 function OldSchoolScreen() {
   
@@ -96,6 +97,7 @@ const AcolyteStack = () => {
         <Image source={HallIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
+
     </>
   );
 }
@@ -138,15 +140,25 @@ const VillainStack = () => {
     navigation.navigate('Ancient Hall Of Sages');
   };
 
+  const handlePressCurse = () => {
+    navigation.navigate('Curse Room');
+  };
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
       </Container>
+
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
         <Image source={HallIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
+      </Container>
+
+      <Container style={styles.cursePosition} onPress={handlePressCurse} activeOpacity={0.7}>
+        <Image source={CurseIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Curse Room</KaotikaText>
       </Container>
     </>
   );
@@ -234,6 +246,11 @@ const styles = StyleSheet.create({
     width: scale(150),
     bottom: scale(340),
     left: scale(205),
+  },
+  cursePosition: {
+    width: scale(150),
+    bottom: scale(180),
+    left: scale(35),
   },
   icon: {
     width: scale(82),

@@ -39,6 +39,7 @@ import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
+import CurseScreen from './src/screens/HomeStack/CurseScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
@@ -443,14 +444,25 @@ function MapStack({ route, setIsInSwamp }) {
       />
 
       {role === 'VILLAIN' && (
-        <MapStackNavigator.Screen
-          name="Laboratory Entrance"
-          component={QRScreen}
-          options={{
-            headerShown: false,
-            headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
-          }}
-        />
+        <>
+          <MapStackNavigator.Screen
+            name="Laboratory Entrance"
+            component={QRScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+            }}
+          />
+          
+          <MapStackNavigator.Screen
+            name="Curse Room"
+            component={CurseScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Curse Room</KaotikaText>
+            }}
+          />
+        </>
       )}
 
       {role === 'ACOLYTE' && (
