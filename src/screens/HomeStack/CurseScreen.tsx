@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet } from "react-native";
-import { getAcolyteList } from "../../api/api";
+import { getAcolyteList, getDiseases } from "../../api/api";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
@@ -13,6 +13,7 @@ import NavigateButton from "../../components/NavigateButton";
 import CurseModal from "../../components/CurseModal";
 import { Player } from "../../interfaces/Player";
 import { Disease } from "../../interfaces/potions/Disease";
+import { populateDiseases } from "../../utils/player";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -26,9 +27,10 @@ export default function CurseScreen() {
 
   useEffect(() => {
       (async () => {
-        setLoadingMessage('Fetching the list of acolytes');
         setLoading(true);
+        setLoadingMessage('Getting the list of acolytes');
         await fetchAcolytesList(setAcolytes);
+        setLoadingMessage('Getting the list of ingredients');
         await fetchDiseases(setDiseases);
         setLoading(false);
       })();
@@ -51,6 +53,8 @@ export default function CurseScreen() {
 
       <NavigateButton label='Return to Old School' screenName='Old School' />
 
+      <KaotikaText style={styles.title} fontSize={30}>Select an acolyte to apply a curse</KaotikaText>
+
       <Container>
         {
           acolytes && acolytes?.length>0
@@ -60,7 +64,7 @@ export default function CurseScreen() {
               contentContainerStyle={styles.flatListContainer}
               data={acolytes}
               renderItem={({ item }) => <AcolyteItem acolyte={item} setSelectedPlayer={setSelectedPlayer}/>}
-              keyExtractor={item => item._id} 
+              keyExtractor={item => item.nickname} 
               numColumns={1}
               persistentScrollbar={true}
             />
@@ -75,26 +79,34 @@ export default function CurseScreen() {
 }
 
 // Component for each item of the list
-
 interface AcolyteItemProps {
   acolyte: Player,
   setSelectedPlayer: Function
 }
 
 const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer }) => {
+
   const [imageError, setImageError] = useState(false);
+
   return (
+
       <ItemContainer
         onPress={() => setSelectedPlayer(acolyte)}
       >
           <Avatar 
-              source={imageError ? defaultAcolyteImage : { uri: acolyte.avatar }}
-              onError={() => setImageError(true)}
+            source={imageError ? defaultAcolyteImage : { uri: acolyte.avatar }}
+            onError={() => setImageError(true)}
           />
-          <KaotikaText fontSize={25}>
+
+          <KaotikaText fontSize={25}> 
             {acolyte.nickname} 
-            <KaotikaText fontSize={23} color="darkgray"> {acolyte.diseases?.length || 0}</KaotikaText>
+
+            <KaotikaText fontSize={23} color="darkgray">
+            {' '}{acolyte.diseases?.length || 0}
+            </KaotikaText>
+            
           </KaotikaText>
+
       </ItemContainer>
   );
 };
@@ -103,32 +115,21 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
 
-const fetchDiseases = async (setDisases: Function) => {
-
+const fetchDiseases = async (setDiseases: Function) => {
+  const diseases = await getDiseases();
+  setDiseases(diseases);
 }
 
 const fetchAcolytesList = async (setAcolytes: Function) => {
   try {
-    const acolytes = await getAcolyteList();
+
+    let acolytes: Player[] = await getAcolyteList();
+    acolytes = await Promise.all(acolytes.map(async (acolyte) => {
+      const populatedPlayer = await populateDiseases(acolyte); 
+      return populatedPlayer;
+    }));
+    
     const loyalAcolytes = parseLoyalAcolytes(acolytes);
-    const fakeData = [
-      {
-        nickname: 'Izeta',
-        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocIWPV28aeLsP20wDM8j0pzjPVb5EU0vXvmo6Az_Vf8wuMdn=s96-c'
-      },
-      {
-        nickname: 'The Chinese',
-        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocK1xYKWS7Mi0u3hC6Yxk1S0WXhQwfZc0NRNAlMP7piNF6i3Hgs=s96-c'
-      }, 
-      {
-        nickname: 'Gastino Il Bitwise',
-        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocIWPV28aeLsP20wDM8j0pzjPVb5EU0vXvmo6Az_Vf8wuMdn=s96-c'
-      },
-      {
-        nickname: 'Dr Github',
-        avatar: 'https://lh3.googleusercontent.com/a/ACg8ocK1xYKWS7Mi0u3hC6Yxk1S0WXhQwfZc0NRNAlMP7piNF6i3Hgs=s96-c'
-      }
-    ]
     setAcolytes(loyalAcolytes);
   } catch (error) {
     console.log(`Error in 'fetchAcolytesList(): `, error);
@@ -161,9 +162,9 @@ const Container = styled.View`
   width: 85%;
   height: 80%;
   background: rgba(35, 36, 40, .9);
-  margin-top: ${scale(40)}px;
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
+  margin-top: ${scale(10)}px;
 `
 
 const ItemContainer = styled.TouchableOpacity`
@@ -175,8 +176,10 @@ const ItemContainer = styled.TouchableOpacity`
   border-radius: 5px; 
   width: 100%;
   gap: ${scale(20)}px;
+  margin-top: ${scale(10)}px;
+  margin-bottom: ${scale(10)}px;
+   
 `
-
 const Avatar = styled.Image`
   width: ${scale(50)}px; 
   height: ${scale(50)}px; 
@@ -184,13 +187,14 @@ const Avatar = styled.Image`
 `
 
 const styles = StyleSheet.create({
-  
+  title: {
+    marginTop: scale(40),
+  },
   flatList: {
     flex:1,
-    padding: scale(20),
+    paddingHorizontal: scale(20),
   },
   flatListContainer: {
-    gap: scale(20),
     flexDirection: 'column'
   }
 
