@@ -47,7 +47,7 @@ const DiseasesModal: React.FC<DiseasesModalProps> = ({setModalShown}) => {
   )
 }
 
-const Button = ({text, onPress}) => {
+const Button: React.FC<{text: string, onPress: Function}> = ({text, onPress}) => {
 	return (
 		<CustomButton onPress={onPress}>
 			<ButtonText>{text}</ButtonText>
