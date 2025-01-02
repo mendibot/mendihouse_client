@@ -65,10 +65,10 @@ const renderDiseases = (diseases: Disease[] | undefined) => {
 	return (diseases.map((disease: Disease) => {
 
     return (
-			<View style={styles.container}>
+			<View key={`${disease.name}-container`} style={styles.container}>
 
 				{/* Disease Name */}
-			  <KaotikaText style={styles.label}>{disease.name}</KaotikaText>
+			  <KaotikaText key={disease.name} style={styles.label}>{disease.name}</KaotikaText>
 			
 				{/* Modifiers */}
 				<DiseaseTextContainer>
@@ -95,7 +95,10 @@ const renderModifiers = (modifiers: Modifiers) => {
 			// If the value of the modifier is 0 or if its not either string or number do not print anything.
 			if (value === 0 || !["string", "number"].includes(typeof value)) return
 
-			return <KaotikaText color='darkgray'>{attributeName}: <KaotikaText color='orange'>{value}</KaotikaText></KaotikaText>
+			return (
+				<KaotikaText key={`${attribute}-text`} color='darkgray'>
+					{attributeName}: <KaotikaText key={`${attribute}-value`} color='orange'>{value}</KaotikaText>
+				</KaotikaText>)
 
 		}))
 	)
