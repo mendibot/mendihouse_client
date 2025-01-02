@@ -50,7 +50,9 @@ const renderAttributes = (attributes: Modifiers) => {
   const attributesArray = Object.keys(attributes) as (keyof Modifiers)[];
 
   return attributesArray.map((attribute) => {
-    const attributeText = capitalizeFirstLetter(attribute);
+    const attributeText = attribute?.split('_')
+                          .map((word) => capitalizeFirstLetter(word))
+                          .join(' ');
     let attributeValue = attributes[attribute];
     attributeValue = typeof attributeValue !== "number" ? 0 : attributeValue; 
     return (

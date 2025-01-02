@@ -49,7 +49,7 @@ const DiseasesModal: React.FC<DiseasesModalProps> = ({setModalShown}) => {
 
 const Button: React.FC<{text: string, onPress: Function}> = ({text, onPress}) => {
 	return (
-		<CustomButton onPress={onPress}>
+		<CustomButton onPress={() => onPress()}>
 			<ButtonText>{text}</ButtonText>
 		</CustomButton>
 	);
@@ -81,8 +81,6 @@ const renderDiseases = (diseases: Disease[] | undefined) => {
 }
 
 const renderModifiers = (modifiers: Modifiers) => {
-	
-	console.log(modifiers);
 
 	const attributes = Object.keys(modifiers) as (keyof Modifiers)[];
 
@@ -90,12 +88,14 @@ const renderModifiers = (modifiers: Modifiers) => {
 		attributes.map((attribute => {
 			
 			const value = modifiers[attribute];
-			const attributeName = capitalizeFirstLetter(attribute);
+			const attributeName = attribute?.split('_')
+														.map((word) => capitalizeFirstLetter(word))
+														.join(' ');
 
 			// If the value of the modifier is 0 or if its not either string or number do not print anything.
 			if (value === 0 || !["string", "number"].includes(typeof value)) return
 
-			return <KaotikaText>{attributeName}: <KaotikaText color='yellow'>{value}</KaotikaText></KaotikaText>
+			return <KaotikaText color='darkgray'>{attributeName}: <KaotikaText color='orange'>{value}</KaotikaText></KaotikaText>
 
 		}))
 	)
