@@ -57,8 +57,8 @@ const Button: React.FC<{text: string, onPress: Function}> = ({text, onPress}) =>
 
 const renderDiseases = (diseases: Disease[] | undefined) => {
 
-  if (!diseases) {
-    return <KaotikaText style={{padding: 20}} fontSize={30}>You do not suffer any disease currently.</KaotikaText>
+  if (!diseases || diseases.length === 0) {
+    return <KaotikaText color='darkgray' style={{padding: 20}} fontSize={30}>You do not suffer any disease currently.</KaotikaText>
   }
 
   // Display the diseases
