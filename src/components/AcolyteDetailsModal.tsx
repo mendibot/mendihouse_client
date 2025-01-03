@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, ImageSourcePropType } from 'react-native';
+import { StyleSheet, ImageSourcePropType, ToastAndroid } from 'react-native';
 import FadeInView from '../animations/FadeInView.tsx';
 import styled from 'styled-components/native';
 import KaotikaText from './KaotikaText.tsx';
@@ -20,14 +20,14 @@ interface AcolyteDetailsModalProps {
 interface ButtonProps {
   text: string, 
   onPress: Function, 
-  disabled: boolean
+  enabled: boolean
 }
 
 interface HealButtonProps {
   text: string, 
   source: ImageSourcePropType,
   onPress: Function, 
-  disabled: boolean
+  enabled: boolean
 }
 
 const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer, setSelectedPlayer, diseases}) => {
@@ -36,6 +36,24 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
   
   const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
   const suffersDisease = selectedPlayer.diseases.length > 0;
+  const suffersNormalDisease = selectedPlayer.diseases.filter(disease => disease.name !== 'Ethazium').length > 0;
+
+  const healEthaziumPress = () => {
+
+    console.log("Press Heal Ethazium")
+
+    if (suffersEthazium) {
+      console.log("Press Heal Ethazium")
+    } else {
+      console.log("Press Heal Ethazium")
+      ToastAndroid.show("Acolyte does not suffer Ethazium.", ToastAndroid.LONG)
+    }
+  }
+
+  const healDiseasePress = () => {
+
+  }
+  
 
   return (
     
@@ -44,6 +62,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
         <CureModal
           setModalShown={setCureModalShown}
           playerData={selectedPlayer}
+          setPlayerData={setSelectedPlayer}
           diseases={diseases}
         />
       )}
@@ -81,14 +100,14 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
                     <HealButton 
                       text='Heal Ethazium'
                       source={require('../assets/icons/HealEthaziumIcon.png')}
-                      onPress={() => {console.log("Press Heal Ethazium")}}
-                      disabled={!suffersEthazium}
+                      onPress={() => {healEthaziumPress()}}
+                      enabled={suffersEthazium}
                     />
                     <HealButton 
                       text='Heal Disease'
                       source={require('../assets/icons/CureRoomIcon.png')}
                       onPress={() => setCureModalShown(true)}
-                      disabled={!suffersDisease}
+                      enabled={suffersNormalDisease}
                     />
                   </ButtonContainer>
 
@@ -97,7 +116,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
             }
 
             <ButtonContainer>  
-              <Button text={"Close"} disabled={false} onPress={() => {setSelectedPlayer(undefined)}} />
+              <Button text={"Close"} enabled onPress={() => {setSelectedPlayer(undefined)}} />
             </ButtonContainer>
 
           </ModalContainer>
@@ -111,17 +130,17 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
   )
 }
 
-const Button: React.FC<ButtonProps> = ({text, onPress, disabled}) => {
+const Button: React.FC<ButtonProps> = ({text, onPress, enabled}) => {
 	return (
-		<CustomButton disabled={disabled} onPress={() => onPress()}>
+		<CustomButton disabled={!enabled} onPress={() => onPress()}>
 			<ButtonText>{text}</ButtonText>
 		</CustomButton>
 	);
 }
 
-const HealButton: React.FC<HealButtonProps> = ({text, source, onPress, disabled}) => {
+const HealButton: React.FC<HealButtonProps> = ({text, source, onPress, enabled}) => {
 	return (
-		<HealButtonContainer disabled={disabled} onPress={() => onPress()}>
+		<HealButtonContainer enabled={enabled} onPress={() => onPress()}>
 			<ButtonImage source={source} />
 			<HealButtonText>{text}</HealButtonText>
 		</HealButtonContainer>
@@ -156,9 +175,13 @@ const renderAttributes = (attributes: Modifiers) => {
 
 const renderDiseases = (diseases: Disease[]) => {
 
+  // Make 'Ethazium' disease appear first.
+  diseases = diseases.sort((a, b) => (a.name === 'Ethazium' ? -1 : b.name === 'Ethazium' ? 1 : 0));
+
 	return (diseases.map((disease: Disease) => {
+    const color = disease.name === 'Ethazium' ? 'slateblue' : 'lightgray';
     return (
-      <KaotikaText key={disease.name} color='lightgray' style={styles.diseaseText}>{disease.name}</KaotikaText>
+      <KaotikaText key={disease.name} color={color}>{disease.name}</KaotikaText>
 		)
 	}))
 
@@ -217,10 +240,10 @@ const CustomButton = styled.TouchableOpacity<{disabled: boolean}>`
 	border-radius: 5px;
 `
 
-const HealButtonContainer = styled.TouchableOpacity<{disabled: boolean}>`
+const HealButtonContainer = styled.TouchableOpacity<{enabled: boolean}>`
   background: rgba(0,0,0,.2);
   border: 1px solid ${MAIN_BORDER_COLOR}; 
-  opacity: ${props => props.disabled ? 0.5 : 1};
+  opacity: ${props => props.enabled ? 1 : 0.5};
 	justify-content:center;
   align-items: center;
 	padding: 3%;

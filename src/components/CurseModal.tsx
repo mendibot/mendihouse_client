@@ -51,7 +51,7 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
       if (selectedDisease === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
        
       const reponse = await fetch(`${SERVER_URL}/api/players/sickenPlayer`, {
-        method: 'POST',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -111,7 +111,7 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
           <DiseaseSelector>
             
             <FlatList 
-              data={diseases}
+              data={diseases.filter(disease => disease.name !== 'Ethazium')}
               renderItem={({ item }) => <DiseaseItem disease={item} selectedCurse={selectedCurse} setSelectedCurse={setSelectedCurse} playerDiseases={playerDiseases} nickname={playerData.nickname} />}
               keyExtractor={item => item._id} 
               persistentScrollbar={true}

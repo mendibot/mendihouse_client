@@ -6,13 +6,14 @@ import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
 import { scale } from '../utils/scaling.tsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SERVER_URL } from '@env';
 import { populateDiseases } from '../utils/player.tsx';   
 
 interface CureModalProps {
   setModalShown: Function,
   playerData: Player,
+  setPlayerData: Function,
   diseases: Disease[]
 }
 
@@ -26,16 +27,18 @@ interface DiseaseItem {
   disease: Disease,
   selectedDiseaseId: string|undefined,
   setSelectedDiseaseId: Function,
-  playerDiseases: string[],
-  nickname: string,
 }
 
-const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, diseases}) => {
+const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, setPlayerData, diseases}) => {
  
   const [selectedDiseaseId, setSelectedDiseaseId] = useState<string|undefined>(undefined);
   const [loadingApi, setLoadingApi] = useState<boolean>(false);
-  const [playerDiseases, setPlayerDiseases] = useState<string[]>(parseDiseases(playerData?.diseases));
+  const [displayedDiseases, setDisplayedDiseases] = useState<Disease[]>(parseDiseases(playerData?.diseases));
   const selectedDiseaseName = diseases.find(disease => disease._id === selectedDiseaseId)?.name || '';
+
+  useEffect(() => {
+    setDisplayedDiseases(parseDiseases(playerData.diseases));
+  }, [playerData.diseases]);
 
   const handleCure = async () => {
 
@@ -51,7 +54,7 @@ const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, disease
       if (selectedDisease === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
        
       const reponse = await fetch(`${SERVER_URL}/api/players/healPlayer`, {
-        method: 'POST',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -72,9 +75,15 @@ const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, disease
           diseases: newPlayerData.diseases
         }
 
-        setPlayerDiseases(parseDiseases(playerData?.diseases));
+        setPlayerData(playerData);
  
-        ToastAndroid.show(`${playerData.nickname} has been healed from ${selectedDisease.name} successfully`, ToastAndroid.LONG);
+        // If the player has no diseases close the modal.
+        if (parseDiseases(newPlayerData.diseases).length === 0) {
+          setModalShown(false);
+          ToastAndroid.show(`${playerData.nickname} does not have any other disease.`, ToastAndroid.LONG);
+        } else {
+          ToastAndroid.show(`${playerData.nickname} has been healed from ${selectedDisease.name}`, ToastAndroid.LONG);
+        }
 
       }
 
@@ -108,18 +117,24 @@ const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, disease
             (<KaotikaText color='lightgray' fontSize={23}>Select a disease from the list</KaotikaText>)
           }
 
-          <DiseaseSelector>
+          {displayedDiseases.length === 0 ?
+            (
+              <KaotikaText fontSize={25} style={{padding: 10}}>{`${playerData.nickname} does not have any disease.`}</KaotikaText>
+            )
+            :
+            (
+              <DiseaseSelector>
+                <FlatList 
+                    data={displayedDiseases}
+                    renderItem={({ item }) => <DiseaseItem disease={item} selectedDiseaseId={selectedDiseaseId} setSelectedDiseaseId={setSelectedDiseaseId} />}
+                    keyExtractor={item => item._id} 
+                    persistentScrollbar={true}
+                    numColumns={1}
+                  />
+              </DiseaseSelector>
+            )
+          }
             
-            <FlatList 
-              data={playerData.diseases}
-              renderItem={({ item }) => <DiseaseItem disease={item} selectedDiseaseId={selectedDiseaseId} setSelectedDiseaseId={setSelectedDiseaseId} playerDiseases={playerDiseases} nickname={playerData.nickname} />}
-              keyExtractor={item => item._id} 
-              persistentScrollbar={true}
-              numColumns={1}
-            />
-
-          </DiseaseSelector>
-
           <ButtonContainer>  
              
             {loadingApi ? 
@@ -149,7 +164,7 @@ const Button: React.FC<ButtonProps> = ({text, onPress, disabled}) => {
 	);
 }
 
-const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedDiseaseId, setSelectedDiseaseId, playerDiseases, nickname}) => {
+const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedDiseaseId, setSelectedDiseaseId}) => {
     
   const color = selectedDiseaseId === disease._id 
                 ? 'goldenrod' 
@@ -180,14 +195,9 @@ const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedDiseaseId, setSele
   
 }
 
-// ------------------------- //
-// -----   FUNCTIONS   ----- //
-// ------------------------- //
-
-// Receive diseases array and return disease names.
-const parseDiseases = (diseases: Disease[] | undefined) => {
-  if (diseases === undefined) {return []}
-  return diseases.map(disease => disease.name);
+// Remove the diseases that should not be listed.
+const parseDiseases = (diseases: Disease[]) => {
+  return diseases.filter(disease => disease.name !== 'Ethazium');
 }
 
 // --------------------------------- //
