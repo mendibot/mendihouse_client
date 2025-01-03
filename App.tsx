@@ -70,6 +70,7 @@ import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIs
 import { savePlayerRole } from './src/utils/player.tsx';
 import HollowOfLost from './src/screens/HollowLostScreen.tsx';
 
+import EthaziumCurse from './src/components/EthaziumCourse.tsx';
 
 // -- IMAGES -- //
 const rocksImage = require('./src/assets/img/Rocks.png');
@@ -93,7 +94,8 @@ export default function App() {
                 <PlayerDataProvider>
                   <SocketProvider>
                     <LoadingProvider>
-                      <AppContent />
+                    <EthaziumCurse />
+                      <AppContent />             
                     </LoadingProvider>
                   </SocketProvider>
                 </PlayerDataProvider>
