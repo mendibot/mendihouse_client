@@ -19,6 +19,7 @@ import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory } from '../../utils/utils';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
+import { Disease } from '../../interfaces/potions/Disease.ts';
 
 interface IngredientType {
   key: string;
@@ -40,7 +41,7 @@ const LaboratoryScreen = () => {
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [potionDetails, setPotionDetails] = useState(null);
-  const [diseases, setDiseases] = useState([]);
+  const [diseases, setDiseases] = useState<Disease[]>([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
   const [potionModalVisible, setPotionModalVisible] = useState(false);
@@ -80,11 +81,14 @@ const LaboratoryScreen = () => {
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
         const ingredientsParchment = await getParchmentIngredients();
+        
+        if (diseasesData !== undefined) {
+          setDiseases(diseasesData);
+        }
 
-        setDiseases(diseasesData.data);
         setParchmentIngredients(ingredientsParchment.data);
 
-        if (isMounted && ingredientsData.success && diseasesData.success) {
+        if (isMounted && ingredientsData.success && diseasesData) {
 
           // Create the ingredients
           // const ingredientss = PotionIngredients.load(ingredientsData.data);

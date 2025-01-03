@@ -38,10 +38,19 @@ function QRScreen({travelToLaboratory}) {
 
   return (
     <KaotikaBackground source={backgroundImage}>
-        <NavigateButton label='Return to Old School' screenName='Old School' />
-        <LaboratoryQR />
+        {playerData?.isBetrayer ? (
+            <>
+            <NavigateButton label='Return to Hollow' screenName='BetrayerHollow' />
+            <LaboratoryQR />
+        </>
+        ) : (
+            <>
+                <NavigateButton label='Return to Old School' screenName='Old School' />
+                <LaboratoryQR />
+            </>
+        )}
     </KaotikaBackground>
-  );
+ );
 }
 
 // Define your styles here

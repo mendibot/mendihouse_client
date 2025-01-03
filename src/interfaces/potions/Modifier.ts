@@ -1,13 +1,14 @@
 
 
 export interface Modifiers {
-    hit_points: number,
-    intelligence: number,
-    dexterity: number,
-    insanity: number,
-    charisma: number,
-    constitution: number,
-    strength: number
+    hit_points: number|string,
+    intelligence: number|string,
+    dexterity: number|string,
+    insanity: number|string,
+    charisma: number|string,
+    constitution: number|string,
+    strength: number|string,
+    resistence?: number|string
 }
 
 

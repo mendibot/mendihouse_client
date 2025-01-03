@@ -238,7 +238,10 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       socket.on("updatePlayerData", ({newPlayerData}) => { 
          
         if (newPlayerData) { 
-          setPlayerData(newPlayerData);
+          setPlayerData((prevPlayerData) => ({
+            ...prevPlayerData,
+            isInsideTower: newPlayerData.isInsideTower,
+          }));
         }
       })
 

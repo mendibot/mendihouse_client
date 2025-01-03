@@ -1,6 +1,9 @@
 import { SERVER_URL } from '@env';
 import { decypherParchmentApi } from '../../decrypt'
 import { getFcmToken } from '../utils/cloudMessaging';
+import { populateDiseases } from '../utils/player';
+import { otherDiseases } from '../constants/diseases'; // Diseases that are not in the kaotika API.
+import { Player } from '../interfaces/Player';
 
 const API_URL_INGREDIENTS = `https://kaotika-server.fly.dev/ingredients`
 const API_URL_DISEASES = `https://kaotika-server.fly.dev/diseases`
@@ -28,13 +31,14 @@ export const getIngredients = async () => {
 
 export const getDiseases = async () => {
     try {
-        let response = await fetch(API_URL_DISEASES);
-        let json = await response.json();
-        let diseasesApi = json.data;
-        return { success: true, data: diseasesApi }; 
+        const response = await fetch(API_URL_DISEASES);
+        const diseasesJson = await response.json();
+        const API_Diseases = diseasesJson.data;
+        const diseases = [...otherDiseases, ...API_Diseases]; 
+        return diseases;
     } catch (error) {
         console.error("Failed to fetch diseases:", error);
-        return { success: false, error: error.message }; 
+        return undefined;
     }
 }
 
@@ -64,7 +68,7 @@ export const getParchmentIngredients = async () => {
 };
 
 
-export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
+export const toggleLaboratoryEntrance = async (email:string, setPlayerData: Function) => {
 
   console.log("[toggleLaboratoryEntrance()] SENDING POST");
   
@@ -82,7 +86,10 @@ export const toggleLaboratoryEntrance = async (email:string, setPlayerData) => {
 
     if (newPlayerResponse.ok) {
       console.log('[toggleLaboratoryEntrance()] Villain isInsideLab toggled correctly.');
-      setPlayerData(newPlayerData.data);
+      setPlayerData((prevPlayerData: Player) => ({
+        ...prevPlayerData,
+        isInsideLab: newPlayerData.isInsideLab,
+      }));
     } else {
       const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
       throw new Error(errorMessage);
@@ -131,7 +138,7 @@ export const getAcolyteList = async () => {
   }
 }
 
-export const getArtefacts = async (setArtefacts) => {
+export const getArtefacts = async (setArtefacts: Function) => {
   console.log('========== GET ARTEFACTS ==========');
   console.log('Fetching artefacts from server...');
   try {
@@ -163,7 +170,7 @@ export const getArtefacts = async (setArtefacts) => {
 // -  Save the current logged-in user's data in playerData context  - //
 // ------------------------------------------------------------------ //
 
-export const getPlayerData = async (email, setPlayerData, setLoading, setLoadingMessage) => {
+export const getPlayerData = async (email: string, setPlayerData: Function, setLoading: Function, setLoadingMessage: Function) => {
 
   console.log(`Fetching player data from KAOTIKA players API... Email: ${email}`);
   setLoadingMessage('Getting player data...');
@@ -206,7 +213,7 @@ export const getPlayerData = async (email, setPlayerData, setLoading, setLoading
 // -  Create or update DB document of the Player  - //
 // ------------------------------------------------ //
 
-export const createOrUpdatePlayer = async (player, setPlayerData) => {
+export const createOrUpdatePlayer = async (player: Player, setPlayerData: Function) => {
 
   console.log('[createOrUpdatePlayer()] starting player creating / update');
 
@@ -227,7 +234,8 @@ export const createOrUpdatePlayer = async (player, setPlayerData) => {
 
     if (newPlayerResponse.ok) {
       console.log('[createOrUpdatePlayer()] New player created or updated in MongoDB.');
-      setPlayerData(newPlayerData.data);
+      const populatedPlayer = await populateDiseases(newPlayerData.data); 
+      setPlayerData(populatedPlayer);
     } else {
       const errorMessage = newPlayerData.data.error || 'Failed to create or update player in MongoDB.';
       throw new Error(errorMessage);
@@ -239,7 +247,7 @@ export const createOrUpdatePlayer = async (player, setPlayerData) => {
   }
 };
 
-export const updatePlayerAttributes = async (email, attributes) => {
+export const updatePlayerAttributes = async (email: string, attributes) => {
   try {
     // Validate that at least one attribute (besides email) is being updated
     if (!attributes || Object.keys(attributes).length === 0) {
@@ -252,7 +260,7 @@ export const updatePlayerAttributes = async (email, attributes) => {
       attributes, // Spread the attributes into the request body
     };
 
-    const response = await fetch(`${SERVER_URL}/api/players/updatePlayerAttributes`, {
+    const response = await fetch(`${SERVER_URL}/api/players/attributes`, {
       method: 'POST',  // You can use PATCH if partial update is supported by your backend
       headers: {
         'Content-Type': 'application/json',

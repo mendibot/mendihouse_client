@@ -60,7 +60,11 @@ function TowerDoorScreen() {
           return;
         }
 
-        setPlayerData(newPlayerData);
+        setPlayerData((prevPlayerData) => ({
+          ...prevPlayerData,
+          isInsideTower: newPlayerData.isInsideTower,
+        }));
+        
       });
     }
 
