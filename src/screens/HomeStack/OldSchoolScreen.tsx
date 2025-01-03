@@ -20,6 +20,7 @@ const HallIcon = require('../../assets/icons/AncientHallOfSagesIcon.png');
 const MapIcon = require('../../assets/icons/MapIcon.png');
 const AlertIcon = require('../../assets/icons/AlertIcon.png');
 const CurseIcon = require('../../assets/icons/CurseRoomIcon.png');
+const CureIcon = require('../../assets/icons/CureRoomIcon.png');
 
 function OldSchoolScreen() {
   
@@ -182,20 +183,31 @@ const MortimerStack = () => {
     navigation.navigate('Ancient Hall Of Sages');
   };
 
+  const handlePressCure = () => {
+    navigation.navigate('Cure Room');
+  };
+
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory Acolytes List</KaotikaText>
       </Container>
+
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
         <View style={styles.iconContainer}>
           {mortimerNotification && <Image source={AlertIcon} style={styles.alertIcon} />}
           <Image source={HallIcon} style={styles.icon} />
-          
         </View>
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
+
+      <Container style={styles.curePosition} onPress={handlePressCure} activeOpacity={0.7}>
+        <Image source={CureIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Cure Room</KaotikaText>
+      </Container>
+
     </>
   );
 }
@@ -248,6 +260,11 @@ const styles = StyleSheet.create({
     left: scale(205),
   },
   cursePosition: {
+    width: scale(150),
+    bottom: scale(180),
+    left: scale(35),
+  },
+  curePosition: {
     width: scale(150),
     bottom: scale(180),
     left: scale(35),

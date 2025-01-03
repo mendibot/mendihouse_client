@@ -40,6 +40,7 @@ import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
 import CurseScreen from './src/screens/HomeStack/CurseScreen.tsx'
+import CureScreen from './src/screens/HomeStack/CureScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
@@ -505,6 +506,15 @@ function MapStack({ route, setIsInSwamp }) {
             options={{
               headerShown: false,
               headerTitle: () => <KaotikaText>Tower Acolytes List</KaotikaText>
+            }}
+          />
+
+          <MapStackNavigator.Screen
+            name="Cure Room"
+            component={CureScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Cure Room</KaotikaText>
             }}
           />
 
