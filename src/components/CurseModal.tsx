@@ -1,12 +1,14 @@
 import FadeInView from '../animations/FadeInView.tsx';
 import styled from 'styled-components/native';
-import { FlatList, ToastAndroid, TouchableOpacity } from 'react-native';
+import { FlatList, ToastAndroid, TouchableOpacity, ActivityIndicator } from 'react-native';
 import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
 import { scale } from '../utils/scaling.tsx';
 import { useState } from 'react';
+import { SERVER_URL } from '@env';
+import { populateDiseases } from '../utils/player.tsx';   
 
 interface CurseModalProps {
   setSelecedPlayer: Function,
@@ -29,14 +31,71 @@ interface DiseaseItem {
 }
 
 const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, diseases}) => {
-
-  const [selectedCurse, setSelectedCurse] = useState<string|undefined>(undefined);
+ 
+  const [selectedCurse, setSelectedCurse] = useState<string|undefined>(undefined); // Save the selected course id.
+  const [loadingApi, setLoadingApi] = useState<boolean>(false);
   const selectedCurseName = diseases.find(disease => disease._id === selectedCurse)?.name || '';
+  const [playerDiseases, setPlayerDiseases] = useState<string[]>(parseDiseases(playerData?.diseases));
+
+  const handleSickenPress = async () => {
+
+    try {
+
+      setSelectedCurse(undefined);
+      setLoadingApi(true);
+
+      console.log(`Sickening ${playerData.email}`)
+      
+      const selectedDisease = diseases.find(disease => disease._id === selectedCurse);
+       
+      if (selectedDisease === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
+       
+      const reponse = await fetch(`${SERVER_URL}/api/players/sickenPlayer`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email: playerData.email, disease: selectedDisease}),
+      });
+
+      // Parse response
+      const reponseJson = await reponse.json();
+
+      if (reponseJson.status === "OK") { 
+
+        let {playerData: newPlayerData} = reponseJson as {playerData: Player};
+        newPlayerData = await populateDiseases(newPlayerData);
+ 
+        playerData = {
+          ...playerData,
+          attributes: newPlayerData.attributes,
+          diseases: newPlayerData.diseases
+        }
+
+        setPlayerDiseases(parseDiseases(playerData?.diseases));
+ 
+        ToastAndroid.show(`${playerData.nickname} has been sicken with ${selectedDisease.name} successfully`, ToastAndroid.LONG);
+
+      }
+
+      if (reponseJson.status === "FAILED") {
+        ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
+      }
+
+    } catch (error) {   
+      if (error instanceof Error) {      
+        ToastAndroid.show(error.message, ToastAndroid.LONG);
+      }
+    } finally {
+      setLoadingApi(false);
+    }
+
+  }
 
   return (
     
     <ModalBackground>
-      
+
 			<FadeInView style={{flex:1, justifyContent: 'center', width: '80%'}}>
 				
         <ModalContainer>
@@ -53,7 +112,7 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
             
             <FlatList 
               data={diseases}
-              renderItem={({ item }) => <DiseaseItem disease={item} selectedCurse={selectedCurse} setSelectedCurse={setSelectedCurse} playerDiseases={parseDiseases(playerData?.diseases)} nickname={playerData.nickname} />}
+              renderItem={({ item }) => <DiseaseItem disease={item} selectedCurse={selectedCurse} setSelectedCurse={setSelectedCurse} playerDiseases={playerDiseases} nickname={playerData.nickname} />}
               keyExtractor={item => item._id} 
               persistentScrollbar={true}
               numColumns={1}
@@ -61,9 +120,17 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
 
           </DiseaseSelector>
 
-          <ButtonContainer>
-            <Button text={"Sicken"} disabled={selectedCurse === undefined} onPress={() => setSelecedPlayer(undefined)} />
-            <Button text={"Close"} disabled={false} onPress={() => setSelecedPlayer(undefined)} />
+          <ButtonContainer>  
+             
+            {loadingApi ? 
+             (<ActivityIndicator size="large" color="goldenrod" />)
+              :
+              (<> 
+                <Button text={"Sicken"} disabled={selectedCurse === undefined} onPress={() => handleSickenPress()} />
+                <Button text={"Close"} disabled={false} onPress={() => setSelecedPlayer(undefined)} />
+              </>)
+            }
+            
           </ButtonContainer>
 
         </ModalContainer>
@@ -84,8 +151,6 @@ const Button: React.FC<ButtonProps> = ({text, onPress, disabled}) => {
 
 const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedCurse, setSelectedCurse, playerDiseases, nickname}) => {
     
-  console.log(playerDiseases);
-
   const color = 
     playerDiseases.includes(disease.name) 
     ? 'darkgray' 
@@ -122,6 +187,10 @@ const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedCurse, setSelected
   )
   
 }
+
+// ------------------------- //
+// -----   FUNCTIONS   ----- //
+// ------------------------- //
 
 // Receive diseases array and return disease names.
 const parseDiseases = (diseases: Disease[] | undefined) => {

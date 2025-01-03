@@ -144,6 +144,7 @@ const parseLoyalAcolytes = (acolytesList: Player[]) => {
   // Just save the needed data to have a better readability in the console.
   const parsedData = loyalAcolytes.map(((acolyte: Player) => {
     return {
+      email: acolyte.email,
       avatar: acolyte.avatar,
       nickname: acolyte.nickname,
       diseases: acolyte.diseases
