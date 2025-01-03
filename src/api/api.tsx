@@ -260,7 +260,7 @@ export const updatePlayerAttributes = async (email: string, attributes) => {
       attributes, // Spread the attributes into the request body
     };
 
-    const response = await fetch(`${SERVER_URL}/api/players/updatePlayerAttributes`, {
+    const response = await fetch(`${SERVER_URL}/api/players/attributes`, {
       method: 'POST',  // You can use PATCH if partial update is supported by your backend
       headers: {
         'Content-Type': 'application/json',
