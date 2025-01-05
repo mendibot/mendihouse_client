@@ -7,7 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { scale, verticalScale } from '../../utils/scaling';
 
 const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnabled }) => {
-    const { _id, name, description, value, effects, image } = ingredient;
+    const { _id, name, description, value, effects, image, inventoryQuantity, availableQuantity} = ingredient;
     let effect = effects[0];
 
     return (
@@ -20,6 +20,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnab
             <Content>
                 <Name numberOfLines={1}>{name}</Name>
                 <Value>{value}</Value>
+                <Value>Available {availableQuantity}</Value>
                 <ModifierAttribute effect={effect} />
             </Content>
 
@@ -29,7 +30,7 @@ const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnab
                      <Animated.View style={{ opacity: addButtonOpacity }}>
                      <AddButton 
                      onPress={() => { onAdd(ingredient); }}
-                     disabled={!isButtonEnabled}  // Disable the button if not centered
+                     disabled={!isButtonEnabled || (availableQuantity === 0)}  // Disable the button if not centered
                      >
                          <ButtonText>ADD</ButtonText>
                      </AddButton>

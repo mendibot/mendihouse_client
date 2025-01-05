@@ -17,7 +17,7 @@ import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFi
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
-import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory } from '../../utils/utils';
+import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory, updateIngredientsReceivedFromDataBase } from '../../utils/utils';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 import { Disease } from '../../interfaces/potions/Disease.ts';
 
@@ -29,6 +29,8 @@ interface IngredientType {
   effects: string[];
   image: string;
   type: string;
+  inventoryQuantity: number;
+  availableQuantity: number;
 }
 
 const LaboratoryScreen = () => {
@@ -95,8 +97,10 @@ const LaboratoryScreen = () => {
           if (isMounted && ingredientsData.success && ingredientsParchment.success) {
 
             if (playerData.role === "ACOLYTE") {
-              const ingredients = getAllIngredientsFromPlayerInventory(playerData.inventory.ingredients)
-              setAllIngredients([...ingredients, ...ingredientsParchment.data]);
+              const playersIngredients = getAllIngredientsFromPlayerInventory(playerData.inventory.ingredients);
+              const parchmentIngredients = updateIngredientsReceivedFromDataBase(ingredientsParchment.data);
+
+              setAllIngredients([...playersIngredients, ...parchmentIngredients]);
             } else if (playerData.role === "VILLAIN") {
               setAllIngredients([...ingredientsData.data]);
             }
@@ -153,12 +157,14 @@ const LaboratoryScreen = () => {
   // This is the function to handle adding ingredients
   const handleAdd = (ingredient) => {
 
+    
+
     // Check if the maximum number of ingredients (4) has been reached
     if (selectedIngredients.length >= 4) {
       ToastAndroid.show('You can only add a maximum of 4 ingredients.', ToastAndroid.SHORT);
       return; // Stop the function execution if the limit is reached
     }
-
+    ingredient.availableQuantity--;
     const newIngredient = { ...ingredient, key: `${ingredient.key}-${Date.now()}` }; // Generate a unique key
     setSelectedIngredients(prev => [...prev, newIngredient]); // Add the ingredient to the selected list
     console.log(`Adding ingredient: ${ingredient.name}`);
@@ -166,7 +172,17 @@ const LaboratoryScreen = () => {
 
 
   // Remove the ingredient by filtering out the one with the specified key
-  const handleRemove = (ingredientKey) => {
+  const handleRemove = (ingredientKey:string) => {
+
+    // Get the real key of the deselected ingredient
+    const ingredientRealKey = ingredientKey.split("-")[0];
+    // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+    const indexOfIngredientDeselected = allIngredients.findIndex((item: any) => item.key === ingredientRealKey);
+    // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+    if (indexOfIngredientDeselected !== -1) {
+      allIngredients[indexOfIngredientDeselected].availableQuantity++;
+    } 
+
     setSelectedIngredients((prevIngredients) =>
       prevIngredients.filter((ingredient) => ingredient.key !== ingredientKey)
     );
