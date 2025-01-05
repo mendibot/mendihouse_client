@@ -62,7 +62,6 @@ export function updateIngredientsReceivedFromDataBase(ingredients: []): [] {
 }
 
 
-// const updateIngredientsWithQuantity = async (playerPopulated: any) => {
 //   //Asignamos ingredient y añadimos atributo quantity
 //   const inputIngredientIds = playerPopulated.inventory.ingredients;
 
