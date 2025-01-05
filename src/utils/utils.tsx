@@ -61,20 +61,3 @@ export function updateIngredientsReceivedFromDataBase(ingredients: []): [] {
   return ingredientsGrouped;
 }
 
-
-//   //Asignamos ingredient y añadimos atributo quantity
-//   const inputIngredientIds = playerPopulated.inventory.ingredients;
-
-//   const ingredientQuantites: any = [];
-
-
-//   inputIngredientIds.forEach((ingredient: Ingredient) => {
-//     const indexFound = ingredientQuantites.findIndex((item: any) => item._id.equals(ingredient._id));
-
-//     if (indexFound !== -1) {
-//       ingredientQuantites[indexFound].qty++;
-//     }
-//     else {
-//       ingredientQuantites.push({ _id: ingredient._id, qty: 1 });
-//     }
-//   })};

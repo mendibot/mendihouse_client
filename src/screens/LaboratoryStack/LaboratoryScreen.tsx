@@ -4,7 +4,7 @@ import styled from 'styled-components/native';
 import KaotikaText from '../../components/KaotikaText';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { scale, verticalScale, moderateScale } from '../../utils/scaling';
-import { getIngredients, getParchmentIngredients, getDiseases } from '../../api/api';
+import { getIngredients, getParchmentIngredients, getDiseases, createOrUpdatePlayer } from '../../api/api';
 import * as CONSTANTS from '../../constants/constants.tsx';
 import Ingredient from '../../components/LaboratoryStack/Ingredient.tsx';
 import SelectedIngredients from '../../components/LaboratoryStack/SelectedIngredients.tsx';
@@ -20,6 +20,14 @@ import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory, updateIngredientsReceivedFromDataBase } from '../../utils/utils';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 import { Disease } from '../../interfaces/potions/Disease.ts';
+import { Antidote } from '../../interfaces/potions/Antidote.ts';
+import { Poison } from '../../interfaces/potions/Poison.ts';
+import { FailedPotion } from '../../interfaces/potions/FailedPotion.ts';
+import { Stench } from '../../interfaces/potions/Stench.ts';
+import { Essence } from '../../interfaces/potions/Essence.ts';
+import { Elixir } from '../../interfaces/potions/Elixir.ts';
+import { Venom } from '../../interfaces/potions/Venom.ts';
+import { Potion } from '../../interfaces/potions/Potion.ts';
 
 interface IngredientType {
   key: string;
@@ -39,10 +47,10 @@ const LaboratoryScreen = () => {
   // -----   STATES   ----- //
   // ---------------------- //
 
-  const { playerData } = usePlayerData();
+  const { playerData, setPlayerData } = usePlayerData();
   const { loading, setLoading, setLoadingMessage } = useLoading();
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const [potionDetails, setPotionDetails] = useState(null);
+  const [potionDetails, setPotionDetails] = useState<Antidote | Poison | FailedPotion | Stench | Essence | Venom | Elixir | Potion | undefined>();
   const [diseases, setDiseases] = useState<Disease[]>([]);
   const scrollX = useRef(new Animated.Value(0)).current
   const flatListRef = useRef<FlatList>(null);
@@ -83,7 +91,7 @@ const LaboratoryScreen = () => {
         const ingredientsData = await getIngredients();
         const diseasesData = await getDiseases();
         const ingredientsParchment = await getParchmentIngredients();
-        
+
         if (diseasesData !== undefined) {
           setDiseases(diseasesData);
         }
@@ -157,7 +165,7 @@ const LaboratoryScreen = () => {
   // This is the function to handle adding ingredients
   const handleAdd = (ingredient) => {
 
-    
+
 
     // Check if the maximum number of ingredients (4) has been reached
     if (selectedIngredients.length >= 4) {
@@ -172,7 +180,7 @@ const LaboratoryScreen = () => {
 
 
   // Remove the ingredient by filtering out the one with the specified key
-  const handleRemove = (ingredientKey:string) => {
+  const handleRemove = (ingredientKey: string) => {
 
     // Get the real key of the deselected ingredient
     const ingredientRealKey = ingredientKey.split("-")[0];
@@ -181,7 +189,7 @@ const LaboratoryScreen = () => {
     // Add one unit to the available quantity to the ingredient 'availableQuantity' value
     if (indexOfIngredientDeselected !== -1) {
       allIngredients[indexOfIngredientDeselected].availableQuantity++;
-    } 
+    }
 
     setSelectedIngredients((prevIngredients) =>
       prevIngredients.filter((ingredient) => ingredient.key !== ingredientKey)
@@ -259,7 +267,7 @@ const LaboratoryScreen = () => {
 
   const handleCreatePotion = () => {
     if (selectedIngredients.length < 2) {
-      setPotionDetails(null); //reset the before potion to null
+      setPotionDetails(undefined); //reset the before potion to null
       ToastAndroid.show('Please select at least two ingredients to create a potion.', ToastAndroid.SHORT);
       return; //FINISH the function 
     }
@@ -275,14 +283,73 @@ const LaboratoryScreen = () => {
     const cauldron = new Cauldron(ingredientss, diseases, playerData);
     const ingredients = cauldron.ingredients.ingredients;
 
-    const potionResult = cauldron.createPotion(ingredients);
+    const potionResult: any = cauldron.createPotion(ingredients);
 
     setPotionDetails(potionResult);
+    updatePlayerAfterCreatingPotion(potionResult);
 
     console.log('Cauldron created with ingredients:', selectedIngredients);
     console.log('Potion Created:', potionResult);
-
   };
+
+  // Function to update the player data on the database after creating a potion
+  const updatePlayerAfterCreatingPotion = async (potion: any,) => {
+
+    // Add the created potion to the correct inventory section
+    switch (potion.type) {
+      case "Antidote":
+      case "Poison":
+        playerData.inventory.antidote_potions.push(potion);
+        break;
+      case "Elixir":
+      case "Venom":
+      case "Failed":
+        playerData.inventory.enhancer_potions.push(potion);
+        break;
+      case "Essence":
+      case "Stench":
+        playerData.inventory.healing_potions.push(potion);
+        break;
+
+      default:
+        break;
+    }
+
+    selectedIngredients.forEach((ingredient: IngredientType) => {
+      // Get the real key of the deselected ingredient
+      const ingredientRealKey = ingredient.key.split("-")[0];
+
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+      // Update the ingredient from the player data ingredients inventory
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+      const indexOfIngredientDeselected = playerData.inventory.ingredients.findIndex((item: any) => item._id === ingredientRealKey);
+      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+      if (indexOfIngredientDeselected !== -1) {
+        playerData.inventory.ingredients.splice(indexOfIngredientDeselected, 1);
+      }
+
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+      // Update the inventoryQuantity value of the igredients on the allIngredients state array
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+      const indexOfIngredientToDelete = allIngredients.findIndex((item: any) => item.key === ingredientRealKey);
+      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+      if (indexOfIngredientToDelete !== -1) {
+        allIngredients[indexOfIngredientToDelete].inventoryQuantity--;
+        // Is there is no units of ingredient delete the ingredient 
+        console.log("QTY INVENTORY"+ allIngredients[indexOfIngredientToDelete].inventoryQuantity);
+      }
+    });
+    // Filter the ingredients with at least one value on unventoryQuantity
+    const newAllIngredients = allIngredients.filter((item:any) => item.inventoryQuantity > 0)
+    // Add the updated ingredients list
+    setAllIngredients(newAllIngredients)
+    
+    await createOrUpdatePlayer(playerData, setPlayerData);
+  }
 
   const closePotionModal = () => {
     setSelectedIngredients([]);
