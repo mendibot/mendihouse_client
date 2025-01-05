@@ -6,15 +6,17 @@ import Potion from "./Potion";
 
 
 export default class Antidote extends Potion {
+
+    type: string;
+
     // Constructor de la clase Antidote que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
-        super(name, modifier)
+        super(name, modifier);
+        this.type = "Antidote";
     }
 
-
-    static create(disease: disease) {
-
+    static create(disease: Disease) {
 
         // Se crea el String completo del nombre de la pocion
         const name = "Antidote of " + disease.name;

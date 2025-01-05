@@ -5,4 +5,5 @@ export interface Venom {
     name: string,
     modifiers: Modifiers,
     duration: number,
+    type: string,
 }
