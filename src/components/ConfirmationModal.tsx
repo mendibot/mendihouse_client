@@ -4,10 +4,11 @@ import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { scale } from '../utils/scaling.tsx';
 import { ActivityIndicator } from 'react-native';
+import { ReactNode } from 'react';
 
 interface ConfirmationModalProps {
+	children: ReactNode,
   setModalShown: Function,
-  label: string,
   confirmFunction: Function,
   rejectFunction: Function,
 	loading?: boolean
@@ -18,7 +19,7 @@ interface ButtonProps {
   onPress: Function, 
 }
 
-const ConfirmationModal: React.FC<ConfirmationModalProps> = ({setModalShown, label, confirmFunction, rejectFunction, loading }) => {
+const ConfirmationModal: React.FC<ConfirmationModalProps> = ({children, setModalShown, confirmFunction, rejectFunction, loading }) => {
  
   return (
     
@@ -28,12 +29,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({setModalShown, lab
 				
         <ModalContainer>
 
-          <KaotikaText fontSize={30} style={{paddingTop: 10}}>{label}</KaotikaText>
+          {children}
+          {/* <KaotikaText fontSize={30} style={{paddingTop: 10}}>{label}</KaotikaText> */}
          
           <ButtonContainer>  
             
 						{loading ? 
-             (<ActivityIndicator size="large" color="goldenrod" />)
+             (<ActivityIndicator size="large" color={MAIN_BORDER_COLOR} />)
               :
               (<> 
 								<Button text={"No"} onPress={() => {rejectFunction(); setModalShown(false);}} />

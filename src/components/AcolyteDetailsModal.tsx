@@ -127,11 +127,12 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
       {ethaziumModalShown && (
         <ConfirmationModal 
           setModalShown={setEthaziumModalShown}
-          label='Are you sure you want to heal from Ethazium curse?'
           confirmFunction={() => {cureEthazium()}}
           rejectFunction={() => {setEthaziumModalShown(false)}}
           loading={healEthaziumLoading}
-        />
+        >
+          <KaotikaText fontSize={30} style={{paddingTop: 10}}>Are you sure you want to heal from Ethazium curse?</KaotikaText>
+        </ConfirmationModal>
       )}
 
       <ModalBackground>
