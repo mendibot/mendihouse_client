@@ -80,7 +80,7 @@ const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, setPlay
         // If the player has no diseases close the modal.
         if (parseDiseases(newPlayerData.diseases).length === 0) {
           setModalShown(false);
-          ToastAndroid.show(`${playerData.nickname} does not have any other disease.`, ToastAndroid.LONG);
+          ToastAndroid.show(`${playerData.nickname} doesn't have any disease anymore.`, ToastAndroid.LONG);
         } else {
           ToastAndroid.show(`${playerData.nickname} has been healed from ${selectedDisease.name}`, ToastAndroid.LONG);
         }
@@ -141,8 +141,8 @@ const CureModal: React.FC<CureModalProps> = ({setModalShown, playerData, setPlay
              (<ActivityIndicator size="large" color="goldenrod" />)
               :
               (<> 
-                <Button text={"Cure"} disabled={selectedDiseaseId === undefined} onPress={() => handleCure()} />
                 <Button text={"Close"} disabled={false} onPress={() => setModalShown(false)} />
+                <Button text={"Cure"} disabled={selectedDiseaseId === undefined} onPress={() => handleCure()} />
               </>)
             }
             

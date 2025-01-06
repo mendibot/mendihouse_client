@@ -10,6 +10,9 @@ import { scale } from '../utils/scaling.tsx';
 import CureModal from './CureModal.tsx';
 import { Modifiers } from '../interfaces/potions/Modifier.ts';
 import { capitalizeFirstLetter } from '../utils/utils.tsx';
+import ConfirmationModal from './ConfirmationModal.tsx';
+import { SERVER_URL } from '@env';
+import { populateDiseases } from '../utils/player.tsx';
 
 interface AcolyteDetailsModalProps {
   setSelectedPlayer: Function,
@@ -33,27 +36,81 @@ interface HealButtonProps {
 const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer, setSelectedPlayer, diseases}) => {
 
   const [cureModalShown, setCureModalShown] = useState<boolean>(false);
-  
+  const [ethaziumModalShown, setEthaziumModalShown] = useState<boolean>(false);
+  const [healEthaziumLoading, setHealEthaziumLoading] = useState<boolean>(false);
+
   const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
   const suffersDisease = selectedPlayer.diseases.length > 0;
   const suffersNormalDisease = selectedPlayer.diseases.filter(disease => disease.name !== 'Ethazium').length > 0;
 
   const healEthaziumPress = () => {
-
-    console.log("Press Heal Ethazium")
-
     if (suffersEthazium) {
-      console.log("Press Heal Ethazium")
+      setEthaziumModalShown(true);
     } else {
-      console.log("Press Heal Ethazium")
       ToastAndroid.show("Acolyte does not suffer Ethazium.", ToastAndroid.LONG)
     }
   }
 
   const healDiseasePress = () => {
-
+    if (suffersNormalDisease) {
+      setCureModalShown(true)
+    } else {
+      ToastAndroid.show("Acolyte does not suffer any disease.", ToastAndroid.LONG)
+    }
   }
   
+  const cureEthazium = async () => {
+
+    try {
+
+      setHealEthaziumLoading(true);
+
+      console.log(`Healing ${selectedPlayer.email}`)
+      
+      const ethaziumnDisease = diseases.find(disease => disease.name === 'Ethazium');
+       
+      if (ethaziumnDisease === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
+       
+      const reponse = await fetch(`${SERVER_URL}/api/players/healPlayer`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email: selectedPlayer.email, disease: ethaziumnDisease}),
+      });
+
+      // Parse response
+      const reponseJson = await reponse.json();
+
+      if (reponseJson.status === "OK") { 
+
+        let {playerData: newPlayerData} = reponseJson as {playerData: Player};
+        newPlayerData = await populateDiseases(newPlayerData);
+ 
+        selectedPlayer = {
+          ...selectedPlayer,
+          attributes: newPlayerData.attributes,
+          diseases: newPlayerData.diseases
+        }
+
+        setSelectedPlayer(selectedPlayer);
+ 
+        ToastAndroid.show(`${selectedPlayer.nickname} has been healed from ${ethaziumnDisease.name}`, ToastAndroid.LONG);
+      }
+
+      if (reponseJson.status === "FAILED") {
+        ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
+      }
+
+    } catch (error) {   
+      if (error instanceof Error) {      
+        ToastAndroid.show(error.message, ToastAndroid.LONG);
+      }
+    } finally {
+      setHealEthaziumLoading(false);
+    }
+
+  }
 
   return (
     
@@ -64,6 +121,16 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
           playerData={selectedPlayer}
           setPlayerData={setSelectedPlayer}
           diseases={diseases}
+        />
+      )}
+
+      {ethaziumModalShown && (
+        <ConfirmationModal 
+          setModalShown={setEthaziumModalShown}
+          label='Are you sure you want to heal from Ethazium curse?'
+          confirmFunction={() => {cureEthazium()}}
+          rejectFunction={() => {setEthaziumModalShown(false)}}
+          loading={healEthaziumLoading}
         />
       )}
 
@@ -106,7 +173,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
                     <HealButton 
                       text='Heal Disease'
                       source={require('../assets/icons/CureRoomIcon.png')}
-                      onPress={() => setCureModalShown(true)}
+                      onPress={() => healDiseasePress()}
                       enabled={suffersNormalDisease}
                     />
                   </ButtonContainer>
