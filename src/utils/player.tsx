@@ -39,10 +39,13 @@ export const populateDiseases = async (playerData: Player) => {
     if (diseases.length === 0) {throw new Error("The array of diseases received from the API has no elements.")}
     
     // Populate player's diseases.
-    const populatedDiseases = playerDiseases.map((diseaseName: string) => {
+    let populatedDiseases = playerDiseases.map((diseaseName: string) => {
       const diseaseData = diseases.find((disease: Disease) => disease?.name === diseaseName)
       return diseaseData;
     })
+
+    // Remove undefined values.
+    populatedDiseases = populatedDiseases.filter(diseases => diseases);
     
     const populatedPlayerData = {
       ...playerData,

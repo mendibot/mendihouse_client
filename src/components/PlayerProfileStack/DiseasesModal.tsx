@@ -140,7 +140,6 @@ const CustomButton = styled.TouchableOpacity`
 	justify-content:center;
 	padding: 2%;
 	border-radius: 5px;
-	position: sticky;
 `
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;

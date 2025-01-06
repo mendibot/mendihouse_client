@@ -41,6 +41,7 @@ import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
 import CurseScreen from './src/screens/HomeStack/CurseScreen.tsx'
 import CureScreen from './src/screens/HomeStack/CureScreen.tsx'
+import EthaziumCurseScreen from './src/screens/HomeStack/EthaziumCurseScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
@@ -523,6 +524,7 @@ function MapStack({ route, setIsInSwamp }) {
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
+        <>
         <MapStackNavigator.Screen
           name="Laboratory Scanner"
           component={CameraScreen}
@@ -531,6 +533,18 @@ function MapStack({ route, setIsInSwamp }) {
             headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
           }}
         />
+
+        <MapStackNavigator.Screen
+          name="Ethazium Curse Room"
+          component={EthaziumCurseScreen}
+          options={{
+            headerShown: false,
+            headerTitle: () => <KaotikaText>Ethazium Curse Room</KaotikaText>
+          }}
+        />
+
+
+        </>
       )}
 
 

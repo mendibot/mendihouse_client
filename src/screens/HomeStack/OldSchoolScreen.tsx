@@ -21,6 +21,8 @@ const MapIcon = require('../../assets/icons/MapIcon.png');
 const AlertIcon = require('../../assets/icons/AlertIcon.png');
 const CurseIcon = require('../../assets/icons/CurseRoomIcon.png');
 const CureIcon = require('../../assets/icons/CureRoomIcon.png');
+const EthaziumCurseIcon = require('../../assets/icons/EthaziumCurseRoomIcon.png');
+
 
 function OldSchoolScreen() {
   
@@ -115,11 +117,20 @@ const IstvanStack = () => {
     navigation.navigate('Laboratory Scanner');
   };
 
+  const handlePressEthaziumCurse = () => {
+    navigation.navigate('Ethazium Curse Room');
+  };
+
   return (
     <>
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory Scanner</KaotikaText>
+      </Container>
+
+      <Container style={styles.ethaziumCursePosition} onPress={handlePressEthaziumCurse} activeOpacity={0.7}>
+        <Image source={EthaziumCurseIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Ethazium Curse Room</KaotikaText>
       </Container>
     </>
   );
@@ -265,6 +276,11 @@ const styles = StyleSheet.create({
     left: scale(35),
   },
   curePosition: {
+    width: scale(150),
+    bottom: scale(180),
+    left: scale(35),
+  },
+  ethaziumCursePosition: {
     width: scale(150),
     bottom: scale(180),
     left: scale(35),

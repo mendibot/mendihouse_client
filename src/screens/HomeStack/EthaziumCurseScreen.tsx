@@ -1,0 +1,355 @@
+
+import { useEffect, useState } from "react";
+import { FlatList, ScrollView, StyleSheet, ToastAndroid, View } from "react-native";
+import { getAcolyteList, getDiseases } from "../../api/api";
+import { useLoading } from "../../context/LoadingContext";
+import CustomSpinner from "../../components/CustomSpinner";
+import KaotikaBackground from "../../components/KaotikaBackground";
+import KaotikaText from "../../components/KaotikaText";
+import { scale } from "../../utils/scaling";
+import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from "../../constants/constants";
+import styled from "styled-components/native";
+import NavigateButton from "../../components/NavigateButton";
+import { Player } from "../../interfaces/Player";
+import { Disease } from "../../interfaces/potions/Disease";
+import { populateDiseases } from "../../utils/player";
+import { otherDiseases } from "../../constants/diseases";
+import ConfirmationModal from "../../components/ConfirmationModal";
+import { SERVER_URL } from "@env";
+
+// Default Acolyte image in case 'avatar' field of the Player is not a valid image.
+const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
+
+export default function EthaziumCurseScreen() {
+
+  const { loading, setLoading, setLoadingMessage } = useLoading();
+  const [acolytes, setAcolytes] = useState<Player[]>([]);
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  const [modalShown, setModalShown] = useState<boolean>(false);
+  const [modalLoading, setModalLoading] = useState<boolean>(false);
+
+  const ethaziumCurse = otherDiseases.find((disease: Disease) => disease.name === 'Ethazium');
+  const sickenAcolytes = acolytes?.filter(acolyte => suffersEthazium(acolyte));
+  const healthyAcolytes = acolytes?.filter(acolyte => !suffersEthazium(acolyte));
+
+  useEffect(() => {
+      (async () => {
+        setLoading(true);
+        setLoadingMessage('Getting the list of acolytes');
+        await fetchAcolytesList(setAcolytes);
+        setLoading(false);
+      })();
+  }, []);
+
+  const selectPlayer = (acolyte: Player) => {
+
+    const newSelectedPlayers = 
+      selectedPlayers?.includes(acolyte.email)
+      ? selectedPlayers.filter(email => email !== acolyte.email)
+      : [...selectedPlayers, acolyte.email]; 
+
+    setSelectedPlayers(newSelectedPlayers);
+
+  }
+
+  if (loading) {
+    return <CustomSpinner loading={loading} />
+  }
+
+  // const handleHealing = async () => {
+
+  //   try {
+
+  //     setModalLoading(true);
+
+  //     console.log(`Healing ${selectedPlayers}`)
+             
+  //     if (ethaziumCurse === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
+       
+  //     const reponse = await fetch(`${SERVER_URL}/api/players/healPlayers`, {
+  //       method: 'PATCH',
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //       },
+  //       body: JSON.stringify({emails: selectedPlayers, disease: ethaziumCurse}),
+  //     });
+
+  //     // Parse response
+  //     const reponseJson = await reponse.json();
+
+  //     if (reponseJson.status === "OK") { 
+
+  //       let {playerData: newPlayerData} = reponseJson as {playerData: Player};
+  //       newPlayerData = await populateDiseases(newPlayerData);
+ 
+  //       playerData = {
+  //         ...playerData,
+  //         attributes: newPlayerData.attributes,
+  //         diseases: newPlayerData.diseases
+  //       }
+
+  //       setSelecedPlayer(playerData);
+  //       setPlayerDiseases(parseDiseases(playerData?.diseases));
+ 
+  //       ToastAndroid.show(`${playerData.nickname} has been sicken with ${ethaziumCurse.name} successfully`, ToastAndroid.LONG);
+
+  //     }
+
+  //     if (reponseJson.status === "FAILED") {
+  //       ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
+  //     }
+
+  //   } catch (error) {   
+  //     if (error instanceof Error) {      
+  //       ToastAndroid.show(error.message, ToastAndroid.LONG);
+  //     }
+  //   } finally {
+  //     setModalLoading(false);
+  //   }
+
+  // }
+  
+  return (
+    <KaotikaBackground source={require('../../assets/img/backgrounds/TowerBackground.png')}>
+      
+      {modalShown && (
+
+        <ConfirmationModal 
+          setModalShown={setModalShown}
+          confirmFunction={() => console.log("CLICK")}
+          // confirmFunction={() => handleHealing()}
+          rejectFunction={() => setModalLoading(false)}
+          loading={modalLoading}
+        >
+          <KaotikaText fontSize={28} style={{paddingTop: 10}}>Are you sure you want to curse with <KaotikaText fontSize={30} color="slateblue">Ethazium</KaotikaText> to the following acolytes?</KaotikaText>
+          
+          {/* Emails List */}
+          <FlatList 
+            data={getNicksByEmail(selectedPlayers, acolytes)}
+            renderItem={({item}) => <KaotikaText color="darkgray" fontSize={25}>{item}</KaotikaText>}
+          />
+        </ConfirmationModal>
+      )}
+
+      <NavigateButton label='Return to Old School' screenName='Old School' />
+
+      <KaotikaText style={styles.title} fontSize={28}>Select acolytes to apply <KaotikaText color="slateblue">Ethazium</KaotikaText> curse</KaotikaText>
+
+      <Container height="55%">
+          <ScrollView>
+            {renderHealthyAcolytes(healthyAcolytes, selectPlayer, selectedPlayers)}
+          </ScrollView>
+          <Button 
+            text={`Apply ${selectedPlayers.length ? `(${selectedPlayers.length})` : ''}`}
+            onPress={() => (selectedPlayers.length > 0 && setModalShown(true))}
+            enabled={selectedPlayers.length > 0}
+          />
+      </Container>
+
+      <Container height="25%">
+          {sickenAcolytes?.length===0 ?
+          (
+            <KaotikaText fontSize={28}>There is no acolyte that suffers Ethazium curse</KaotikaText>
+          )
+          :
+          (
+            <>
+              <KaotikaText style={{textAlign: 'left'}}>Suffers Ethazium</KaotikaText>
+              <ScrollView 
+                style={{width: '100%'}}
+                persistentScrollbar={true}
+              >
+                <AvatarsContainer>
+                  {renderSickenAcolytes(sickenAcolytes)}
+                </AvatarsContainer>
+              </ScrollView>
+            </>
+          )
+          }
+          
+      </Container>
+
+      
+    </KaotikaBackground>
+  );
+
+}
+
+const renderHealthyAcolytes = (acolytes: Player[] | undefined, onPress: Function, selectedPlayers: string[]) => {
+
+  if (!acolytes || acolytes.length === 0) return;
+
+  return acolytes.map(acolyte => {
+    const isSelected = selectedPlayers.includes(acolyte.email) || false;
+    return <AcolyteItem key={acolyte.email} acolyte={acolyte} onPress={() => onPress(acolyte)} isSelected={isSelected} />;
+  })
+
+}
+
+const renderSickenAcolytes = (acolytes: Player[] | undefined) => {
+
+  if (!acolytes || acolytes.length === 0) return;
+  
+  acolytes = Array(10).fill(acolytes[0]); 
+
+  return acolytes.map(acolyte => {
+    return (
+      <Avatar 
+        key={acolyte._id}
+        source={{ uri: acolyte.avatar }}
+      />
+    )
+  })
+}
+
+// Component for each item of the list
+interface AcolyteItemProps {
+  acolyte: Player,
+  onPress: Function,
+  isSelected: boolean
+}
+
+const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, onPress, isSelected }) => {
+
+  const [imageError, setImageError] = useState(false);
+  return (
+
+      <ItemContainer
+        onPress={() => onPress(acolyte)}
+        isSelected={isSelected}
+      >
+          <Avatar 
+            source={imageError ? defaultAcolyteImage : { uri: acolyte.avatar }}
+            onError={() => setImageError(true)}
+          />
+          <KaotikaText fontSize={25}>{acolyte.nickname}</KaotikaText>
+
+      </ItemContainer>
+  );
+};
+
+const Button: React.FC<{text: string, onPress: Function, enabled: boolean}> = ({text, onPress, enabled}) => {
+
+  const handleDisabledPress = () => {
+    if (!enabled) {
+      ToastAndroid.show("Select an acolyte to apply the Ethazium curse.", ToastAndroid.LONG);
+    }
+  }
+
+  return (
+		<CustomButton onPress={() => {onPress(); handleDisabledPress()}} enabled={enabled}>
+			<ButtonText>{text}</ButtonText>
+		</CustomButton>
+	);
+}
+
+// ------------------------- //
+// -----   FUNCTIONS   ----- //
+// ------------------------- //
+
+const getNicksByEmail = (acolytesEmails: string[], acolytes: Player[]) => {
+  return acolytesEmails.map(email => acolytes.find(acolyte => acolyte.email === email)?.nickname);
+}
+
+const suffersEthazium = (acolyte: Player) => {
+  return acolyte.diseases.some((disease: Disease) => disease.name === 'Ethazium');
+}
+
+const fetchAcolytesList = async (setAcolytes: Function) => {
+  try {
+
+    let acolytes: Player[] = await getAcolyteList();
+    acolytes = await Promise.all(acolytes.map(async (acolyte) => {
+      const populatedPlayer = await populateDiseases(acolyte); 
+      return populatedPlayer;
+    }));
+    
+    const loyalAcolytes = parseLoyalAcolytes(acolytes);
+    setAcolytes(loyalAcolytes);
+  } catch (error) {
+    console.log(`Error in 'fetchAcolytesList(): `, error);
+  }
+}
+
+const parseLoyalAcolytes = (acolytesList: Player[]) => {
+
+  // We only need acolytes that are not betrayers.
+  const loyalAcolytes = acolytesList.filter(acoylte => !acoylte.isBetrayer);
+
+  // Just save the needed data to have a better readability in the console.
+  const parsedData = loyalAcolytes.map(((acolyte: Player) => {
+    return {
+      email: acolyte.email,
+      avatar: acolyte.avatar,
+      nickname: acolyte.nickname,
+      diseases: acolyte.diseases
+    }
+  }));
+
+  return parsedData;
+}
+
+
+// ---------------------- //
+// -----   STYLES   ----- //
+// ---------------------- //
+
+// ${props => props.height ? `min-height: ${props.height}` : ''};
+const Container = styled.View<{height?: string}>`
+  width: 85%;
+  background: rgba(35, 36, 40, .9);
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 5px;
+  margin-top: ${scale(10)}px;
+  padding: ${scale(10)}px;
+  justify-content: center;
+  align-items:center;
+`
+const ItemContainer = styled.TouchableOpacity<{isSelected: boolean}>`
+  background: ${props => props.isSelected ? '#37288a' : BLUE_BACKGROUND};
+  border: 1px solid ${props => props.isSelected ? 'slateblue' : MAIN_BORDER_COLOR};
+  flex-direction: row;
+  align-items:center;
+  justify-content:center;
+  padding: ${scale(7)}px;
+  border-radius: 5px; 
+  width: 100%;
+  gap: ${scale(20)}px;
+  margin-top: ${scale(3)}px;
+  margin-bottom: ${scale(3)}px;
+`
+const Avatar = styled.Image`
+  width: ${scale(45)}px; 
+  height: ${scale(45)}px; 
+  border-radius: 99px; 
+`
+const AvatarsContainer = styled.View`
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: ${scale(10)}px;
+  width: 100%;
+  padding: ${scale(10)}px;
+`
+
+const CustomButton = styled.TouchableOpacity<{enabled: boolean}>`
+  opacity: ${props => props.enabled ? '1' : '.5'};
+	background: ${MAIN_BORDER_COLOR};
+	justify-content:center;
+	padding: 2%;
+	border-radius: 5px;
+  width: 50%;
+  margin-top: 10px;
+`
+const ButtonText = styled.Text`
+	font-family: kaotika-font-bold;
+	font-size: ${scale(25)}px;
+  text-align:center;
+`
+
+const styles = StyleSheet.create({
+  title: {
+    marginTop: scale(40),
+  },
+});
