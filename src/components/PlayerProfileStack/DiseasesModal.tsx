@@ -8,6 +8,7 @@ import { Disease } from '../../interfaces/potions/Disease.ts';
 import { Modifiers } from '../../interfaces/potions/Modifier.ts';
 import { capitalizeFirstLetter } from '../../utils/utils.tsx';
 import { Player } from '../../interfaces/Player.ts';
+import { scale } from '../../utils/scaling.tsx';
 
 interface DiseasesModalProps {
   setModalShown: Function
@@ -96,13 +97,12 @@ const renderModifiers = (modifiers: Modifiers) => {
 			if (value === 0 || !["string", "number"].includes(typeof value)) return
 
 			return (
-				<KaotikaText key={`${attribute}-text`} color='darkgray'>
-					{attributeName}: <KaotikaText key={`${attribute}-value`} color='orange'>{value}</KaotikaText>
+				<KaotikaText fontSize={22} style={styles.attributeText} key={`${attribute}-text`} color='darkgray'>
+					{attributeName}: <KaotikaText fontSize={20} color='orange'>{value}</KaotikaText>
 				</KaotikaText>)
 
 		}))
 	)
-
 }
 
 // --------------------------------- //
@@ -130,8 +130,9 @@ const ModalContainer = styled.ScrollView`
 const ButtonContainer = styled.View`
 	justify-content: center;
 	flex-direction: row;
-	margin-top: 20px;
-	margin-bottom: 20px;
+	margin-top: ${scale(20)}px;
+	margin-bottom: ${scale(20)}px;
+	position: relative;
 `
 
 const CustomButton = styled.TouchableOpacity`
@@ -139,26 +140,31 @@ const CustomButton = styled.TouchableOpacity`
 	justify-content:center;
 	padding: 2%;
 	border-radius: 5px;
+	position: sticky;
 `
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
-	font-size: 25px;
+	font-size: ${scale(25)}px;
 `
 
 const DiseaseTextContainer = styled.View`
-	display: flex;
-	gap: 8px;
+	flex-direction: row;
+  flex-wrap: wrap;
+	justify-content: center;
 `
 
 const styles = StyleSheet.create({
 	container: {
-		marginTop: 40,
+		marginTop: 30,
 	},
 	label: {
 		marginBottom: 10,
 		textAlign: 'center',
 		textDecorationLine: 'underline'
 	},
+	attributeText: {
+		width: '49%',
+	}
 });
 
 export default DiseasesModal;
