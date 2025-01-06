@@ -67,6 +67,8 @@ import { AngeloCatchProvider } from './src/context/AngeloCatch.tsx';
 import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
+import DiseasesCurse from './src/components/BlockDiseasdesModal.tsx';
+
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
@@ -95,6 +97,7 @@ export default function App() {
                 <PlayerDataProvider>
                   <SocketProvider>
                     <LoadingProvider>
+                      <DiseasesCurse/>
                       <AppContent />
                     </LoadingProvider>
                   </SocketProvider>
