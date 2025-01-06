@@ -47,7 +47,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({selectedPlayer
     if (suffersEthazium) {
       setEthaziumModalShown(true);
     } else {
-      ToastAndroid.show("Acolyte does not suffer Ethazium.", ToastAndroid.LONG)
+      ToastAndroid.show("Acolyte does not suffer Ethazium curse.", ToastAndroid.LONG)
     }
   }
 
@@ -232,8 +232,8 @@ const renderAttributes = (attributes: Modifiers) => {
 														.join(' ');
 
 			return (
-				<KaotikaText style={styles.attributeText} key={`${attribute}-text`} color='darkgray'>
-					{attributeName}: <KaotikaText color='orange'>{value}</KaotikaText>
+				<KaotikaText fontSize={22} style={styles.attributeText} key={`${attribute}-text`} color='darkgray'>
+					{attributeName}: <KaotikaText fontSize={22} color='orange'>{value}</KaotikaText>
 				</KaotikaText>)
 
 		}))
@@ -283,6 +283,7 @@ const DiseaseContainer = styled.ScrollView`
   background: rgba(0,0,0,.5);
   border: 1px solid ${MAIN_BORDER_COLOR};
   height: ${scale(80)}px;
+  display: flex;
 `
 
 const AttributesContainer = styled.View`
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
   },
   scrollViewContainer: {
     paddingHorizontal: 20,
-    paddingVertical: 8
+    paddingVertical: 8,
   }
 });
 

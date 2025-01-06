@@ -205,7 +205,8 @@ const parseDiseases = (diseases: Disease[]) => {
 // --------------------------------- //
 
 const DiseaseSelector = styled.View`
-  width: 80%;
+width: 80%;
+  height: 45%;
   background: rgba(0, 0, 0, .5);
   border: 1px solid ${MAIN_BORDER_COLOR};
 `
