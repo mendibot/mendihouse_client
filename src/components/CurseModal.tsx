@@ -72,6 +72,7 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
           diseases: newPlayerData.diseases
         }
 
+        setSelecedPlayer(playerData);
         setPlayerDiseases(parseDiseases(playerData?.diseases));
  
         ToastAndroid.show(`${playerData.nickname} has been sicken with ${selectedDisease.name} successfully`, ToastAndroid.LONG);
@@ -126,8 +127,8 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
              (<ActivityIndicator size="large" color="goldenrod" />)
               :
               (<> 
-                <Button text={"Sicken"} disabled={selectedCurse === undefined} onPress={() => handleSickenPress()} />
                 <Button text={"Close"} disabled={false} onPress={() => setSelecedPlayer(undefined)} />
+                <Button text={"Sicken"} disabled={selectedCurse === undefined} onPress={() => handleSickenPress()} />
               </>)
             }
             

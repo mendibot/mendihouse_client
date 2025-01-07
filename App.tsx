@@ -41,6 +41,7 @@ import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
 import CurseScreen from './src/screens/HomeStack/CurseScreen.tsx'
 import CureScreen from './src/screens/HomeStack/CureScreen.tsx'
+import EthaziumCurseScreen from './src/screens/HomeStack/EthaziumCurseScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
@@ -67,11 +68,15 @@ import { AngeloCatchProvider } from './src/context/AngeloCatch.tsx';
 import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
+import DiseasesCurse from './src/components/BlockDiseasdesModal.tsx';
+import Tired from './src/components/TiredModal.tsx';
+
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
 import HollowOfLost from './src/screens/HollowLostScreen.tsx';
 
+import EthaziumCurse from './src/components/EthaziumCourse.tsx';
 
 // -- IMAGES -- //
 const rocksImage = require('./src/assets/img/Rocks.png');
@@ -91,15 +96,18 @@ export default function App() {
           <ArtefactsProvider>
             <ParchmentProvider>
               <AngeloCatchProvider>
-              <MortimerNotificationProvider>
-                <PlayerDataProvider>
-                  <SocketProvider>
-                    <LoadingProvider>
-                      <AppContent />
-                    </LoadingProvider>
-                  </SocketProvider>
-                </PlayerDataProvider>
-              </MortimerNotificationProvider>
+                <MortimerNotificationProvider>
+                  <PlayerDataProvider>
+                    <SocketProvider>
+                      <LoadingProvider>
+                        <DiseasesCurse />
+                        <Tired />
+                        <EthaziumCurse />
+                        <AppContent />
+                      </LoadingProvider>
+                    </SocketProvider>
+                  </PlayerDataProvider>
+                </MortimerNotificationProvider>
               </AngeloCatchProvider>
             </ParchmentProvider>
           </ArtefactsProvider>
@@ -316,7 +324,7 @@ function HomeStack({ navigation, route }) {
 
       {/* First Tab - Home */}
       <Tab.Screen
-        name="HomeTab"  
+        name="HomeTab"
         options={{
           tabBarIcon: ({ focused }) => (
             <Image
@@ -454,7 +462,7 @@ function MapStack({ route, setIsInSwamp }) {
               headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
             }}
           />
-          
+
           <MapStackNavigator.Screen
             name="Curse Room"
             component={CurseScreen}
@@ -523,14 +531,27 @@ function MapStack({ route, setIsInSwamp }) {
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <MapStackNavigator.Screen
-          name="Laboratory Scanner"
-          component={CameraScreen}
-          options={{
-            headerShown: false,
-            headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
-          }}
-        />
+        <>
+          <MapStackNavigator.Screen
+            name="Laboratory Scanner"
+            component={CameraScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
+            }}
+          />
+
+          <MapStackNavigator.Screen
+            name="Ethazium Curse Room"
+            component={EthaziumCurseScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Ethazium Curse Room</KaotikaText>
+            }}
+          />
+
+
+        </>
       )}
 
 
