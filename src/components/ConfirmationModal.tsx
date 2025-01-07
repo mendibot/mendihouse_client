@@ -29,8 +29,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({children, setModal
 				
         <ModalContainer>
 
+					{/* Question text */}
           {children}
-          {/* <KaotikaText fontSize={30} style={{paddingTop: 10}}>{label}</KaotikaText> */}
          
           <ButtonContainer>  
             
@@ -38,8 +38,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({children, setModal
              (<ActivityIndicator size="large" color={MAIN_BORDER_COLOR} />)
               :
               (<> 
-								<Button text={"No"} onPress={() => {rejectFunction(); setModalShown(false);}} />
-								<Button text={"Yes"} onPress={() => {confirmFunction(); setModalShown(false);}} />
+								<Button text={"No"} onPress={() => {rejectFunction()}} />
+								<Button text={"Yes"} onPress={() => {confirmFunction()}} />
               </>)
             }
 
