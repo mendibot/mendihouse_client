@@ -39,6 +39,9 @@ import MapScreen from './src/screens/HomeStack/MapScreen';
 import SwampScreen from './src/screens/HomeStack/SwampScreen';
 import ObituaryEntranceScreen from './src/screens/HomeStack/ObituaryScreen.tsx';
 import InnOfForgotten from './src/screens/HomeStack/InnOfForgottenScreen.tsx'
+import CurseScreen from './src/screens/HomeStack/CurseScreen.tsx'
+import CureScreen from './src/screens/HomeStack/CureScreen.tsx'
+import EthaziumCurseScreen from './src/screens/HomeStack/EthaziumCurseScreen.tsx'
 const AlertIcon = require('./src/assets/icons/AlertIcon.png');
 const HollowOfLostIcon = require('./src/assets/icons/Hollow_of_Lost.png')
 
@@ -65,6 +68,9 @@ import { AngeloCatchProvider } from './src/context/AngeloCatch.tsx';
 import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
+import DiseasesCurse from './src/components/BlockDiseasdesModal.tsx';
+import Tired from './src/components/TiredModal.tsx';
+
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
 import { savePlayerRole } from './src/utils/player.tsx';
@@ -90,16 +96,18 @@ export default function App() {
           <ArtefactsProvider>
             <ParchmentProvider>
               <AngeloCatchProvider>
-              <MortimerNotificationProvider>
-                <PlayerDataProvider>
-                  <SocketProvider>
-                    <LoadingProvider>
-                    <EthaziumCurse />
-                      <AppContent />             
-                    </LoadingProvider>
-                  </SocketProvider>
-                </PlayerDataProvider>
-              </MortimerNotificationProvider>
+                <MortimerNotificationProvider>
+                  <PlayerDataProvider>
+                    <SocketProvider>
+                      <LoadingProvider>
+                        <DiseasesCurse />
+                        <Tired />
+                        <EthaziumCurse />
+                        <AppContent />
+                      </LoadingProvider>
+                    </SocketProvider>
+                  </PlayerDataProvider>
+                </MortimerNotificationProvider>
               </AngeloCatchProvider>
             </ParchmentProvider>
           </ArtefactsProvider>
@@ -316,7 +324,7 @@ function HomeStack({ navigation, route }) {
 
       {/* First Tab - Home */}
       <Tab.Screen
-        name="HomeTab"  
+        name="HomeTab"
         options={{
           tabBarIcon: ({ focused }) => (
             <Image
@@ -445,14 +453,25 @@ function MapStack({ route, setIsInSwamp }) {
       />
 
       {role === 'VILLAIN' && (
-        <MapStackNavigator.Screen
-          name="Laboratory Entrance"
-          component={QRScreen}
-          options={{
-            headerShown: false,
-            headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
-          }}
-        />
+        <>
+          <MapStackNavigator.Screen
+            name="Laboratory Entrance"
+            component={QRScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
+            }}
+          />
+
+          <MapStackNavigator.Screen
+            name="Curse Room"
+            component={CurseScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Curse Room</KaotikaText>
+            }}
+          />
+        </>
       )}
 
       {role === 'ACOLYTE' && (
@@ -498,19 +517,41 @@ function MapStack({ route, setIsInSwamp }) {
             }}
           />
 
+          <MapStackNavigator.Screen
+            name="Cure Room"
+            component={CureScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Cure Room</KaotikaText>
+            }}
+          />
+
         </>
       )}
 
       {/* ISTVAN (QR Scanner) */}
       {role === 'ISTVAN' && (
-        <MapStackNavigator.Screen
-          name="Laboratory Scanner"
-          component={CameraScreen}
-          options={{
-            headerShown: false,
-            headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
-          }}
-        />
+        <>
+          <MapStackNavigator.Screen
+            name="Laboratory Scanner"
+            component={CameraScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Laboratory Scanner</KaotikaText>
+            }}
+          />
+
+          <MapStackNavigator.Screen
+            name="Ethazium Curse Room"
+            component={EthaziumCurseScreen}
+            options={{
+              headerShown: false,
+              headerTitle: () => <KaotikaText>Ethazium Curse Room</KaotikaText>
+            }}
+          />
+
+
+        </>
       )}
 
 
