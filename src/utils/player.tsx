@@ -29,8 +29,8 @@ export const populateDiseases = async (playerData: Player) => {
 
     // Firstly check if player has any disease. If doesnt, we have nothing to populate.
     const playerDiseases = playerData?.diseases;
-    if (playerDiseases === undefined) {throw new Error(`${playerData.nickname} has no property 'diseases'`)}
-    if (playerDiseases.length === 0)  {throw new Error(`${playerData.nickname} doest not suffer any disease`)}
+    if (playerDiseases === undefined) {return playerData;}
+    if (playerDiseases.length === 0)  {return playerData;}
 
     // Receive the diseases: Kaotika API + Extra diseases.
     const diseases = await getDiseases();
@@ -39,10 +39,13 @@ export const populateDiseases = async (playerData: Player) => {
     if (diseases.length === 0) {throw new Error("The array of diseases received from the API has no elements.")}
     
     // Populate player's diseases.
-    const populatedDiseases = playerDiseases.map((diseaseName: string) => {
+    let populatedDiseases = playerDiseases.map((diseaseName: string) => {
       const diseaseData = diseases.find((disease: Disease) => disease?.name === diseaseName)
       return diseaseData;
     })
+
+    // Remove undefined values.
+    populatedDiseases = populatedDiseases.filter(diseases => diseases);
     
     const populatedPlayerData = {
       ...playerData,

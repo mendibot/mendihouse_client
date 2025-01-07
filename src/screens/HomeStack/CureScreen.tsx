@@ -26,6 +26,21 @@ export default function CureScreen() {
   const [selectedPlayer, setSelectedPlayer] = useState<Player|undefined>(undefined);
   const [diseases, setDiseases] = useState<Disease[]|undefined>(undefined);
 
+  // The 'acolytes' array is not updated when the selectedPlayer changes, so if one player is healed, the acolytes array wouldnt be updated naturally.
+  // With this useEffect, when the selectedPlayer is changed, the acolytes array refreshes.
+  useEffect(() => {
+
+    if (!selectedPlayer || !acolytes) return;
+
+    const updatedAcolytes = acolytes.map((acolyte) =>
+      acolyte.email === selectedPlayer.email ? selectedPlayer : acolyte
+    );
+
+    setAcolytes(updatedAcolytes);
+
+  }, [selectedPlayer])
+
+  // Fetch the needed data: Acolytes and diseases.
   useEffect(() => {
       (async () => {
         setLoading(true);
