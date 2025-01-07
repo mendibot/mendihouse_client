@@ -6,6 +6,7 @@ export default class Venom extends Potion {
 
     // Elementos propiios que contiene la clase Venom
     duration: number;
+    type: string;
 
     // Constructor de la clase Venom hereda de Potion
     constructor(name: string, modifier: Modifiers, duration: number) {
@@ -13,6 +14,7 @@ export default class Venom extends Potion {
         super(name, modifier);
         // Añadir los parametros propios de la clase
         this.duration = duration;
+        this.type = "Venom";
     }
 
     static create(ingredients, attribute: string) {

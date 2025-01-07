@@ -7,10 +7,13 @@ import Potion from "./Potion";
 
 export default class FailedPotion extends Potion {
 
+    type: string;
+
     // Constructor de la clase Stench que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
+        this.type = "Failed";
     }
 
     static create(playerData:any) {

@@ -7,11 +7,13 @@ export default class Potion {
     // Elementos que contiene la clase potion
     name: string;
     modifier: Modifiers;
+    type: string;
 
     // Constructor de la clase Potion
     constructor(name:string, modifier:Modifiers) {
         this.name = name;
         this.modifier = modifier;
+        this.type = "Potion";
     }
 
     // Clase estatica para crear las pociones

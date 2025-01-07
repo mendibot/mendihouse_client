@@ -1,8 +1,9 @@
 import { Modifiers } from "./Modifier";
 
 
-export interface Potion {
+export interface Elixir {
     name: string,
     modifiers: Modifiers,
     duration: number,
+    type: string,
 }

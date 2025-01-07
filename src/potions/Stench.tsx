@@ -6,10 +6,13 @@ import Potion from "./Potion";
 
 export default class Stench extends Potion {
 
+    type: string;
+
     // Constructor de la clase Stench que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
+        this.type = "Stench";
     }
 
     static create(ingredients: []) {
