@@ -1,35 +1,26 @@
-import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet } from 'react-native';
+import React from 'react';
+import { Modal, View, StyleSheet } from 'react-native';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
+import KaotikaText from './KaotikaText';
 
 const EthaziumCurse = () => {
-  const [visible, setVisible] = useState(true);
   const { playerData } = usePlayerData() as {playerData: Player };
-  
-  
-  useEffect(() => {
-    // Después de 5 segundos ocultamos el modal
-    const timer = setTimeout(() => {
-      setVisible(false);
-    }, 20000);
+  const playerDiseases = playerData?.diseases || [];
 
-    // Limpiamos el temporizador cuando se desmonte el componente
-    return () => clearTimeout(timer);
-  }, []);
+  const hasEthazium = playerDiseases.some(
+    (disease) => disease.name === 'Ethazium'
+  );
   
-  if (!visible) {
-    return null;
-  }
 
   return (
     <Modal
       transparent
       animationType="none"
-      visible={visible}
+      visible={hasEthazium}
     >
       <View style={styles.overlay}>
-        <Text style={styles.title}>Ethazium curse</Text>
+        <KaotikaText style={styles.title}>Ethazium curse!</KaotikaText>
       </View>
     </Modal>
   );
@@ -40,14 +31,12 @@ export default EthaziumCurse;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    // Cubre toda la pantalla con un fondo oscuro
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
-    color: '#fff',
-    fontSize: 24,
+    fontSize: 50,
     textAlign: 'center',
   },
 });

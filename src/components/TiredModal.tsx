@@ -7,20 +7,25 @@ import KaotikaText from './KaotikaText';
 const Tired = () => {
   const { playerData } = usePlayerData() as {playerData: Player };
   const playerAttributes = playerData?.attributes;
+  const playerDiseases = playerData?.diseases || [];
 
-  console.log("PlayerData:");
-  
-  console.log(playerAttributes);
 
   const resistence = playerAttributes?.resistence;
 
   const isTired = resistence === undefined || Number(resistence) <= 30;
 
+  const hasEthazium = playerDiseases.some(
+    (disease) => disease.name === 'Ethazium'
+  );
+
+  const showModal = isTired && !hasEthazium;
+
+
   return (
     <Modal
     transparent
     animationType="none"
-    visible={isTired}
+    visible={showModal}
   >
     <View style={styles.overlay}>
     <KaotikaText style={styles.title}>You are Tired!</KaotikaText>

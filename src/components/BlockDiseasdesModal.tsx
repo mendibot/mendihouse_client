@@ -13,8 +13,12 @@ const DiseasesCurse = () => {
 
   const isTired = resistence === undefined || Number(resistence) <= 30;
 
+  const hasEthazium = playerDiseases.some(
+    (disease) => disease.name === 'Ethazium'
+  );
 
-if (playerDiseases.length === 0 || isTired) {
+
+if (playerDiseases.length === 0 || isTired || hasEthazium) {
     return null;
   }
 
