@@ -1,7 +1,7 @@
 
-import { useEffect, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, ToastAndroid, View } from "react-native";
-import { getAcolyteList, getDiseases } from "../../api/api";
+import { ReactNode, useEffect, useState } from "react";
+import { FlatList, ScrollView, StyleSheet, ToastAndroid } from "react-native";
+import { getAcolyteList } from "../../api/api";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
@@ -20,17 +20,33 @@ import { SERVER_URL } from "@env";
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
 
+interface AcolyteItemProps {
+  acolyte: ParsedPlayer,
+  onPress: Function,
+  isSelected: boolean
+}
+
+interface ParsedPlayer {
+  email: string;
+  avatar: string;
+  nickname: string;
+  diseases: Disease[];
+}
+
 export default function EthaziumCurseScreen() {
 
   const { loading, setLoading, setLoadingMessage } = useLoading();
-  const [acolytes, setAcolytes] = useState<Player[]>([]);
-  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  const [acolytes, setAcolytes] = useState<ParsedPlayer[]>([]);
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]); // Saves the emails of the selected players.
   const [modalShown, setModalShown] = useState<boolean>(false);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
-
+  
   const ethaziumCurse = otherDiseases.find((disease: Disease) => disease.name === 'Ethazium');
   const sickenAcolytes = acolytes?.filter(acolyte => suffersEthazium(acolyte));
   const healthyAcolytes = acolytes?.filter(acolyte => !suffersEthazium(acolyte));
+  
+  
+  const [modalContent, setModalContent] = useState<ReactNode>();
 
   useEffect(() => {
       (async () => {
@@ -41,7 +57,7 @@ export default function EthaziumCurseScreen() {
       })();
   }, []);
 
-  const selectPlayer = (acolyte: Player) => {
+  const selectPlayer = (acolyte: ParsedPlayer) => {
 
     const newSelectedPlayers = 
       selectedPlayers?.includes(acolyte.email)
@@ -56,58 +72,90 @@ export default function EthaziumCurseScreen() {
     return <CustomSpinner loading={loading} />
   }
 
-  // const handleHealing = async () => {
+  const openModal = () => {
+    setModalContent(
+      <>
+        <KaotikaText fontSize={28} style={{paddingTop: 10}}>Are you sure you want to curse with <KaotikaText fontSize={30} color="slateblue">Ethazium</KaotikaText> to the following acolytes?</KaotikaText>
+        <FlatList 
+          data={getNicksByEmail(selectedPlayers, acolytes)}
+          renderItem={({item}) => <KaotikaText color='darkgray' fontSize={25}>{item}</KaotikaText>}
+          />
+      </>
+    );
+    setModalShown(true);
+  }
 
-  //   try {
+  const handleHealing = async () => {
 
-  //     setModalLoading(true);
+    try {
 
-  //     console.log(`Healing ${selectedPlayers}`)
-             
-  //     if (ethaziumCurse === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
-       
-  //     const reponse = await fetch(`${SERVER_URL}/api/players/healPlayers`, {
-  //       method: 'PATCH',
-  //       headers: {
-  //         'Content-Type': 'application/json',
-  //       },
-  //       body: JSON.stringify({emails: selectedPlayers, disease: ethaziumCurse}),
-  //     });
+      if (ethaziumCurse === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
+      
+      setModalLoading(true);
 
-  //     // Parse response
-  //     const reponseJson = await reponse.json();
+      setModalContent(
+        <>
+          <KaotikaText fontSize={28} style={{paddingTop: 10}}>Cursing the following acolytes...</KaotikaText>
+          <FlatList 
+            data={getNicksByEmail(selectedPlayers, acolytes)}
+            renderItem={({item}) => <KaotikaText color='darkgray' fontSize={25}>{item}</KaotikaText>}
+            />
+        </>
+      );
 
-  //     if (reponseJson.status === "OK") { 
+      // Create a variable to update the acolytes list when the sicken process ends. 
+      let newAcoltyes =  [...acolytes];
 
-  //       let {playerData: newPlayerData} = reponseJson as {playerData: Player};
-  //       newPlayerData = await populateDiseases(newPlayerData);
- 
-  //       playerData = {
-  //         ...playerData,
-  //         attributes: newPlayerData.attributes,
-  //         diseases: newPlayerData.diseases
-  //       }
+      // Make a request to the API for each selected player.
+      for (const playerEmail of selectedPlayers) {
 
-  //       setSelecedPlayer(playerData);
-  //       setPlayerDiseases(parseDiseases(playerData?.diseases));
- 
-  //       ToastAndroid.show(`${playerData.nickname} has been sicken with ${ethaziumCurse.name} successfully`, ToastAndroid.LONG);
+        console.log(`Sickening ${playerEmail}`)
+        
+        const reponse = await fetch(`${SERVER_URL}/api/players/sickenPlayer`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({email: playerEmail, disease: ethaziumCurse}),
+        });
 
-  //     }
+        // Parse response
+        const reponseJson = await reponse.json();
 
-  //     if (reponseJson.status === "FAILED") {
-  //       ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
-  //     }
+        if (reponseJson.status === "OK") { 
 
-  //   } catch (error) {   
-  //     if (error instanceof Error) {      
-  //       ToastAndroid.show(error.message, ToastAndroid.LONG);
-  //     }
-  //   } finally {
-  //     setModalLoading(false);
-  //   }
+          let {playerData: newPlayerData} = reponseJson as {playerData: Player};
+          newPlayerData = await populateDiseases(newPlayerData);
+  
+          newAcoltyes = newAcoltyes.map(acolyte => {
+            return acolyte.email === newPlayerData.email ? mapAcolyteAttributes(newPlayerData) : acolyte;
+          });
 
-  // }
+          ToastAndroid.show(`${newPlayerData.nickname} has been sicken with ${ethaziumCurse.name} curse successfully`, ToastAndroid.SHORT);
+
+        }
+
+        if (reponseJson.status === "FAILED") {
+          ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
+          return;
+        }
+        
+        console.log(`Finished sickening ${playerEmail}`)
+      }
+
+      setAcolytes(newAcoltyes);
+
+    } catch (error) {   
+      if (error instanceof Error) {      
+        ToastAndroid.show(error.message, ToastAndroid.LONG);
+      }
+    } finally {
+      setSelectedPlayers([]);
+      setModalLoading(false);
+      setModalShown(false);
+    }
+
+  }
   
   return (
     <KaotikaBackground source={require('../../assets/img/backgrounds/TowerBackground.png')}>
@@ -116,18 +164,12 @@ export default function EthaziumCurseScreen() {
 
         <ConfirmationModal 
           setModalShown={setModalShown}
-          confirmFunction={() => console.log("CLICK")}
-          // confirmFunction={() => handleHealing()}
-          rejectFunction={() => setModalLoading(false)}
+          confirmFunction={() => handleHealing()}
+          rejectFunction={() => setModalShown(false)}
           loading={modalLoading}
         >
-          <KaotikaText fontSize={28} style={{paddingTop: 10}}>Are you sure you want to curse with <KaotikaText fontSize={30} color="slateblue">Ethazium</KaotikaText> to the following acolytes?</KaotikaText>
+          {modalContent}
           
-          {/* Emails List */}
-          <FlatList 
-            data={getNicksByEmail(selectedPlayers, acolytes)}
-            renderItem={({item}) => <KaotikaText color="darkgray" fontSize={25}>{item}</KaotikaText>}
-          />
         </ConfirmationModal>
       )}
 
@@ -136,21 +178,27 @@ export default function EthaziumCurseScreen() {
       <KaotikaText style={styles.title} fontSize={28}>Select acolytes to apply <KaotikaText color="slateblue">Ethazium</KaotikaText> curse</KaotikaText>
 
       <Container height="55%">
-          <ScrollView>
-            {renderHealthyAcolytes(healthyAcolytes, selectPlayer, selectedPlayers)}
-          </ScrollView>
-          <Button 
-            text={`Apply ${selectedPlayers.length ? `(${selectedPlayers.length})` : ''}`}
-            onPress={() => (selectedPlayers.length > 0 && setModalShown(true))}
-            enabled={selectedPlayers.length > 0}
-          />
+        {healthyAcolytes.length === 0 ? 
+          (<KaotikaText fontSize={28}>All the acolytes suffer Ethazium curse.</KaotikaText>)
+          :
+          (
+            <>
+              <ScrollView>
+                {renderHealthyAcolytes(healthyAcolytes, selectPlayer, selectedPlayers)}
+              </ScrollView>
+              <Button 
+                text={`Apply ${selectedPlayers.length ? `(${selectedPlayers.length})` : ''}`}
+                onPress={() => (selectedPlayers.length > 0 && openModal())}
+                enabled={selectedPlayers.length > 0}
+              />  
+            </>
+          )
+        }
       </Container>
 
       <Container height="25%">
-          {sickenAcolytes?.length===0 ?
-          (
-            <KaotikaText fontSize={28}>There is no acolyte that suffers Ethazium curse</KaotikaText>
-          )
+        {sickenAcolytes.length===0 ?
+          (<KaotikaText fontSize={28}>No acolyte suffers from the Ethazium curse.</KaotikaText>)
           :
           (
             <>
@@ -165,48 +213,13 @@ export default function EthaziumCurseScreen() {
               </ScrollView>
             </>
           )
-          }
-          
+        }
       </Container>
 
       
     </KaotikaBackground>
   );
 
-}
-
-const renderHealthyAcolytes = (acolytes: Player[] | undefined, onPress: Function, selectedPlayers: string[]) => {
-
-  if (!acolytes || acolytes.length === 0) return;
-
-  return acolytes.map(acolyte => {
-    const isSelected = selectedPlayers.includes(acolyte.email) || false;
-    return <AcolyteItem key={acolyte.email} acolyte={acolyte} onPress={() => onPress(acolyte)} isSelected={isSelected} />;
-  })
-
-}
-
-const renderSickenAcolytes = (acolytes: Player[] | undefined) => {
-
-  if (!acolytes || acolytes.length === 0) return;
-  
-  acolytes = Array(10).fill(acolytes[0]); 
-
-  return acolytes.map(acolyte => {
-    return (
-      <Avatar 
-        key={acolyte._id}
-        source={{ uri: acolyte.avatar }}
-      />
-    )
-  })
-}
-
-// Component for each item of the list
-interface AcolyteItemProps {
-  acolyte: Player,
-  onPress: Function,
-  isSelected: boolean
 }
 
 const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, onPress, isSelected }) => {
@@ -232,7 +245,7 @@ const Button: React.FC<{text: string, onPress: Function, enabled: boolean}> = ({
 
   const handleDisabledPress = () => {
     if (!enabled) {
-      ToastAndroid.show("Select an acolyte to apply the Ethazium curse.", ToastAndroid.LONG);
+      ToastAndroid.show("Select an acolyte to apply the Ethazium curse.", ToastAndroid.SHORT);
     }
   }
 
@@ -247,11 +260,37 @@ const Button: React.FC<{text: string, onPress: Function, enabled: boolean}> = ({
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
 
-const getNicksByEmail = (acolytesEmails: string[], acolytes: Player[]) => {
+const renderHealthyAcolytes = (acolytes: ParsedPlayer[] | undefined, onPress: Function, selectedPlayers: string[]) => {
+
+  if (!acolytes || acolytes.length === 0) return;
+
+  return acolytes.map(acolyte => {
+    const isSelected = selectedPlayers.includes(acolyte.email) || false;
+    return <AcolyteItem key={acolyte.email} acolyte={acolyte} onPress={() => onPress(acolyte)} isSelected={isSelected} />;
+  })
+
+}
+
+const renderSickenAcolytes = (acolytes: ParsedPlayer[] | undefined) => {
+
+  if (!acolytes || acolytes.length === 0) return;
+  
+  return acolytes.map(acolyte => {
+    return (
+      <Avatar 
+        key={acolyte.email}
+        source={{ uri: acolyte.avatar }}
+      />
+    )
+  })
+}
+
+
+const getNicksByEmail = (acolytesEmails: string[], acolytes: ParsedPlayer[]) => {
   return acolytesEmails.map(email => acolytes.find(acolyte => acolyte.email === email)?.nickname);
 }
 
-const suffersEthazium = (acolyte: Player) => {
+const suffersEthazium = (acolyte: ParsedPlayer) => {
   return acolyte.diseases.some((disease: Disease) => disease.name === 'Ethazium');
 }
 
@@ -271,30 +310,24 @@ const fetchAcolytesList = async (setAcolytes: Function) => {
   }
 }
 
-const parseLoyalAcolytes = (acolytesList: Player[]) => {
+const mapAcolyteAttributes = (acolyte: Player) => {
+  return {
+    email: acolyte.email,
+    avatar: acolyte.avatar,
+    nickname: acolyte.nickname,
+    diseases: acolyte.diseases
+  };
+};
 
-  // We only need acolytes that are not betrayers.
-  const loyalAcolytes = acolytesList.filter(acoylte => !acoylte.isBetrayer);
-
-  // Just save the needed data to have a better readability in the console.
-  const parsedData = loyalAcolytes.map(((acolyte: Player) => {
-    return {
-      email: acolyte.email,
-      avatar: acolyte.avatar,
-      nickname: acolyte.nickname,
-      diseases: acolyte.diseases
-    }
-  }));
-
-  return parsedData;
-}
-
+const parseLoyalAcolytes = (acolytesList: Player[]): ParsedPlayer[] => {
+  const loyalAcolytes = acolytesList.filter(acolyte => !acolyte.isBetrayer);
+  return loyalAcolytes.map(acolyte => mapAcolyteAttributes(acolyte));
+};
 
 // ---------------------- //
 // -----   STYLES   ----- //
 // ---------------------- //
 
-// ${props => props.height ? `min-height: ${props.height}` : ''};
 const Container = styled.View<{height?: string}>`
   width: 85%;
   background: rgba(35, 36, 40, .9);
