@@ -69,6 +69,7 @@ import { ArtefactsProvider } from './src/context/Artefats';
 import { MortimerNotificationProvider } from './src/context/MortimerNotification.tsx';
 
 import DiseasesCurse from './src/components/BlockDiseasdesModal.tsx';
+import Tired from './src/components/TiredModal.tsx';
 
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
@@ -99,6 +100,7 @@ export default function App() {
                   <SocketProvider>
                     <LoadingProvider>
                       <DiseasesCurse/>
+                      <Tired/>
                       <AppContent />
                     </LoadingProvider>
                   </SocketProvider>
