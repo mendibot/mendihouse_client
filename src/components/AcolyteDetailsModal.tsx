@@ -211,7 +211,7 @@ const HealButton: React.FC<HealButtonProps> = ({ text, source, onPress, enabled 
   return (
     <HealButtonContainer enabled={enabled} onPress={() => onPress()}>
       <ButtonImage source={source} />
-      <HealButtonText>{text}</HealButtonText>
+      <KaotikaText fontSize={20} color='white'>{text}</KaotikaText>
     </HealButtonContainer>
   );
 }
@@ -323,10 +323,6 @@ const HealButtonContainer = styled.TouchableOpacity<{ enabled: boolean }>`
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
 	font-size: 25px;
-`
-const HealButtonText = styled.Text`
-	font-family: kaotika-font-bold;
-	font-size: 18px;
 `
 
 const ButtonImage = styled.Image`
