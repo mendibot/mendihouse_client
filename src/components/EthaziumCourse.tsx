@@ -4,6 +4,7 @@ import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
 import { scale } from '../utils/scaling';
+import KaotikaBackground from './KaotikaBackground';
 
 const EthaziumCurse = () => {
   const { playerData } = usePlayerData() as {playerData: Player };
@@ -19,9 +20,8 @@ const EthaziumCurse = () => {
       animationType="none"
       visible={hasEthazium}
     >
-        <ImageBackground 
+        <KaotikaBackground 
         source={require('../assets/img/backgrounds/EthaziumCurse.png')} 
-        style={styles.background}
       >
       <View style={styles.container}>
           <View style={styles.titleContainer}>
@@ -33,7 +33,7 @@ const EthaziumCurse = () => {
             </KaotikaText>
           </View>
         </View>
-      </ImageBackground>
+      </KaotikaBackground>
     </Modal>
   );
 };
@@ -41,11 +41,6 @@ const EthaziumCurse = () => {
 export default EthaziumCurse;
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
   container: {
     flex: 1,
     justifyContent: 'space-between', 

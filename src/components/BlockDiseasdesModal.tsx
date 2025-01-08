@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, View, StyleSheet, ImageBackground } from 'react-native';
+import { Modal, View, StyleSheet} from 'react-native';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
+import KaotikaBackground from './KaotikaBackground';
 
 const DiseasesCurse = () => {
   const { playerData } = usePlayerData() as { playerData: Player };
@@ -32,9 +33,9 @@ const DiseasesCurse = () => {
   const hasDisease = hasEpicWeakness || hasPugridPlague || hasMedularApocalypse;
 
 
-  // if (playerDiseases.length === 0 || isTired || hasEthazium) {
-  //   return null;
-  // }
+  if (playerDiseases.length === 0 || isTired || hasEthazium) {
+    return null;
+  }
 
   return (
     <Modal
@@ -42,9 +43,8 @@ const DiseasesCurse = () => {
       animationType="none"
       visible={hasDisease}
     >
-      <ImageBackground
+      <KaotikaBackground
         source={require('../assets/img/backgrounds/Diseases.png')}
-        style={styles.background}
       >
         <View style={styles.container}>
           <View style={styles.topContainer}>
@@ -63,7 +63,7 @@ const DiseasesCurse = () => {
             ))}
           </View>
         </View>
-      </ImageBackground>
+      </KaotikaBackground>
     </Modal>
   );
 };
@@ -71,13 +71,6 @@ const DiseasesCurse = () => {
 export default DiseasesCurse;
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center', 
-    alignItems: 'center',     
-  },
   container: {
     flex: 1,
     width: '100%',
