@@ -358,21 +358,62 @@ function HomeStack({ navigation, route }) {
   );
 }
 
+// ------------------------------------- //
+// -----  ACOLYTE BETRAYER STACK   ----- //
+// ------------------------------------- //
+
 function HollowOfLostStack() {
   return (
     <MapStackNavigator.Navigator initialRouteName="BetrayerHollow">
 
 
-<MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
+      <MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
 
       <MapStackNavigator.Screen
-        name="BetrayerHollow"
+        name="Hollow Lost"
         component={HollowOfLost}
         options={{
           headerShown: false,
           headerTitle: () => <KaotikaText>Hollow of Lost</KaotikaText>,
         }}
       />
+
+      <MapStackNavigator.Screen
+        name="Swamp"
+        component={SwampScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Swamp</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Obituary Entrance"
+        component={ObituaryEntranceScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Obituary Entrance</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Old School Dungeon"
+        component={OldSchoolDungeonScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Old School Dungeon</KaotikaText>,
+        }}
+      />
+
+      <MapStackNavigator.Screen
+        name="Inn Forgotten"
+        component={InnOfForgotten}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Inn of Forgotten</KaotikaText>,
+        }}
+      />
+
       <MapStackNavigator.Screen
         name="Laboratory Entrance"
         component={QRScreen}
@@ -381,9 +422,23 @@ function HollowOfLostStack() {
           headerTitle: () => <KaotikaText>Laboratory Entrance</KaotikaText>
         }}
       />
+
+      <MapStackNavigator.Screen
+        name="Tower Entrance"
+        component={TowerDoorScreen}
+        options={{
+          headerShown: false,
+          headerTitle: () => <KaotikaText>Tower Entrance</KaotikaText>,
+        }}
+      />
+
     </MapStackNavigator.Navigator>
   );
 }
+
+// -------------------------------- //
+// -----  NO BETRAYER STACK   ----- //
+// -------------------------------- //
 
 function MapStack({ route, setIsInSwamp }) {
 
@@ -396,15 +451,6 @@ function MapStack({ route, setIsInSwamp }) {
   useEffect(() => {
     setIsInSwamp(routeName === 'Swamp');
   }, [routeName, setIsInSwamp]);
-
-  // console.log("playerData.betrayer --> "+ playerData?.isBetrayer);
-
-  
-  
-  // const initialPlayerRoute = playerData?.isBetrayer  ? "Hollow Lost" : "Old School";
-
-  // console.log("initialPlayerRoute --> "+ initialPlayerRoute);
-  
 
   return (
     <MapStackNavigator.Navigator initialRouteName={"Old School"}>

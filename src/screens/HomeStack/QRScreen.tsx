@@ -40,7 +40,7 @@ function QRScreen({travelToLaboratory}) {
     <KaotikaBackground source={backgroundImage}>
         {playerData?.isBetrayer ? (
             <>
-            <NavigateButton label='Return to Hollow' screenName='BetrayerHollow' />
+            <NavigateButton label='Return to Hollow' screenName='Hollow Lost' />
             <LaboratoryQR />
         </>
         ) : (
