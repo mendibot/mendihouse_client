@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View, ImageBackground, Image } from 'react-native';
 import hollowBackground from '../assets/img/backgrounds/HollowLost.png';
 import NavigateButton from '../components/NavigateButton';
@@ -6,13 +6,15 @@ import { usePlayerData } from '../context/PlayerDataContext';
 import LabIcon from '../assets/icons/LaboratoryIcon.png';
 import KaotikaText from '../components/KaotikaText';
 import styled from 'styled-components';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 
 
 const HollowOfLost = () => {
    const { playerData } = usePlayerData() || {};
    const navigation = useNavigation();
-   
+   const route = useRoute();
+
    const handlePressHollow = () => {
     navigation.navigate('Laboratory Entrance');
    };
@@ -29,7 +31,7 @@ const HollowOfLost = () => {
                 </Container>
             )}
             
-            {playerData && !playerData?.isBetrayer && (
+            {playerData && route.name === "Hollow Lost" && (
                 <NavigateButton label="Return to Map" screenName="Map" />
             )}
         </View>

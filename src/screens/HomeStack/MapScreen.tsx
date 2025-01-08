@@ -45,27 +45,11 @@ const AcolyteStack = ({playerData}) => {
     navigation.navigate('Tower Entrance');
   };
 
-  const handlePressHollowOfLost = () => {
-    navigation.navigate('Hollow Lost');
-  }
-
-  const handlePressInnForgotten = () => {
-    navigation.navigate('Inn Forgotten');
-  }
-
   return (
     <>
       <Container style={styles.towerPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
-      </Container>
-      <Container style={styles.innForgottenPosition} onPress={handlePressInnForgotten} activeOpacity={0.7}>
-        <Image source={InnOfForgottenIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Inn of Forgotten</KaotikaText>
-      </Container>
-      <Container style={styles.hollowOfLostPosition} onPress={handlePressHollowOfLost} activeOpacity={0.7}>
-        <Image source={HollowLostIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Hollow of Lost</KaotikaText>
       </Container>
       <CommonLocations playerData={playerData} />
     </>
@@ -153,6 +137,14 @@ const CommonLocations = () => {
     navigation.navigate('Old School Dungeon');
   }
 
+  const handlePressHollowOfLost = () => {
+    navigation.navigate('Hollow Lost');
+  }
+
+  const handlePressInnForgotten = () => {
+    navigation.navigate('Inn Forgotten');
+  }
+
   return (
     <>
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
@@ -165,6 +157,14 @@ const CommonLocations = () => {
       <Container style={styles.swampPosition} onPress={handlePressSwamp} activeOpacity={0.7}>
         <Image source={SwampIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Swamp</KaotikaText>
+      </Container>
+      <Container style={styles.innForgottenPosition} onPress={handlePressInnForgotten} activeOpacity={0.7}>
+        <Image source={InnOfForgottenIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Inn of Forgotten</KaotikaText>
+      </Container>
+      <Container style={styles.hollowOfLostPosition} onPress={handlePressHollowOfLost} activeOpacity={0.7}>
+        <Image source={HollowLostIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Hollow of Lost</KaotikaText>
       </Container>
       {playerData.obituaryDiscovered && (
       <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
