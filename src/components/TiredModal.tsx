@@ -6,20 +6,24 @@ import KaotikaText from './KaotikaText';
 import KaotikaBackground from './KaotikaBackground';
 
 const Tired = () => {
+
   const { playerData } = usePlayerData() as {playerData: Player };
   const playerAttributes = playerData?.attributes;
   const playerDiseases = playerData?.diseases || [];
 
-
   const resistence = playerAttributes?.resistence;
 
-  const isTired = resistence === undefined || Number(resistence) <= 30;
+  const isTired = Number(resistence) <= 30;
 
   const hasEthazium = playerDiseases.some(
     (disease) => disease.name === 'Ethazium'
   );
 
   const showModal = isTired && !hasEthazium;
+
+  if(resistence === undefined){
+    return null;
+  }
 
 
   return (
