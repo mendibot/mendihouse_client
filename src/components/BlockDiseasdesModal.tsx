@@ -12,7 +12,7 @@ const DiseasesCurse = () => {
 
   const resistence = playerAttributes?.resistence;
 
-  const isTired = resistence === undefined || Number(resistence) <= 30;
+  const isTired = Number(resistence) <= 30;
 
   const hasEthazium = playerDiseases.some(
     (disease) => disease.name === 'Ethazium'
