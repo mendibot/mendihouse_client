@@ -361,6 +361,10 @@ function HomeStack({ navigation, route }) {
 function HollowOfLostStack() {
   return (
     <MapStackNavigator.Navigator initialRouteName="BetrayerHollow">
+
+
+<MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
+
       <MapStackNavigator.Screen
         name="BetrayerHollow"
         component={HollowOfLost}
@@ -393,8 +397,17 @@ function MapStack({ route, setIsInSwamp }) {
     setIsInSwamp(routeName === 'Swamp');
   }, [routeName, setIsInSwamp]);
 
+  // console.log("playerData.betrayer --> "+ playerData?.isBetrayer);
+
+  
+  
+  // const initialPlayerRoute = playerData?.isBetrayer  ? "Hollow Lost" : "Old School";
+
+  // console.log("initialPlayerRoute --> "+ initialPlayerRoute);
+  
+
   return (
-    <MapStackNavigator.Navigator initialRouteName="Old School">
+    <MapStackNavigator.Navigator initialRouteName={"Old School"}>
 
       <MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
 
