@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   obituaryPosition: {
     width: scale(150),
-    bottom: scale(200),
+    bottom: scale(15),
     left: scale(245),
   },
   innForgottenPosition: {
