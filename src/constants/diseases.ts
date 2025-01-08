@@ -18,7 +18,6 @@ export const otherDiseases: Disease[] = [
       "charisma": '-40%',
       "constitution": '-40%',
       "strength": '-40%',
-      "resistence": '-40%'
     }
   }, 
   {

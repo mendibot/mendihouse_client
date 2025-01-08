@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View, ImageBackground, Image } from 'react-native';
 import hollowBackground from '../assets/img/backgrounds/HollowLost.png';
 import NavigateButton from '../components/NavigateButton';

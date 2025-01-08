@@ -1,8 +1,10 @@
 import React from 'react';
-import { Modal, View, StyleSheet } from 'react-native';
+import { Modal, View, StyleSheet,ImageBackground } from 'react-native';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
+import { scale } from '../utils/scaling';
+import KaotikaBackground from './KaotikaBackground';
 
 const EthaziumCurse = () => {
   const { playerData } = usePlayerData() as {playerData: Player };
@@ -11,7 +13,6 @@ const EthaziumCurse = () => {
   const hasEthazium = playerDiseases.some(
     (disease) => disease.name === 'Ethazium'
   );
-  
 
   return (
     <Modal
@@ -19,9 +20,20 @@ const EthaziumCurse = () => {
       animationType="none"
       visible={hasEthazium}
     >
-      <View style={styles.overlay}>
-        <KaotikaText style={styles.title}>Ethazium curse!</KaotikaText>
-      </View>
+        <KaotikaBackground 
+        source={require('../assets/img/backgrounds/EthaziumCurse.png')} 
+      >
+      <View style={styles.container}>
+          <View style={styles.titleContainer}>
+            <KaotikaText style={styles.title}>Ethazium Curse!</KaotikaText>
+          </View>
+          <View style={styles.descriptionContainer}>
+            <KaotikaText style={styles.description}>
+              Until Mortimer heals you, the screen will remain blocked.
+            </KaotikaText>
+          </View>
+        </View>
+      </KaotikaBackground>
     </Modal>
   );
 };
@@ -29,15 +41,32 @@ const EthaziumCurse = () => {
 export default EthaziumCurse;
 
 const styles = StyleSheet.create({
-  overlay: {
+  container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    justifyContent: 'center',
+    justifyContent: 'space-between', 
     alignItems: 'center',
+    paddingVertical: scale(50), 
+  },
+  titleContainer: {
+    alignItems: 'center',
+  },
+  descriptionContainer: {
+    alignItems: 'center',
+    paddingHorizontal: scale(20), 
   },
   title: {
     fontSize: 50,
     textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: -1, height: 1 },
+    textShadowRadius: 10,
+  },
+  description: {
+    fontSize: 30,
+    textAlign: 'center',
+    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowOffset: { width: -1, height: 1 },
+    textShadowRadius: 10,
   },
 });
 

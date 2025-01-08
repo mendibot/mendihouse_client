@@ -70,7 +70,7 @@ const InnOfForgottenScreen: React.FC = () => {
       // return;
     }
 
-    if (playerData && !playerData.isBetrayer && gameState === 'initial') {
+    if (playerData && !playerData.isBetrayer && playerData.role === "ACOLYTE" && gameState === 'initial') {
       setShowInitialModal(true);
       Animated.timing(fadeAnim, {
         toValue: 1,
