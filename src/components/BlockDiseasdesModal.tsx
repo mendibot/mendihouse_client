@@ -5,9 +5,12 @@ import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
 
 const DiseasesCurse = () => {
-  const { playerData } = usePlayerData() as {playerData: Player };
+  const { playerData } = usePlayerData() as { playerData: Player };
   const playerDiseases = playerData?.diseases || [];
   const playerAttributes = playerData?.attributes;
+
+  console.log(playerDiseases);
+
 
   const resistence = playerAttributes?.resistence;
 
@@ -17,27 +20,41 @@ const DiseasesCurse = () => {
     (disease) => disease.name === 'Ethazium'
   );
 
+  const hasEpicWeakness = playerDiseases.some(
+    (disease) => disease.name === 'Epic Weakness'
+  );
 
-if (playerDiseases.length === 0 || isTired || hasEthazium) {
+  const hasPugridPlague = playerDiseases.some(
+    (disease) => disease.name === 'Putrid Plague'
+  );
+
+  const hasMedularApocalypse = playerDiseases.some(
+    (disease) => disease.name === 'Medular Apocalypse'
+  );
+
+  const hasDisease = hasEpicWeakness || hasPugridPlague || hasMedularApocalypse;
+
+
+  if (playerDiseases.length === 0 || isTired || hasEthazium) {
     return null;
   }
 
   return (
     <Modal
-    transparent
-    animationType="none"
-    visible={true}
-  >
-    <View style={styles.overlay}>
-    <KaotikaText style={styles.title}>You are sick!</KaotikaText>
-    <KaotikaText style={styles.diseases}>Diseases:</KaotikaText>
-      {playerDiseases.map((disease) => (
-        <KaotikaText key={disease._id} style={styles.diseases}>
-          {disease.name}
-        </KaotikaText>
-      ))}
-    </View>
-  </Modal>
+      transparent
+      animationType="none"
+      visible={hasDisease}
+    >
+      <View style={styles.overlay}>
+        <KaotikaText style={styles.title}>You are sick!</KaotikaText>
+        <KaotikaText style={styles.diseases}>Diseases:</KaotikaText>
+        {playerDiseases.map((disease) => (
+          <KaotikaText key={disease._id} style={styles.diseases}>
+            {disease.name}
+          </KaotikaText>
+        ))}
+      </View>
+    </Modal>
   );
 };
 
