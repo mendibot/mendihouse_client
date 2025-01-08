@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, StyleSheet } from 'react-native';
+import { Modal, View, StyleSheet,ImageBackground } from 'react-native';
 import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
@@ -8,9 +8,6 @@ const DiseasesCurse = () => {
   const { playerData } = usePlayerData() as { playerData: Player };
   const playerDiseases = playerData?.diseases || [];
   const playerAttributes = playerData?.attributes;
-
-  console.log(playerDiseases);
-
 
   const resistence = playerAttributes?.resistence;
 
@@ -45,6 +42,10 @@ const DiseasesCurse = () => {
       animationType="none"
       visible={hasDisease}
     >
+      <ImageBackground 
+        source={require('../assets/img/backgrounds/EthaziumCurse.png')} 
+        style={styles.background}
+      ></ImageBackground>
       <View style={styles.overlay}>
         <KaotikaText style={styles.title}>You are sick!</KaotikaText>
         <KaotikaText style={styles.diseases}>Diseases:</KaotikaText>
@@ -74,5 +75,12 @@ const styles = StyleSheet.create({
   diseases: {
     fontSize: 34,
     textAlign: 'center',
+  },
+  background: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
