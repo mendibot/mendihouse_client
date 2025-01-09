@@ -174,7 +174,7 @@ const VillainStack = () => {
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
-      </Container>scale
+      </Container>
 
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
         <Image source={HallIcon} style={styles.icon} />
