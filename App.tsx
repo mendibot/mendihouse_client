@@ -364,7 +364,7 @@ function HomeStack({ navigation, route }) {
 
 function HollowOfLostStack() {
   return (
-    <MapStackNavigator.Navigator initialRouteName="BetrayerHollow">
+    <MapStackNavigator.Navigator initialRouteName="Hollow Lost">
 
 
       <MapStackNavigator.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />
