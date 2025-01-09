@@ -12,11 +12,10 @@ import { useNavigation } from '@react-navigation/native';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaText from '../../components/KaotikaText';
 import Lottie from 'lottie-react-native';
-import { updatePlayerAttributes } from '../../api/api';
+import { updatePlayerAttributes, checkAcolyteHasCapturedAngelo, updatePlayerBetrayer } from '../../api/api';
 import AngeloCaptureSequence from '../../components/AngeloCapture';
 import { useAngeloCatchContext } from '../../context/AngeloCatch';
 import NavigateButton from '../../components/NavigateButton';
-import { checkAcolyteHasCapturedAngelo } from '../../api/api';
 import { scale } from '../../utils/scaling';
 import { useSocket } from '../../context/SocketContext';
 
@@ -124,7 +123,7 @@ const InnOfForgottenScreen: React.FC = () => {
 
     if (choice === 'accept') {
       try {
-        const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true });
+        const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true }); //updatePlayerBetrayer(playerData.email)
   
         if (result.success) {
           setPlayerData((prev) => ({

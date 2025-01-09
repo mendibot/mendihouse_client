@@ -3,7 +3,7 @@ import KaotikaText from "../../../components/KaotikaText";
 import KaotikaBackground from "../../../components/KaotikaBackground";
 import { usePlayerData } from "../../../context/PlayerDataContext";
 import { scale } from "../../../utils/scaling";
-import { StyleSheet, ToastAndroid } from "react-native";
+import { ToastAndroid } from "react-native";
 import { capitalizeFirstLetter } from "../../../utils/utils";
 import styled from "styled-components/native";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../../constants/constants";
@@ -65,13 +65,13 @@ const PlayerAttributes = () => {
           enabled={!isFullResistence}
           onPress={() => handleOpenRestModal()}
         >
-          <KaotikaText>Rest</KaotikaText>
+          <KaotikaText fontSize={25}>Rest</KaotikaText>
         </RestButton>
       )}
 
-      <KaotikaText style={styles.title}>{playerData?.nickname}</KaotikaText>
-      <KaotikaText style={[styles.text, {opacity:.9}]}>Role: {playerData?.role}</KaotikaText>
-      <KaotikaText >Level: {playerData.level}</KaotikaText>
+      <KaotikaText fontSize={55}>{playerData?.nickname}</KaotikaText>
+      <KaotikaText fontSize={40} style={{opacity:.9}}>Role: {playerData?.role}</KaotikaText>
+      <KaotikaText fontSize={30}>Level: {playerData.level}</KaotikaText>
 
       {renderAttributes(playerData?.attributes)}
 
@@ -82,7 +82,7 @@ const PlayerAttributes = () => {
 
 const renderAttributes = (attributes: Modifiers) => {
 
-  if (attributes === undefined) return (<KaotikaText style={styles.text}>Loading attributes...</KaotikaText>)
+  if (attributes === undefined) return (<KaotikaText style={{opacity: .6}}>Loading attributes...</KaotikaText>)
 
   const attributesArray = Object.keys(attributes) as (keyof Modifiers)[];
 
@@ -93,7 +93,7 @@ const renderAttributes = (attributes: Modifiers) => {
     let attributeValue = attributes[attribute];
     attributeValue = typeof attributeValue !== "number" ? 0 : attributeValue; 
     return (
-      <KaotikaText style={styles.text} key={attribute}>
+      <KaotikaText fontSize={40} style={{opacity: .6}} key={attribute}>
         {attributeText}: {attributeValue}
       </KaotikaText>
     )
@@ -134,14 +134,4 @@ const HeartImage = styled.Image`
   resize-mode: contain;
 `
 
-const styles = StyleSheet.create({
-  
-  text: {
-      fontSize: scale(35),
-      opacity: .6,
-  },
-  title: {
-    fontSize: scale(55),
-  }
-});
 export default PlayerAttributes;

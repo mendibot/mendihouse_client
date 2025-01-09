@@ -12,6 +12,7 @@ const Tired = () => {
   const playerDiseases = playerData?.diseases || [];
   const resistence = playerAttributes?.resistence;
   const isBetrayer = playerData?.isBetrayer
+  const role = playerData?.role;
 
   const isTired = Number(resistence) <= 30;
 
@@ -21,7 +22,7 @@ const Tired = () => {
 
   const showModal = isTired && !hasEthazium;
 
-  if(resistence === undefined || isBetrayer){
+  if(resistence === undefined || isBetrayer || role != 'ACOLYTE'){
     return null;
   }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
-import { scale } from '../utils/scaling';
+import { scale, verticalScale } from '../utils/scaling';
 import { StyleProp, TextStyle } from 'react-native';
 
 interface KaotikaTextProps {
@@ -17,7 +17,7 @@ const KaotikaText: React.FC<KaotikaTextProps> = ({ children, fontSize = 25, bold
   const fontFamily = bold ? 'kaotika-font-bold' : 'kaotika-font';
 
   return (
-    <Text style={[styles.textStyle, { fontFamily, fontSize: scale(fontSize), color, textShadowColor: color }, style]}>
+    <Text style={[styles.textStyle, { fontFamily, fontSize: verticalScale(fontSize), color, textShadowColor: color }, style]}>
       {children}
     </Text>
   );

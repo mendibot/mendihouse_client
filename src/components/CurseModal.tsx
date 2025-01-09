@@ -5,7 +5,7 @@ import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
-import { scale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling.tsx';
 import { useState } from 'react';
 import { SERVER_URL } from '@env';
 import { populateDiseases } from '../utils/player.tsx';   
@@ -97,11 +97,11 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
     
     <ModalBackground>
 
-			<FadeInView style={{flex:1, justifyContent: 'center', width: '80%'}}>
+			<FadeInView style={{justifyContent: 'center', width: '80%'}}>
 				
         <ModalContainer>
 
-          <KaotikaText fontSize={40} style={{paddingTop: 10}}>{`Curse ${playerData.nickname}`}</KaotikaText>
+          <KaotikaText fontSize={40}>{`Curse ${playerData.nickname}`}</KaotikaText>
 
           {selectedCurse ?
             (<KaotikaText fontSize={20}>Selected Disease: <KaotikaText fontSize={23} color='goldenrod'>{selectedCurseName}</KaotikaText></KaotikaText>)
@@ -116,7 +116,11 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
               renderItem={({ item }) => <DiseaseItem disease={item} selectedCurse={selectedCurse} setSelectedCurse={setSelectedCurse} playerDiseases={playerDiseases} nickname={playerData.nickname} />}
               keyExtractor={item => item._id} 
               persistentScrollbar={true}
-              numColumns={1}
+              numColumns={1}  
+              style={{
+                paddingVertical: verticalScale(10),
+                paddingHorizontal: scale(20)
+              }}
             />
 
           </DiseaseSelector>
@@ -176,7 +180,6 @@ const DiseaseItem: React.FC<DiseaseItem> = ({disease, selectedCurse, setSelected
   return (
     <TouchableOpacity
       onPress={() => handlePressCurse()}
-      style={{marginBottom: 5, marginTop: 5}}
       key={disease._id}
     >
       <KaotikaText
@@ -204,7 +207,6 @@ const parseDiseases = (diseases: Disease[] | undefined) => {
 // --------------------------------- //
 
 const DiseaseSelector = styled.View`
-  width: 80%;
   height: 45%;
   background: rgba(0, 0, 0, .5);
   border: 1px solid ${MAIN_BORDER_COLOR};
@@ -226,17 +228,14 @@ const ModalContainer = styled.View`
 	background: ${BLUE_BACKGROUND};
 	border: 1px solid ${MAIN_BORDER_COLOR};
 	border-radius: 5px;
-  padding: 10px;
   justify-content:center;
   align-items:center;
-  gap: ${scale(20)}px;
+  gap: ${verticalScale(20)}px;
 `
 const ButtonContainer = styled.View`
 	justify-content: center;
 	flex-direction: row;
-	margin-top: 20px;
-	margin-bottom: 20px;
-  gap: 20px;
+  gap: ${scale(20)}px;
 `
 
 const CustomButton = styled.TouchableOpacity<{disabled: boolean}>`
