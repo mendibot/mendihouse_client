@@ -77,7 +77,7 @@ const CommonLocations = () => {
   return (
     <Container style={styles.mapPosition} onPress={handlePressMap} activeOpacity={0.7}>
       <Image source={MapIcon} style={styles.icon} />
-      <KaotikaText style={styles.buttonText} color='black'>Open the Map</KaotikaText>
+      <KaotikaText style={styles.buttonText} color='white'>Open the Map</KaotikaText>
     </Container>
   )
 
@@ -113,12 +113,14 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   icon: {
-    width: 70,
-    height: 70,
+    width: scale(82),
+    height: scale(95),
+    resizeMode: 'contain',
   },
   buttonText: {
-    marginTop: 5,
-    textAlign: 'center'
+    color: '#fff',
+    fontSize: scale(23),
+    marginTop: scale(-10), 
   },
   laboratoryPosition: {
     position: 'absolute',

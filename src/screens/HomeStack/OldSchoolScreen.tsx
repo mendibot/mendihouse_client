@@ -8,7 +8,7 @@ import { scale } from '../../utils/scaling';
 import { useNavigation } from '@react-navigation/native';
 
 // -- CONTEXT -- //
-import {usePlayerData} from '../../context/PlayerDataContext';
+import { usePlayerData } from '../../context/PlayerDataContext';
 import KaotikaBackground from '../../components/KaotikaBackground';
 import { useLoading } from '../../context/LoadingContext';
 import { useMortimerNotificationContext } from '../../context/MortimerNotification';
@@ -22,25 +22,26 @@ const AlertIcon = require('../../assets/icons/AlertIcon.png');
 const CurseIcon = require('../../assets/icons/CurseRoomIcon.png');
 const CureIcon = require('../../assets/icons/CureRoomIcon.png');
 const EthaziumCurseIcon = require('../../assets/icons/EthaziumCurseRoomIcon.png');
+const OldSchoolDungeonIcon = require('../../assets/icons/Old_School_Dungeon.png')
 
 
 function OldSchoolScreen() {
-  
+
   const { loading } = useLoading();
-  const { playerData } = usePlayerData() || {}; 
+  const { playerData } = usePlayerData() || {};
   const role = playerData?.role;
-  
+
   if (loading) {
     return <CustomSpinner loading={loading} />;
   }
-  
+
   return (
     <KaotikaBackground source={backgroundImage}>
-      
+
       {/* <ReturnButton onPress={handleReturnButtonPress}>
         <KaotikaText>Open the Map</KaotikaText>
       </ReturnButton> */}
-    
+
       {role === 'ACOLYTE' && <AcolyteStack />}
       {role === 'MORTIMER' && <MortimerStack />}
       {role === 'VILLAIN' && <VillainStack />}
@@ -64,11 +65,24 @@ const CommonLocations = () => {
     navigation.navigate("Map");
   };
 
+
+  const handlePressOldSchoolDungeon = () => {
+    navigation.navigate('Old School Dungeon');
+  }
+
   return (
-    <Container style={styles.mapPosition} onPress={handlePressMap} activeOpacity={0.7}>
-      <Image source={MapIcon} style={styles.icon} />
-      <KaotikaText style={styles.buttonText} color='black'>Open the Map</KaotikaText>
-    </Container>
+    <>
+      <Container style={styles.mapPosition} onPress={handlePressMap} activeOpacity={0.7}>
+        <Image source={MapIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText} color='black'>Open the Map</KaotikaText>
+      </Container>
+
+      <Container style={styles.oldSchoolDungeonPosition} onPress={handlePressOldSchoolDungeon} activeOpacity={0.7}>
+        <Image source={OldSchoolDungeonIcon} style={styles.icon} />
+        <KaotikaText style={styles.buttonText}>Dungeon</KaotikaText>
+      </Container>
+    </>
+
   )
 
 }
@@ -100,7 +114,6 @@ const AcolyteStack = () => {
         <Image source={HallIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Ancient Hall Of Sages</KaotikaText>
       </Container>
-
     </>
   );
 }
@@ -262,8 +275,13 @@ const styles = StyleSheet.create({
   },
   laboratoryPosition: {
     width: scale(150),
-    bottom: scale(350),
+    bottom: scale(420),
     left: scale(50),
+  },
+  oldSchoolDungeonPosition: {
+    width: scale(150),
+    bottom: scale(130),
+    left: scale(225),
   },
   hallPosition: {
     width: scale(150),
@@ -301,19 +319,19 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#fff',
     fontSize: scale(23),
-    marginTop: scale(-10), 
+    marginTop: scale(-10),
   },
   alertDot: {
-    position: 'absolute',  
+    position: 'absolute',
     top: 3,
     right: 0,
-    width: 30,  
+    width: 30,
     height: 30,
-    borderRadius: 20, 
-    backgroundColor: 'red', 
+    borderRadius: 20,
+    backgroundColor: 'red',
   },
   iconContainer: {
-    position: 'relative', 
+    position: 'relative',
   },
 });
 
