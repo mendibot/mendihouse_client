@@ -6,13 +6,13 @@ import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
-import { scale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling.tsx';
 import CureModal from './CureModal.tsx';
 import { Modifiers } from '../interfaces/potions/Modifier.ts';
-import { capitalizeFirstLetter } from '../utils/utils.tsx';
+import { capitalizeFirstLetter, roundNumber } from '../utils/utils.tsx';
 import ConfirmationModal from './ConfirmationModal.tsx';
 import { SERVER_URL } from '@env';
-import { populateDiseases } from '../utils/player.tsx';
+import { populateDiseases } from '../utils/player.tsx'; 
 
 interface AcolyteDetailsModalProps {
   setSelectedPlayer: Function,
@@ -228,7 +228,9 @@ const renderAttributes = (attributes: Modifiers) => {
   return (
     attributesKeys.map((attribute => {
 
-      const value = attributes[attribute];
+      let value = attributes[attribute] || 0;
+      if (typeof value === "number") {value = roundNumber(value)}
+
       const attributeName = attribute?.split('_')
         .map((word) => capitalizeFirstLetter(word))
         .join(' ');
@@ -279,12 +281,12 @@ const ModalContainer = styled.View`
   padding: 10px;
   justify-content:center;
   align-items:center;
-  gap: ${scale(20)}px;
+  gap: ${verticalScale(20)}px;
 `
 const DiseaseContainer = styled.ScrollView`
   background: rgba(0,0,0,.5);
   border: 1px solid ${MAIN_BORDER_COLOR};
-  height: ${scale(80)}px;
+  height: ${verticalScale(80)}px;
   display: flex;
 `
 
@@ -322,12 +324,13 @@ const HealButtonContainer = styled.TouchableOpacity<{ enabled: boolean }>`
 
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
-	font-size: 25px;
+  color: ${BLUE_BACKGROUND};
+	font-size: ${verticalScale(25)}px;
 `
 
 const ButtonImage = styled.Image`
-  width: ${scale(50)}px;
-  height: ${scale(50)}px;
+  width: ${verticalScale(60)}px;
+  height: ${verticalScale(60)}px;
 `
 
 const styles = StyleSheet.create({
@@ -335,8 +338,8 @@ const styles = StyleSheet.create({
     width: '50%'
   },
   scrollViewContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(8),
   }
 });
 

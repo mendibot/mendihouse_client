@@ -6,7 +6,7 @@ import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
 import KaotikaText from "../../components/KaotikaText";
-import { scale } from "../../utils/scaling";
+import { scale, verticalScale } from "../../utils/scaling";
 import { MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components/native";
 import NavigateButton from "../../components/NavigateButton";
@@ -179,7 +179,7 @@ const Container = styled.View`
   background: rgba(35, 36, 40, .9);
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
-  margin-top: ${scale(10)}px;
+  margin-top: ${verticalScale(10)}px;
 `
 
 const ItemContainer = styled.TouchableOpacity`
@@ -190,20 +190,20 @@ const ItemContainer = styled.TouchableOpacity`
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px; 
   width: 100%;
-  gap: ${scale(20)}px;
-  margin-top: ${scale(10)}px;
-  margin-bottom: ${scale(10)}px;
+  gap: ${verticalScale(20)}px;
+  margin-top: ${verticalScale(10)}px;
+  margin-bottom: ${verticalScale(5)}px;
    
 `
 const Avatar = styled.Image`
-  width: ${scale(50)}px; 
-  height: ${scale(50)}px; 
-  borderRadius: ${scale(25)}px; 
+  width: ${verticalScale(55)}px; 
+  height: ${verticalScale(55)}px; 
+  border-radius: 99px;
 `
 
 const styles = StyleSheet.create({
   title: {
-    marginTop: scale(40),
+    marginTop: verticalScale(40),
   },
   flatList: {
     flex:1,

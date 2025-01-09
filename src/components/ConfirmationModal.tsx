@@ -2,7 +2,7 @@ import FadeInView from '../animations/FadeInView.tsx';
 import styled from 'styled-components/native';
 import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
-import { scale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling.tsx';
 import { ActivityIndicator } from 'react-native';
 import { ReactNode } from 'react';
 
@@ -84,13 +84,12 @@ const ModalContainer = styled.View`
   padding: 10px;
   justify-content:center;
   align-items:center;
-  gap: ${scale(20)}px;
+  gap: ${verticalScale(20)}px;
 `
 const ButtonContainer = styled.View`
 	justify-content: center;
 	flex-direction: row;
-	margin-top: 20px;
-	margin-bottom: 20px;
+  margin-bottom: ${verticalScale(20)}px;
   gap: 20px;
 `
 

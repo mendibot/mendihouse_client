@@ -4,7 +4,7 @@ import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { Player } from '../../interfaces/Player.ts';
-import { scale } from '../../utils/scaling.tsx';
+import { scale, verticalScale } from '../../utils/scaling.tsx';
 import { useState } from 'react';
 import { SERVER_URL } from '@env';
 import { ActivityIndicator, ToastAndroid } from 'react-native';
@@ -69,8 +69,8 @@ const RestModal: React.FC<DiseasesModalProps> = ({setModalShown}) => {
 				
 				<ModalContainer>
 
-					<KaotikaText fontSize={45} style={{paddingTop: 10}}>Take a rest</KaotikaText>
-					<KaotikaText fontSize={28} style={{padding: scale(20)}} color='darkgray'>You are a little tired. Why don't you take a rest to gain resistence?</KaotikaText>
+					<KaotikaText fontSize={45} style={{paddingTop: verticalScale(10)}}>Take a rest</KaotikaText>
+					<KaotikaText fontSize={28} style={{padding: verticalScale(20)}} color='darkgray'>You are a little tired. Why don't you take a rest to gain resistence?</KaotikaText>
 
 					<ButtonContainer>
 
@@ -128,8 +128,7 @@ const ButtonContainer = styled.View`
 	justify-content: center;
 	gap: ${scale(30)}px;
 	flex-direction: row;
-	margin-top: ${scale(20)}px;
-	margin-bottom: ${scale(20)}px;
+	margin-bottom: ${verticalScale(20)}px;
 	position: relative;
 `
 
@@ -141,7 +140,8 @@ const CustomButton = styled.TouchableOpacity`
 `
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
-	font-size: ${scale(25)}px;
+	font-size: ${verticalScale(25)}px;   
+	color: ${BLUE_BACKGROUND};
 `
 
 

@@ -6,7 +6,7 @@ import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
 import KaotikaText from "../../components/KaotikaText";
-import { scale } from "../../utils/scaling";
+import { scale, verticalScale } from "../../utils/scaling";
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from "../../constants/constants";
 import styled from "styled-components/native";
 import NavigateButton from "../../components/NavigateButton";
@@ -75,7 +75,7 @@ export default function EthaziumCurseScreen() {
   const openModal = () => {
     setModalContent(
       <>
-        <KaotikaText fontSize={28} style={{paddingTop: 10}}>Are you sure you want to curse with <KaotikaText fontSize={30} color="slateblue">Ethazium</KaotikaText> to the following acolytes?</KaotikaText>
+        <KaotikaText fontSize={28} style={{paddingTop: verticalScale(10)}}>Are you sure you want to curse with <KaotikaText fontSize={30} color="slateblue">Ethazium</KaotikaText> to the following acolytes?</KaotikaText>
         <FlatList 
           data={getNicksByEmail(selectedPlayers, acolytes)}
           renderItem={({item}) => <KaotikaText color='darkgray' fontSize={25}>{item}</KaotikaText>}
@@ -95,7 +95,7 @@ export default function EthaziumCurseScreen() {
 
       setModalContent(
         <>
-          <KaotikaText fontSize={28} style={{paddingTop: 10}}>Cursing the following acolytes...</KaotikaText>
+          <KaotikaText fontSize={28} style={{paddingTop: verticalScale(10)}}>Cursing the following acolytes...</KaotikaText>
           <FlatList 
             data={getNicksByEmail(selectedPlayers, acolytes)}
             renderItem={({item}) => <KaotikaText color='darkgray' fontSize={25}>{item}</KaotikaText>}
@@ -333,8 +333,8 @@ const Container = styled.View<{height?: string}>`
   background: rgba(35, 36, 40, .9);
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px;
-  margin-top: ${scale(10)}px;
-  padding: ${scale(10)}px;
+  margin-top: ${verticalScale(10)}px;
+  padding: ${verticalScale(10)}px;
   justify-content: center;
   align-items:center;
 `
@@ -344,16 +344,16 @@ const ItemContainer = styled.TouchableOpacity<{isSelected: boolean}>`
   flex-direction: row;
   align-items:center;
   justify-content:center;
-  padding: ${scale(7)}px;
+  padding: ${verticalScale(7)}px;
   border-radius: 5px; 
   width: 100%;
-  gap: ${scale(20)}px;
-  margin-top: ${scale(3)}px;
-  margin-bottom: ${scale(3)}px;
+  gap: ${verticalScale(20)}px;
+  margin-top: ${verticalScale(3)}px;
+  margin-bottom: ${verticalScale(3)}px;
 `
 const Avatar = styled.Image`
-  width: ${scale(45)}px; 
-  height: ${scale(45)}px; 
+  width: ${verticalScale(55)}px; 
+  height: ${verticalScale(55)}px; 
   border-radius: 99px; 
 `
 const AvatarsContainer = styled.View`
@@ -368,7 +368,7 @@ const AvatarsContainer = styled.View`
 
 const CustomButton = styled.TouchableOpacity<{enabled: boolean}>`
   opacity: ${props => props.enabled ? '1' : '.5'};
-	background: ${MAIN_BORDER_COLOR};
+	background: ${MAIN_BORDER_COLOR}; 
 	justify-content:center;
 	padding: 2%;
 	border-radius: 5px;
@@ -377,12 +377,13 @@ const CustomButton = styled.TouchableOpacity<{enabled: boolean}>`
 `
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
-	font-size: ${scale(25)}px;
+	font-size: ${verticalScale(25)}px;
   text-align:center;
+  color: ${BLUE_BACKGROUND};
 `
 
 const styles = StyleSheet.create({
   title: {
-    marginTop: scale(40),
+    marginTop: verticalScale(40),
   },
 });
