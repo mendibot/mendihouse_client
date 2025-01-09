@@ -76,7 +76,7 @@ import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIs
 import { savePlayerRole } from './src/utils/player.tsx';
 import HollowOfLost from './src/screens/HollowLostScreen.tsx';
 
-import EthaziumCurse from './src/components/EthaziumCourse.tsx';
+import EthaziumCurse from './src/components/EthaziumCurse.tsx';
 
 // -- IMAGES -- //
 const rocksImage = require('./src/assets/img/Rocks.png');
