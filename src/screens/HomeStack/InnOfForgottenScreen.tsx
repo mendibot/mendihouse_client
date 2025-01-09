@@ -123,7 +123,7 @@ const InnOfForgottenScreen: React.FC = () => {
 
     if (choice === 'accept') {
       try {
-        const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true }); //updatePlayerBetrayer
+        const result = await updatePlayerAttributes(playerData.email, { isBetrayer: true }); //updatePlayerBetrayer(playerData.email)
   
         if (result.success) {
           setPlayerData((prev) => ({
