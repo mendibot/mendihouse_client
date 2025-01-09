@@ -86,9 +86,10 @@ export const toggleLaboratoryEntrance = async (email:string, setPlayerData: Func
 
     if (newPlayerResponse.ok) {
       console.log('[toggleLaboratoryEntrance()] Villain isInsideLab toggled correctly.');
+      console.log("CAMBIO AQUI: " + JSON.stringify(newPlayerData));
       setPlayerData((prevPlayerData: Player) => ({
         ...prevPlayerData,
-        isInsideLab: newPlayerData.isInsideLab,
+        isInsideLab: newPlayerData.data.isInsideLab,
       }));
     } else {
       const errorMessage = newPlayerData.data.error || 'Failed to update player in MongoDB.';
