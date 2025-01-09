@@ -11,7 +11,8 @@ const DiseasesCurse = () => {
   const playerAttributes = playerData?.attributes;
   const resistence = playerAttributes?.resistence;
   const isBetrayer = playerData?.isBetrayer
- 
+  const role = playerData?.role;
+
   const isTired = Number(resistence) <= 30;
 
   const hasEthazium = playerDiseases.some(
@@ -33,7 +34,7 @@ const DiseasesCurse = () => {
   const hasDisease = hasEpicWeakness || hasPugridPlague || hasMedularApocalypse;
 
 
-  if (playerDiseases.length === 0 || isTired || hasEthazium || isBetrayer) {
+  if (playerDiseases.length === 0 || isTired || hasEthazium || isBetrayer || role != 'ACOLYTE') {
     return null;
   }
 
