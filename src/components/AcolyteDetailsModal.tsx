@@ -28,7 +28,7 @@ interface ButtonProps {
 
 interface HealButtonProps {
   text: string,
-  source: ImageSourcePropType,
+  source?: ImageSourcePropType,
   onPress: Function,
   enabled: boolean
 }
@@ -37,7 +37,8 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
   const [cureModalShown, setCureModalShown] = useState<boolean>(false);
   const [ethaziumModalShown, setEthaziumModalShown] = useState<boolean>(false);
-  const [healEthaziumLoading, setHealEthaziumLoading] = useState<boolean>(false);
+  const [poulticeModalShown, setPoulticeModalShown] = useState<boolean>(false);
+  const [modalLoading, setModalLoading] = useState<boolean>(false);
 
   const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
   const suffersDisease = selectedPlayer.diseases.length > 0;
@@ -59,11 +60,61 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
     }
   }
 
+  const handleApplyPulticePress = () => {
+    if (selectedPlayer.attributes.resistence !== 100) {
+      setPoulticeModalShown(true)
+    } else {
+      ToastAndroid.show("Player has full resistence.", ToastAndroid.LONG)
+    }
+  } 
+
+  const applyPoultice = async () => {
+
+		try {
+
+      setModalLoading(true);
+
+      console.log(`Appling poultice to ${selectedPlayer.nickname}.`)
+      
+      const reponse = await fetch(`${SERVER_URL}/api/players/rest`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({email: selectedPlayer.email}),
+      });
+
+      // Parse response
+      const reponseJson = await reponse.json();
+
+      if (reponseJson.status === "OK") { 
+
+        let {restedPlayer} = reponseJson as {restedPlayer: Player};
+        restedPlayer = await populateDiseases(restedPlayer);
+				setSelectedPlayer(restedPlayer);
+ 
+        ToastAndroid.show(`${restedPlayer.nickname}'s resistence has been set to 100`, ToastAndroid.LONG);
+      }
+
+      if (reponseJson.status === "FAILED") {
+        ToastAndroid.show(reponseJson.message, ToastAndroid.LONG);
+      }
+
+    } catch (error) {   
+      if (error instanceof Error) {      
+        ToastAndroid.show(error.message, ToastAndroid.LONG);
+      }
+    } finally {
+      setModalLoading(false);
+			setPoulticeModalShown(false);
+    }
+	}
+   
   const cureEthazium = async () => {
 
     try {
 
-      setHealEthaziumLoading(true);
+      setModalLoading(true);
 
       console.log(`Healing ${selectedPlayer.email}`)
 
@@ -107,7 +158,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
         ToastAndroid.show(error.message, ToastAndroid.LONG);
       }
     } finally {
-      setHealEthaziumLoading(false);
+      setModalLoading(false);
       setEthaziumModalShown(false);
     }
 
@@ -130,9 +181,20 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
           setModalShown={setEthaziumModalShown}
           confirmFunction={() => { cureEthazium() }}
           rejectFunction={() => { setEthaziumModalShown(false) }}
-          loading={healEthaziumLoading}
+          loading={modalLoading}
         >
           <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>Are you sure you want to heal from Ethazium curse?</KaotikaText>
+        </ConfirmationModal>
+      )}
+
+      {poulticeModalShown && (
+        <ConfirmationModal
+          setModalShown={setPoulticeModalShown}
+          confirmFunction={() => { applyPoultice() }}
+          rejectFunction={() => { setPoulticeModalShown(false) }}
+          loading={false}
+        >
+          <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>Are you sure you want to restore player's resistence completely?</KaotikaText>
         </ConfirmationModal>
       )}
 
@@ -147,6 +209,12 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
             <AttributesContainer>
               {renderAttributes(selectedPlayer.attributes)}
             </AttributesContainer>
+
+            <HealButton
+              text='Apply Poultice'
+              onPress={() => handleApplyPulticePress()}
+              enabled={selectedPlayer.attributes.resistence !== 100}
+            />
 
             {!suffersDisease ?
               <KaotikaText fontSize={30} color='lightgray'>Does not suffer any disease.</KaotikaText>
@@ -210,7 +278,7 @@ const Button: React.FC<ButtonProps> = ({ text, onPress, enabled }) => {
 const HealButton: React.FC<HealButtonProps> = ({ text, source, onPress, enabled }) => {
   return (
     <HealButtonContainer enabled={enabled} onPress={() => onPress()}>
-      <ButtonImage source={source} />
+      {source && <ButtonImage source={source} />}
       <KaotikaText fontSize={20} color='white'>{text}</KaotikaText>
     </HealButtonContainer>
   );
