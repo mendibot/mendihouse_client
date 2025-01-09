@@ -14,7 +14,6 @@ const OldSchoolIcon = require('../../assets/icons/HouseIcon.png');
 const ObituaryIcon = require('../../assets/icons/ObituaryIcon.png');
 const HollowLostIcon = require('../../assets/icons/Hollow_of_Lost.png');
 const InnOfForgottenIcon = require('../../assets/icons/Inn_of_Forgotten.png')
-const OldSchoolDungeonIcon = require('../../assets/icons/Old_School_Dungeon.png')
 const AlertIcon = require('../../assets/icons/AlertIcon.png');
 
 const MapScreen = () => {
@@ -133,9 +132,6 @@ const CommonLocations = () => {
   const handlePressObituary = () => {
     navigation.navigate('Obituary Entrance');
   }
-  const handlePressOldSchoolDungeon = () => {
-    navigation.navigate('Old School Dungeon');
-  }
 
   const handlePressHollowOfLost = () => {
     navigation.navigate('Hollow Lost');
@@ -175,10 +171,6 @@ const CommonLocations = () => {
         <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>
       </Container>
       )}
-      <Container style={styles.oldSchoolDungeonPosition} onPress={handlePressOldSchoolDungeon} activeOpacity={0.7}>
-        <Image source={OldSchoolDungeonIcon} style={styles.icon} />
-        <KaotikaText style={styles.buttonText}>Old School Dungeon</KaotikaText>
-      </Container>
     </>
   );
 
@@ -206,38 +198,33 @@ const styles = StyleSheet.create({
   },
   oldSchoolPosition: {
     width: scale(90),
-    bottom: scale(210),
-    right: scale(130),
+    bottom: scale(30),
+    left: scale(245),
   },
   towerPosition: {
     width: scale(90),
-    bottom: scale(350),
-    right: scale(245),
+    bottom: scale(65),
+    left: scale(75),
   },
   swampPosition: {
     width: scale(90),
-    bottom: scale(350),
-    left: scale(245),
+    bottom: scale(250),
+    left: scale(275),
   },
   obituaryPosition: {
     width: scale(150),
-    bottom: scale(15),
-    left: scale(245),
+    bottom: scale(370),
+    left: scale(215),
   },
   innForgottenPosition: {
     width: scale(120),
     bottom: scale(200),
-    left: scale(15),
+    left: scale(155),
   },
   hollowOfLostPosition: {
     width: scale(150),
-    bottom: scale(30),
-    left: scale(15),
-  },
-  oldSchoolDungeonPosition: {
-    width: scale(150),
-    bottom: scale(180),
-    left: scale(250),
+    bottom: scale(370),
+    left: scale(25),
   },
   icon: {
     width: scale(82),

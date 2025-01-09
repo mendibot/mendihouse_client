@@ -14,7 +14,7 @@ function AngeloDungeonScreen() {
 
   return (
     <KaotikaBackground source={backgroundImage}>
-      <NavigateButton label='Return to Map' screenName='Map' />
+      <NavigateButton label='Return to Old School' screenName='Old School' />
       
       <View style={styles.container}>
         {playerData.angeloInDungeon && (
