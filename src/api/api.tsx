@@ -86,7 +86,6 @@ export const toggleLaboratoryEntrance = async (email:string, setPlayerData: Func
 
     if (newPlayerResponse.ok) {
       console.log('[toggleLaboratoryEntrance()] Villain isInsideLab toggled correctly.');
-      console.log("CAMBIO AQUI: " + JSON.stringify(newPlayerData));
       setPlayerData((prevPlayerData: Player) => ({
         ...prevPlayerData,
         isInsideLab: newPlayerData.data.isInsideLab,
