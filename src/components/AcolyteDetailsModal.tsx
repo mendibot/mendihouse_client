@@ -192,7 +192,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
           setModalShown={setPoulticeModalShown}
           confirmFunction={() => { applyPoultice() }}
           rejectFunction={() => { setPoulticeModalShown(false) }}
-          loading={false}
+          loading={modalLoading}
         >
           <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>Are you sure you want to restore player's resistence completely?</KaotikaText>
         </ConfirmationModal>
