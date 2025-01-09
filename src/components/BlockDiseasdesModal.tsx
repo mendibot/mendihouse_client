@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 10,
   },
   diseasesTitle: {
-    fontSize: 40,
+    fontSize: 50,
     textAlign: 'center',
     marginBottom: 10, 
     textShadowColor: 'rgba(0, 0, 0, 0.75)',
