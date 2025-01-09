@@ -281,6 +281,39 @@ export const updatePlayerAttributes = async (email: string, attributes) => {
   }
 };
 
+export const updatePlayerBetrayer = async (email: string) => {
+  try {
+    console.log("----------UPDATE BETRAYER--------------");
+    
+    if (!email) {
+      throw new Error('No email provided for update.');
+    }
+
+    const encodedEmail = encodeURIComponent(email); // Encode email for URL safety like ñ or special character
+    const response = await fetch(`${SERVER_URL_OSKAR}/api/players/attributes/${encodedEmail}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      }
+      // body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    return { success: true, data };
+    
+  } catch (error) {
+    console.error('Error while updating player betrayer:', error);
+    return { 
+      success: false,
+      error: error instanceof Error ? error.message : 'Network error or server issue'
+    };
+  }
+}
+
 export const checkAcolyteHasCapturedAngelo = async () => {
   console.log('========== CHECK IF ANY ACOLYTE HAS CAPTURED ANGELO ==========');
   try {

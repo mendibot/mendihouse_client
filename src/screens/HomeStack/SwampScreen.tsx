@@ -485,12 +485,12 @@ const SwampScreen = ({ navigation }) => {
         >
 
          {/* Current Player Marker */}
-         {playerData?.role === "ACOLYTE" && (
+         {playerData?.role === "ACOLYTE" && !playerData?.isBetrayer && (
           <PlayerMarker key={playerData.email} player={userDataRef.current} />
         )}
 
         {/* Player Markers */}
-        {players.filter(player => player?.role === "ACOLYTE").map((player) =>
+        {players.filter(player => player?.role === "ACOLYTE" && !player?.isBetrayer).map((player) =>
           <PlayerMarker key={player.email} player={player} />
         )}
 
