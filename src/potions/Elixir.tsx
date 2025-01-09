@@ -24,7 +24,7 @@ export default class Elixir extends Potion {
         this.value = 0;
         this.description = "This is an elixir!!!!";
         this.image = "/images/equipment/potions/enhancer/enhancer_"+ (Math.floor(Math.random()*3) + 1) +".png";
-        this.min_lvl = 0;
+        this.min_lvl = 1;
     }
 
     static create(ingredients, attribute: string) {

@@ -20,7 +20,7 @@ export default class Stench extends Potion {
         this.value = 0;
         this.description = "This is an stench!!!!";
         this.image = "/images/equipment/potions/healing/healing_"+ (Math.floor(Math.random()*3) + 1) +".png";
-        this.min_lvl = 0;
+        this.min_lvl = 1;
     }
 
     static create(ingredients: []) {

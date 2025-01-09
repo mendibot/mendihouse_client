@@ -22,7 +22,7 @@ export default class Venom extends Potion {
         this.value = 0;
         this.description = "This is a venom!!!!";
         this.image = "/images/equipment/potions/enhancer/enhancer_"+ (Math.floor(Math.random()*3) + 1) +".png";
-        this.min_lvl = 0;
+        this.min_lvl = 1;
     }
 
     static create(ingredients, attribute: string) {
