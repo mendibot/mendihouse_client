@@ -9,10 +9,15 @@ import KaotikaBackground from './KaotikaBackground';
 const EthaziumCurse = () => {
   const { playerData } = usePlayerData() as {playerData: Player };
   const playerDiseases = playerData?.diseases || [];
+  const isBetrayer = playerData?.isBetrayer
 
   const hasEthazium = playerDiseases.some(
     (disease) => disease.name === 'Ethazium'
   );
+
+  if(isBetrayer){
+    return null;
+  }
 
   return (
     <Modal
