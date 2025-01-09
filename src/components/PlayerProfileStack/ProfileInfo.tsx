@@ -11,8 +11,8 @@ export default function ProfileInfo({info, label}) {
 
     return (
         <Container width={width}> 
-            <KaotikaText style={styles.label}>{label}</KaotikaText> 
-            <KaotikaText style={styles.info}>{info}</KaotikaText> 
+            <KaotikaText fontSize={20}>{label}</KaotikaText> 
+            <KaotikaText fontSize={25}>{info}</KaotikaText> 
         </Container>
     );
 }
@@ -25,13 +25,3 @@ const Container = styled.View`
     justify-content:center;
     align-items:center;
 `
-
-// 🡇 ADJUST THE FONT SIZES TO BE RESPONSIVE!  
-const styles = StyleSheet.create({
-    label: {
-        fontSize: 20,
-    },
-    info: {
-        fontSize: 22,
-    }
-})

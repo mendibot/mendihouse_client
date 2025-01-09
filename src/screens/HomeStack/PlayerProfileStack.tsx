@@ -3,7 +3,7 @@ import { usePlayerData } from "../../context/PlayerDataContext";
 import styled from "styled-components";
 import KaotikaText from "../../components/KaotikaText";
 import { CONTAINER_TYPES, MAIN_BORDER_COLOR } from '../../constants/constants.tsx';
-import { scale } from "../../utils/scaling.tsx";
+import { scale, verticalScale } from "../../utils/scaling.tsx";
 
 // Tabs
 import PlayerAttributes from "./PlayerProfileStack/PlayerAttributes";
@@ -65,7 +65,7 @@ const TabButton = ({isSelected, onPress, text}) => {
 
 const TabContainer = styled.View`
 	width:100%;
-	height: ${scale(50)}px;
+	height: ${verticalScale(50)}px;
 	flex-wrap: wrap;
 	flex-direction: row;
 `
