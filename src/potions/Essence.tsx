@@ -7,12 +7,20 @@ import Potion from "./Potion";
 export default class Essence extends Potion {
 
   type: string;
+  value: number;
+  image: string;
+  min_lvl: number;
+  description: string;
 
   // Constructor de la clase Essence que hereda de Potion
   constructor(name: string, modifier: Modifiers) {
     // Pasar los parametros a la clase padre
     super(name, modifier);
-    this.type = "Essence";
+    this.type = "essence";
+    this.value = 0;
+    this.description = "This is an essence!!!!";
+    this.image = "/images/equipment/potions/healing/healing_"+ (Math.floor(Math.random()*3) + 1) +".png";
+    this.min_lvl = 0;
   }
 
   static create(ingredients: []) {

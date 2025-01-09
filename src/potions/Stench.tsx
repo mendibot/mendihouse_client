@@ -7,12 +7,20 @@ import Potion from "./Potion";
 export default class Stench extends Potion {
 
     type: string;
+    value: number;
+    image: string;
+    min_lvl: number;
+    description: string;
 
     // Constructor de la clase Stench que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
-        this.type = "Stench";
+        this.type = "stench";
+        this.value = 0;
+        this.description = "This is an stench!!!!";
+        this.image = "/images/equipment/potions/healing/healing_"+ (Math.floor(Math.random()*3) + 1) +".png";
+        this.min_lvl = 0;
     }
 
     static create(ingredients: []) {

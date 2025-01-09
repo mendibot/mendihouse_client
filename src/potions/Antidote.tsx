@@ -8,12 +8,20 @@ import Potion from "./Potion";
 export default class Antidote extends Potion {
 
     type: string;
+    value: number;
+    image: string;
+    min_lvl: number;
+    description: string;
 
     // Constructor de la clase Antidote que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
-        this.type = "Antidote";
+        this.type = "antidote";
+        this.value = 0;
+        this.description = "This is an antidote!!!";
+        this.image = "/images/equipment/potions/antidote/antidote_"+ (Math.floor(Math.random()*3) + 1) +".png";
+        this.min_lvl = 1;
     }
 
     static create(disease: Disease) {

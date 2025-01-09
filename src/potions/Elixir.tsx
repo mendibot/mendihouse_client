@@ -9,6 +9,10 @@ export default class Elixir extends Potion {
     // Elementos propiios que contiene la clase Elixir
     duration: number;
     type: string;
+    value: number;
+    image: string;
+    min_lvl: number;
+    description: string;
 
     // Constructor de la clase Elixir que hereda de Potion
     constructor(name: string, modifier: Modifiers, duration: number) {
@@ -16,7 +20,11 @@ export default class Elixir extends Potion {
         super(name, modifier);
         // Añadir los parametros propios de la clase
         this.duration = duration;
-        this.type = "Elixir";
+        this.type = "elixir";
+        this.value = 0;
+        this.description = "This is an elixir!!!!";
+        this.image = "/images/equipment/potions/enhancer/enhancer_"+ (Math.floor(Math.random()*3) + 1) +".png";
+        this.min_lvl = 0;
     }
 
     static create(ingredients, attribute: string) {

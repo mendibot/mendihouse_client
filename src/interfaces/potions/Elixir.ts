@@ -6,4 +6,8 @@ export interface Elixir {
     modifiers: Modifiers,
     duration: number,
     type: string,
+    value: number,
+    image: string,
+    min_lvl: number,
+    description: string,
 }
