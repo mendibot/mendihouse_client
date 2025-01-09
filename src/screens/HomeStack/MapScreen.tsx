@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { usePlayerData } from '../../context/PlayerDataContext';
 import { useMortimerNotificationContext } from '../../context/MortimerNotification';
 import styled from 'styled-components';
-import { scale } from '../../utils/scaling';
+import { scale, verticalScale } from '../../utils/scaling';
 
 const backgroundImage = require('../../assets/img/backgrounds/Map.png');
 const TowerIcon = require('../../assets/icons/TowerIcon.png');
@@ -182,10 +182,9 @@ const CommonLocations = () => {
 
 
 const Container = styled.TouchableOpacity`
-  width: 82px;
-  height: 95px;
+  width: ${verticalScale(82)}px;
+  height: ${verticalScale(95)}px;
   position: absolute;
-  backgroundColor: transparent;
   justifyContent: center;
   alignItems: center;
   opacity: 1;
@@ -198,43 +197,42 @@ const styles = StyleSheet.create({
   },
   oldSchoolPosition: {
     width: scale(90),
-    bottom: scale(30),
+    bottom: verticalScale(80),
     left: scale(245),
   },
   towerPosition: {
     width: scale(90),
-    bottom: scale(65),
+    bottom: verticalScale(65),
     left: scale(75),
   },
   swampPosition: {
     width: scale(90),
-    bottom: scale(250),
+    bottom: verticalScale(320),
     left: scale(275),
   },
   obituaryPosition: {
     width: scale(150),
-    bottom: scale(370),
+    bottom: verticalScale(370),
     left: scale(215),
   },
   innForgottenPosition: {
     width: scale(120),
-    bottom: scale(200),
+    bottom: verticalScale(260),
     left: scale(155),
   },
   hollowOfLostPosition: {
     width: scale(150),
-    bottom: scale(370),
+    bottom: verticalScale(470),
     left: scale(25),
   },
   icon: {
-    width: scale(82),
-    height: scale(95),
+    width: verticalScale(82),
+    height: verticalScale(95),
     resizeMode: 'contain',
   },
   buttonText: {
     color: '#fff',
-    fontSize: scale(23),
-    marginTop: scale(-10), 
+    marginTop: verticalScale(-10), 
   },
   alertDot: {
     position: 'absolute',  
@@ -246,9 +244,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'red', 
   },
   alertIcon: {
-    width: scale(41),
-    height: scale(47),
-    marginBottom: scale(-40),
+    width: verticalScale(41),
+    height: verticalScale(47),
+    marginBottom: verticalScale(-40),
     marginLeft: scale(50),
     resizeMode: 'contain',
     zIndex: 10,

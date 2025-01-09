@@ -4,7 +4,7 @@ import CustomSpinner from '../../components/CustomSpinner';
 import KaotikaText from '../../components/KaotikaText';
 import styled from 'styled-components/native';
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from '../../constants/constants';
-import { scale } from '../../utils/scaling';
+import { scale, verticalScale } from '../../utils/scaling';
 import { useNavigation } from '@react-navigation/native';
 
 // -- CONTEXT -- //
@@ -174,7 +174,7 @@ const VillainStack = () => {
       <Container style={styles.laboratoryPosition} onPress={handlePressTower} activeOpacity={0.7}>
         <Image source={LaboratoryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText} color='black'>Laboratory</KaotikaText>
-      </Container>
+      </Container>scale
 
       <Container style={styles.hallPosition} onPress={handlePressHall} activeOpacity={0.7}>
         <Image source={HallIcon} style={styles.icon} />
@@ -254,8 +254,8 @@ const ReturnButton = styled.TouchableOpacity`
 
 
 const Container = styled.TouchableOpacity`
-  width: 82px;
-  height: 95px;
+  width: ${scale(82)}px;
+  height: ${verticalScale(95)}px;
   position: absolute;
   backgroundColor: transparent;
   justifyContent: center;
@@ -270,55 +270,54 @@ const styles = StyleSheet.create({
   },
   mapPosition: {
     width: scale(150),
-    bottom: scale(40),
+    bottom: verticalScale(40),
     left: scale(112),
   },
   laboratoryPosition: {
     width: scale(150),
-    bottom: scale(420),
+    bottom: verticalScale(450),
     left: scale(50),
   },
   oldSchoolDungeonPosition: {
     width: scale(150),
-    bottom: scale(130),
+    bottom: verticalScale(130),
     left: scale(225),
   },
   hallPosition: {
     width: scale(150),
-    bottom: scale(340),
+    bottom: verticalScale(340),
     left: scale(205),
   },
   cursePosition: {
     width: scale(150),
-    bottom: scale(180),
+    bottom: verticalScale(180),
     left: scale(35),
   },
   curePosition: {
     width: scale(150),
-    bottom: scale(180),
+    bottom: verticalScale(180),
     left: scale(35),
   },
   ethaziumCursePosition: {
     width: scale(150),
-    bottom: scale(180),
+    bottom: verticalScale(280),
     left: scale(35),
   },
   icon: {
-    width: scale(82),
-    height: scale(95),
+    width: verticalScale(82),
+    height: verticalScale(95),
     resizeMode: 'contain',
   },
   alertIcon: {
-    width: scale(41),
-    height: scale(47),
-    marginBottom: scale(-45),
+    width: verticalScale(41),
+    height: verticalScale(47),
+    marginBottom: verticalScale(-45),
     marginLeft: scale(50),
     resizeMode: 'contain',
     zIndex: 10,
   },
   buttonText: {
     color: '#fff',
-    fontSize: scale(23),
     marginTop: scale(-10),
   },
   alertDot: {
