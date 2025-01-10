@@ -141,7 +141,7 @@ const CustomButton = styled.TouchableOpacity`
 const ButtonText = styled.Text`
 	font-family: kaotika-font-bold;
 	font-size: ${verticalScale(25)}px;   
-	color: ${BLUE_BACKGROUND};
+	color: white;
 `
 
 
