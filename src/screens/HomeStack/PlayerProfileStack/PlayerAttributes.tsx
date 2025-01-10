@@ -11,6 +11,7 @@ import DiseasesModal from "../../../components/PlayerProfileStack/DiseasesModal"
 import RestModal from "../../../components/PlayerProfileStack/RestModal";
 import { Modifiers } from "../../../interfaces/potions/Modifier";
 import { Player } from "../../../interfaces/Player";
+import React from "react";
 
 const backgroundImage = require('../../../assets/img/backgrounds/HomeBackground.png');
 
@@ -20,12 +21,12 @@ const PlayerAttributes = () => {
   const [diseaseModalShown, setDiseasesModalShown] = useState<boolean>(false);
   const [restModalShown, setRestModalShown] = useState<boolean>(false);
   const couldHaveDiseases = playerData.role === "ACOLYTE" && !playerData.isBetrayer;
-  const canRest = playerData.role === "ACOLYTE" && playerData.attributes.resistence || 0 > 30;
-  const isFullResistence = playerData?.attributes.resistence === 100;
+  const canRest = playerData.role === "ACOLYTE" && playerData.attributes?.resistence || 0 > 30;
+  const isFullResistence = playerData?.attributes?.resistence === 100;
 
   const handleOpenRestModal = () => {
     if (isFullResistence) {
-      ToastAndroid.show("You're at full resistance", ToastAndroid.SHORT);
+      ToastAndroid.show("You can only rest if your resistence is below 100.", ToastAndroid.SHORT);
     } else {
       setRestModalShown(true);
     }
