@@ -129,8 +129,10 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
 
-const fetchDiseases = async (setDiseases: Function) => {
-  const diseases = await getDiseases();
+const fetchDiseases = async (setDiseases: Function) => { 
+  const hiddenDiseasesNames = ["Putrid Plague", "Epic Weakness", "Medular Apocalypse"];
+  let diseases = await getDiseases();  
+  diseases = diseases?.filter((disease: Disease) => !hiddenDiseasesNames.includes(disease.name)); 
   setDiseases(diseases);
 }
 
