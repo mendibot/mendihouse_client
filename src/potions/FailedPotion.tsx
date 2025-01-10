@@ -8,12 +8,20 @@ import Potion from "./Potion";
 export default class FailedPotion extends Potion {
 
     type: string;
+    value: number;
+    image: string;
+    min_lvl: number;
+    description: string;
 
     // Constructor de la clase Stench que hereda de Potion
     constructor(name: string, modifier: Modifiers) {
         // Pasar los parametros a la clase padre
         super(name, modifier);
-        this.type = "Failed";
+        this.type = "failed";
+        this.value = 0;
+        this.description = "This is a failed potion!!!!";
+        this.image = "/images/equipment/potions/enhancer/enhancer_"+ (Math.floor(Math.random()*3) + 1) +".png";
+        this.min_lvl = 1;
     }
 
     static create(playerData:any) {

@@ -293,21 +293,21 @@ const LaboratoryScreen = () => {
   };
 
   // Function to update the player data on the database after creating a potion
-  const updatePlayerAfterCreatingPotion = async (potion: any,) => {
+  const updatePlayerAfterCreatingPotion = async (potion: any) => {
 
     // Add the created potion to the correct inventory section
     switch (potion.type) {
-      case "Antidote":
+      case "antidote":
       case "Poison":
         playerData.inventory.antidote_potions.push(potion);
         break;
-      case "Elixir":
-      case "Venom":
-      case "Failed":
-        playerData.inventory.enhancer_potions.push(potion);
+      case "elixir":
+      case "venom":
+      case "failed":
+        playerData.inventory.enhancer_potions.push(potion);        
         break;
-      case "Essence":
-      case "Stench":
+      case "essence":
+      case "stench":
         playerData.inventory.healing_potions.push(potion);
         break;
 
@@ -331,7 +331,7 @@ const LaboratoryScreen = () => {
       }
 
       // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      // Update the inventoryQuantity value of the igredients on the allIngredients state array
+      // Update the inventoryQuantity value of the ingredients on the allIngredients state array
       // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
       // Get the position on the all ingredients of the ingredient with the key we want to deselect 
@@ -340,13 +340,31 @@ const LaboratoryScreen = () => {
       if (indexOfIngredientToDelete !== -1) {
         allIngredients[indexOfIngredientToDelete].inventoryQuantity--;
         // Is there is no units of ingredient delete the ingredient 
-        console.log("QTY INVENTORY"+ allIngredients[indexOfIngredientToDelete].inventoryQuantity);
+        // console.log(" QTY INVENTORY "+ allIngredients[indexOfIngredientToDelete].inventoryQuantity);
       }
+
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+      // Update the inventoryQuantity value of the ingredients on the parchmentIngredients state array
+      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+      const indexOfParchmentIngredientToDelete = parchmentIngredients.findIndex((item: any) => item.key === ingredientRealKey);
+      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+      if (indexOfParchmentIngredientToDelete !== -1) {
+        parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity--;
+        // // Is there is no units of ingredient delete the ingredient 
+        // console.log(" QTY INVENTORY "+ parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity);
+      }
+
+
     });
     // Filter the ingredients with at least one value on unventoryQuantity
     const newAllIngredients = allIngredients.filter((item:any) => item.inventoryQuantity > 0)
+    const newParchmentIngredients = parchmentIngredients.filter((item:any) => item.inventoryQuantity > 0)
+    
     // Add the updated ingredients list
     setAllIngredients(newAllIngredients)
+    setParchmentIngredients(newParchmentIngredients)
     
     await createOrUpdatePlayer(playerData, setPlayerData);
   }

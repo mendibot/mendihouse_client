@@ -235,15 +235,16 @@ export default function AncientHallOfSagesScreen({ navigation }) {
        
       // ----- Update Player Data ----- //
 
-      socket.on("updatePlayerData", ({newPlayerData}) => { 
-         
-        if (newPlayerData) { 
+      socket.on("updatePlayerData", ({ newPlayerData }) => {
+        console.log("UPDATE PLAYER MORTI VALIDATION: " + newPlayerData);
+        
+        if (newPlayerData) {
           setPlayerData((prevPlayerData) => ({
-            ...prevPlayerData,
-            isInsideTower: newPlayerData.isInsideTower,
+            ...prevPlayerData, // Retain all previous properties
+            ...newPlayerData,  // Override with new data where provided
           }));
         }
-      })
+      });
 
     }
     return () => {

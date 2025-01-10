@@ -7,6 +7,10 @@ export default class Venom extends Potion {
     // Elementos propiios que contiene la clase Venom
     duration: number;
     type: string;
+    value: number;
+    image: string;
+    min_lvl: number;
+    description: string;
 
     // Constructor de la clase Venom hereda de Potion
     constructor(name: string, modifier: Modifiers, duration: number) {
@@ -14,7 +18,11 @@ export default class Venom extends Potion {
         super(name, modifier);
         // Añadir los parametros propios de la clase
         this.duration = duration;
-        this.type = "Venom";
+        this.type = "venom";
+        this.value = 0;
+        this.description = "This is a venom!!!!";
+        this.image = "/images/equipment/potions/enhancer/enhancer_"+ (Math.floor(Math.random()*3) + 1) +".png";
+        this.min_lvl = 1;
     }
 
     static create(ingredients, attribute: string) {
