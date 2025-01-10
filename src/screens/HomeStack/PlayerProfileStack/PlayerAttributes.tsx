@@ -4,7 +4,7 @@ import KaotikaBackground from "../../../components/KaotikaBackground";
 import { usePlayerData } from "../../../context/PlayerDataContext";
 import { scale } from "../../../utils/scaling";
 import { ToastAndroid } from "react-native";
-import { capitalizeFirstLetter } from "../../../utils/utils";
+import { capitalizeFirstLetter, roundNumber } from "../../../utils/utils";
 import styled from "styled-components/native";
 import { BLUE_BACKGROUND, MAIN_BORDER_COLOR } from "../../../constants/constants";
 import DiseasesModal from "../../../components/PlayerProfileStack/DiseasesModal";
@@ -87,12 +87,16 @@ const renderAttributes = (attributes: Modifiers) => {
 
   const attributesArray = Object.keys(attributes) as (keyof Modifiers)[];
 
-  return attributesArray.map((attribute) => {
+  return attributesArray.map((attribute) => { 
+
     const attributeText = attribute?.split('_')
                           .map((word) => capitalizeFirstLetter(word))
-                          .join(' ');
-    let attributeValue = attributes[attribute];
-    attributeValue = typeof attributeValue !== "number" ? 0 : attributeValue; 
+                          .join(' '); 
+
+    let attributeValue = attributes[attribute] || 0;
+    if (typeof attributeValue === "number") {attributeValue = roundNumber(attributeValue)}
+    attributeValue = typeof attributeValue !== "number" ? 0 : attributeValue;  
+
     return (
       <KaotikaText fontSize={40} style={{opacity: .6}} key={attribute}>
         {attributeText}: {attributeValue}
