@@ -17,7 +17,7 @@ import IngredientFilterModal from '../../components/LaboratoryStack/IngredientFi
 import { useLoading } from '../../context/LoadingContext.tsx';
 import CustomSpinner from '../../components/CustomSpinner.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
-import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory, updateIngredientsReceivedFromDataBase } from '../../utils/utils';
+import { capitalizeFirstLetter, getAllIngredientsFromPlayerInventory, updateIngredientsForVillainDataBase, updateIngredientsReceivedFromDataBase } from '../../utils/utils';
 import { useParchmentContext } from '../../context/ParchmentContext.tsx';
 import { Disease } from '../../interfaces/potions/Disease.ts';
 import { Antidote } from '../../interfaces/potions/Antidote.ts';
@@ -110,7 +110,8 @@ const LaboratoryScreen = () => {
 
               setAllIngredients([...playersIngredients, ...parchmentIngredients]);
             } else if (playerData.role === "VILLAIN") {
-              setAllIngredients([...ingredientsData.data]);
+              const allIngredients = updateIngredientsForVillainDataBase(ingredientsData.data);
+              setAllIngredients([...allIngredients]);
             }
           }
         }
@@ -118,7 +119,7 @@ const LaboratoryScreen = () => {
         console.error("Error fetching ingredients:", error);
       } finally {
         if (isMounted) {
-          //setLoading(false);
+          // setLoading(false);
         }
       }
     };
@@ -304,7 +305,7 @@ const LaboratoryScreen = () => {
       case "elixir":
       case "venom":
       case "failed":
-        playerData.inventory.enhancer_potions.push(potion);        
+        playerData.inventory.enhancer_potions.push(potion);
         break;
       case "essence":
       case "stench":
@@ -315,57 +316,59 @@ const LaboratoryScreen = () => {
         break;
     }
 
-    selectedIngredients.forEach((ingredient: IngredientType) => {
-      // Get the real key of the deselected ingredient
-      const ingredientRealKey = ingredient.key.split("-")[0];
+    if (playerData.role === "ACOLYTE") {
+      selectedIngredients.forEach((ingredient: IngredientType) => {
+        // Get the real key of the deselected ingredient
+        const ingredientRealKey = ingredient.key.split("-")[0];
 
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      // Update the ingredient from the player data ingredients inventory
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // Update the ingredient from the player data ingredients inventory
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
-      const indexOfIngredientDeselected = playerData.inventory.ingredients.findIndex((item: any) => item._id === ingredientRealKey);
-      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
-      if (indexOfIngredientDeselected !== -1) {
-        playerData.inventory.ingredients.splice(indexOfIngredientDeselected, 1);
-      }
+        // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+        const indexOfIngredientDeselected = playerData.inventory.ingredients.findIndex((item: any) => item._id === ingredientRealKey);
+        // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+        if (indexOfIngredientDeselected !== -1) {
+          playerData.inventory.ingredients.splice(indexOfIngredientDeselected, 1);
+        }
 
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      // Update the inventoryQuantity value of the ingredients on the allIngredients state array
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // Update the inventoryQuantity value of the ingredients on the allIngredients state array
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
-      const indexOfIngredientToDelete = allIngredients.findIndex((item: any) => item.key === ingredientRealKey);
-      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
-      if (indexOfIngredientToDelete !== -1) {
-        allIngredients[indexOfIngredientToDelete].inventoryQuantity--;
-        // Is there is no units of ingredient delete the ingredient 
-        // console.log(" QTY INVENTORY "+ allIngredients[indexOfIngredientToDelete].inventoryQuantity);
-      }
+        // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+        const indexOfIngredientToDelete = allIngredients.findIndex((item: any) => item.key === ingredientRealKey);
+        // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+        if (indexOfIngredientToDelete !== -1) {
+          allIngredients[indexOfIngredientToDelete].inventoryQuantity--;
+          // Is there is no units of ingredient delete the ingredient 
+          // console.log(" QTY INVENTORY "+ allIngredients[indexOfIngredientToDelete].inventoryQuantity);
+        }
 
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      // Update the inventoryQuantity value of the ingredients on the parchmentIngredients state array
-      // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        // Update the inventoryQuantity value of the ingredients on the parchmentIngredients state array
+        // %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-      // Get the position on the all ingredients of the ingredient with the key we want to deselect 
-      const indexOfParchmentIngredientToDelete = parchmentIngredients.findIndex((item: any) => item.key === ingredientRealKey);
-      // Add one unit to the available quantity to the ingredient 'availableQuantity' value
-      if (indexOfParchmentIngredientToDelete !== -1) {
-        parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity--;
-        // // Is there is no units of ingredient delete the ingredient 
-        // console.log(" QTY INVENTORY "+ parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity);
-      }
+        // Get the position on the all ingredients of the ingredient with the key we want to deselect 
+        const indexOfParchmentIngredientToDelete = parchmentIngredients.findIndex((item: any) => item.key === ingredientRealKey);
+        // Add one unit to the available quantity to the ingredient 'availableQuantity' value
+        if (indexOfParchmentIngredientToDelete !== -1) {
+          parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity--;
+          // // Is there is no units of ingredient delete the ingredient 
+          // console.log(" QTY INVENTORY "+ parchmentIngredients[indexOfParchmentIngredientToDelete].inventoryQuantity);
+        }
 
 
-    });
-    // Filter the ingredients with at least one value on unventoryQuantity
-    const newAllIngredients = allIngredients.filter((item:any) => item.inventoryQuantity > 0)
-    const newParchmentIngredients = parchmentIngredients.filter((item:any) => item.inventoryQuantity > 0)
-    
-    // Add the updated ingredients list
-    setAllIngredients(newAllIngredients)
-    setParchmentIngredients(newParchmentIngredients)
-    
+      });
+      // Filter the ingredients with at least one value on unventoryQuantity
+      const newAllIngredients = allIngredients.filter((item: any) => item.inventoryQuantity > 0)
+      const newParchmentIngredients = parchmentIngredients.filter((item: any) => item.inventoryQuantity > 0)
+
+      // Add the updated ingredients list
+      setAllIngredients(newAllIngredients)
+      setParchmentIngredients(newParchmentIngredients)
+    }
+
     await createOrUpdatePlayer(playerData, setPlayerData);
   }
 

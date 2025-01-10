@@ -20,7 +20,9 @@ const Ingredient = ({ ingredient, onAdd, onRemove,addButtonOpacity, isButtonEnab
             <Content>
                 <Name numberOfLines={1}>{name}</Name>
                 <Value>{value}</Value>
-                <Value>Available {availableQuantity}</Value>
+                {(inventoryQuantity < 10000) &&
+                    <Value>Available {availableQuantity}</Value>
+                }
                 <ModifierAttribute effect={effect} />
             </Content>
 
