@@ -22,7 +22,7 @@ export default function FlyingAngeloAnimation({socket, onCloseModal}) {
   const faceScale = useSharedValue(1);
   const faceOpacity = useSharedValue(0);
   const [showExplosion, setShowExplosion] = useState(false);
-  const [playerData] = usePlayerData();
+  const playerData = usePlayerData();
 
   // Single position for Angelo
   const position = {
