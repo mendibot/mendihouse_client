@@ -63,3 +63,14 @@ export function updateIngredientsReceivedFromDataBase(ingredients: []): [] {
   return ingredientsGrouped;
 }
 
+ // Updates the ingredients for the villain with "ILIMITATED units"
+export function updateIngredientsForVillainDataBase(ingredients: []): [] {
+  // 
+  const ingredientsGrouped: any = [];
+  ingredients.forEach((ingredient: any) => {
+    ingredient.inventoryQuantity = 100000000;
+    ingredient.availableQuantity = 100000000;
+    ingredientsGrouped.push(ingredient);
+  });
+  return ingredientsGrouped;
+}
