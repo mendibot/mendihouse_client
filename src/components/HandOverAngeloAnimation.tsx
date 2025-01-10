@@ -10,7 +10,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import ImageButton from './ImageButton';
 import { scale } from '../utils/scaling';
-import { usePlayerData } from '../context/PlayerDataContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -22,7 +21,6 @@ export default function FlyingAngeloAnimation({socket, onCloseModal}) {
   const faceScale = useSharedValue(1);
   const faceOpacity = useSharedValue(0);
   const [showExplosion, setShowExplosion] = useState(false);
-  const playerData = usePlayerData();
 
   // Single position for Angelo
   const position = {
@@ -232,7 +230,7 @@ export default function FlyingAngeloAnimation({socket, onCloseModal}) {
         />
       </Animated.View>
 
-      {showButtons && playerData.role === "MORTIMER" && (
+      {showButtons && (
         <View style={styles.buttonContainerMortimer}>
           <ImageButton title="Accept" onPress={handleValidateAngelo} />
           <ImageButton title="Reject" onPress={handleRejectAngelo} />
