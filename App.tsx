@@ -192,13 +192,6 @@ function AppContent() {
   }, [authUser, setSocket, setSocketId]);
 
   useEffect(() => {
-    if (socketId) {
-      console.log("\n  ======== socketId update on the state ======== ");
-      console.log("The new socket id ---> " + socketId + "\n");
-    }
-  }, [socketId]);
-
-  useEffect(() => {
     console.log("\n  ======== socketId update on the state ======== ");
     console.log("The new socket id ---> " + socketId + "\n");
   }, [socketId]);
