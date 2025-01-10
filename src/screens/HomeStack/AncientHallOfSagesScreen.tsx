@@ -473,7 +473,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       {/*// -----  BUTTONS  ----- //*/}
       {/*// --------------------- //*/}
 
-      {(playerData?.role === "ACOLYTE" && (!playerData?.obituaryDiscovered || (playerData?.obituaryDiscovered || playerData?.angeloCaptured)) ) && (
+      {(playerData?.role !== "ACOLYTE" || 
+      (playerData?.obituaryDiscovered || playerData?.angeloInDungeon))  && (
       <React.Fragment>
         {showCallMortimerButton && (
           <ButtonsView>
@@ -503,8 +504,8 @@ export default function AncientHallOfSagesScreen({ navigation }) {
         )}
         </ButtonsView>
 
-{/* Artifacts Animation Modal */}
-{showArtefactsFlyingAnimationModal && (
+        {/* Artifacts Animation Modal */}
+        {showArtefactsFlyingAnimationModal && (
         <Modal
           visible={showArtifactsAnimationModal}
           transparent={true}
@@ -523,7 +524,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       {/* Angelo Animation Modal */}
       {showAngeloFlyingAnimationModal && (
         <Modal
-          visible={showAngeloAnimationModal}
+          visible={true}
           transparent={true}
           animationType="fade"
           onRequestClose={closeAngeloModal}
