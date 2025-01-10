@@ -4,6 +4,7 @@ import { usePlayerData } from '../context/PlayerDataContext';
 import { Player } from '../interfaces/Player';
 import KaotikaText from './KaotikaText';
 import KaotikaBackground from './KaotikaBackground';
+import { Disease } from '../interfaces/potions/Disease';
 
 const DiseasesCurse = () => {
   const { playerData } = usePlayerData() as { playerData: Player };
@@ -56,18 +57,37 @@ const DiseasesCurse = () => {
           </View>
 
           <View style={styles.bottomContainer}>
-            <KaotikaText style={styles.diseasesTitle}>Disease:</KaotikaText>
-            {playerDiseases.map((disease) => (
-              <KaotikaText key={disease._id} style={styles.diseaseName}>
-                {disease.name}
-              </KaotikaText>
-            ))}
+            <KaotikaText style={styles.diseasesTitle}>Disease:</KaotikaText> 
+            {renderDisease(playerDiseases)}
+            
           </View>
         </View>
       </KaotikaBackground>
     </Modal>
   );
 };
+
+
+const renderDisease = (playerDiseases: Disease[]) => {
+   
+  const playerDiseaseNames = playerDiseases.map(disease => disease.name);
+  const epicDiseaseNames = ['Putrid Plague', 'Medular Apocalypse', 'Epic Weakness'];
+  
+  let displayedName = "";
+
+  for (let epicDiseaseName of epicDiseaseNames)  {
+    if (playerDiseaseNames.includes(epicDiseaseName)) {
+      displayedName = epicDiseaseName;
+      break;  
+    }
+  }
+
+  return (
+    <KaotikaText style={styles.diseaseName}>
+      {displayedName}
+    </KaotikaText>
+  )
+}
 
 export default DiseasesCurse;
 
