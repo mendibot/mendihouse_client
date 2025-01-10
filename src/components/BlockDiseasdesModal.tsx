@@ -56,7 +56,7 @@ const DiseasesCurse = () => {
           </View>
 
           <View style={styles.bottomContainer}>
-            <KaotikaText style={styles.diseasesTitle}>Diseases:</KaotikaText>
+            <KaotikaText style={styles.diseasesTitle}>Disease:</KaotikaText>
             {playerDiseases.map((disease) => (
               <KaotikaText key={disease._id} style={styles.diseaseName}>
                 {disease.name}
