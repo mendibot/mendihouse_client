@@ -83,6 +83,8 @@ const renderDiseases = (diseases: Disease[] | undefined) => {
 
 const renderModifiers = (modifiers: Modifiers) => {
 
+	if (!modifiers) {return}
+
 	const attributes = Object.keys(modifiers) as (keyof Modifiers)[];
 
 	return (
