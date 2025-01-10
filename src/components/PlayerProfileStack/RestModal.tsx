@@ -4,11 +4,11 @@ import KaotikaText from '../KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.tsx';
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { Player } from '../../interfaces/Player.ts';
-import { scale, verticalScale } from '../../utils/scaling.tsx';
+import { scale, verticalScale } from '../../utils/scaling';
 import { useState } from 'react';
 import { SERVER_URL } from '@env';
 import { ActivityIndicator, ToastAndroid } from 'react-native';
-import { populateDiseases } from '../../utils/player.tsx';
+import { populateDiseases } from '../../utils/player';
 
 interface DiseasesModalProps {
   setModalShown: Function

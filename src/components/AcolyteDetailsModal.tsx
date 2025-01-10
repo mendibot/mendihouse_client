@@ -6,13 +6,13 @@ import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
-import { scale, verticalScale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling';
 import CureModal from './CureModal.tsx';
 import { Modifiers } from '../interfaces/potions/Modifier.ts';
-import { capitalizeFirstLetter, roundNumber } from '../utils/utils.tsx';
+import { capitalizeFirstLetter, roundNumber } from '../utils/utils';
 import ConfirmationModal from './ConfirmationModal.tsx';
 import { SERVER_URL } from '@env';
-import { populateDiseases } from '../utils/player.tsx'; 
+import { populateDiseases } from '../utils/player'; 
 
 interface AcolyteDetailsModalProps {
   setSelectedPlayer: Function,

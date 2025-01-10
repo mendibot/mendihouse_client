@@ -5,10 +5,10 @@ import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
-import { scale, verticalScale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling';
 import { useEffect, useState } from 'react';
 import { SERVER_URL } from '@env';
-import { populateDiseases } from '../utils/player.tsx';   
+import { populateDiseases } from '../utils/player';   
 
 interface CureModalProps {
   setModalShown: Function,

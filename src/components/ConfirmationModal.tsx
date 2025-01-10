@@ -2,7 +2,7 @@ import FadeInView from '../animations/FadeInView.tsx';
 import styled from 'styled-components/native';
 import KaotikaText from './KaotikaText.tsx';
 import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
-import { scale, verticalScale } from '../utils/scaling.tsx';
+import { scale, verticalScale } from '../utils/scaling';
 import { ActivityIndicator } from 'react-native';
 import { ReactNode } from 'react';
 

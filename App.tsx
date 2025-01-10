@@ -70,13 +70,13 @@ import { MortimerNotificationProvider } from './src/context/MortimerNotification
 
 import DiseasesCurse from './src/components/BlockDiseasdesModal.tsx';
 import Tired from './src/components/TiredModal.tsx';
+import HollowOfLost from './src/screens/HollowLostScreen.tsx';
+import EthaziumCurse from './src/components/EthaziumCurse.tsx'; 
 
 // -- UTILS -- //
 import { foregroundPushHandle, backgroundPushHandle, handleNotificationWhenAppIsClosed } from './src/utils/cloudMessaging';
-import { savePlayerRole } from './src/utils/player.tsx';
-import HollowOfLost from './src/screens/HollowLostScreen.tsx';
+import { savePlayerRole } from './src/utils/player';      
 
-import EthaziumCurse from './src/components/EthaziumCurse.tsx';
 
 // -- IMAGES -- //
 const rocksImage = require('./src/assets/img/Rocks.png');

@@ -6,9 +6,9 @@ import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../../constants/constants.ts
 import { usePlayerData } from '../../context/PlayerDataContext.tsx';
 import { Disease } from '../../interfaces/potions/Disease.ts';
 import { Modifiers } from '../../interfaces/potions/Modifier.ts';
-import { capitalizeFirstLetter } from '../../utils/utils.tsx';
+import { capitalizeFirstLetter } from '../../utils/utils';
 import { Player } from '../../interfaces/Player.ts';
-import { scale } from '../../utils/scaling.tsx';
+import { scale } from '../../utils/scaling';
 
 interface DiseasesModalProps {
   setModalShown: Function
