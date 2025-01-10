@@ -118,7 +118,6 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
               persistentScrollbar={true}
               numColumns={1}  
               style={{
-                paddingVertical: verticalScale(10),
                 paddingHorizontal: scale(20)
               }}
             />
@@ -209,7 +208,7 @@ const parseDiseases = (diseases: Disease[] | undefined) => {
 const DiseaseSelector = styled.View`
   height: 45%;
   background: rgba(0, 0, 0, .5);
-  border: 1px solid ${MAIN_BORDER_COLOR};
+  border: 1px solid ${MAIN_BORDER_COLOR}; 
 `
 
 const ModalBackground = styled.View`
