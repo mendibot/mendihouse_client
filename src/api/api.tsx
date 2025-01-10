@@ -198,6 +198,99 @@ export const getPlayerData = async (email: string, setPlayerData: Function, setL
     {
       let fcm_token = await getFcmToken();
       playerData.fcm_token = fcm_token;
+      playerData.inventory.ingredients.push({
+        "_id": "6702b44f76863c206a48cce1",
+        "name": "Tranquility Flower",
+        "description": "A tranquil flower that helps to alleviate insanity and calm the mind.",
+        "value": 5,
+        "effects": [
+          "least_restore_insanity"
+        ],
+        "image": "/images/ingredients/restore/restore_12.webp",
+        "type": "ingredient"
+      });
+      playerData.inventory.ingredients.push({
+        "_id": "6702b4f876863c206a48cd22",
+        "name": "Celestial Orchid",
+        "description": "An orchid that grants enhanced charisma during rituals.",
+        "value": 160,
+        "effects": [
+          "greater_boost_charisma"
+        ],
+        "image": "/images/ingredients/boost/boost_15.webp",
+        "type": "ingredient"
+      });
+      playerData.inventory.ingredients.push({
+        "_id": "6702b4f876863c206a48cd22",
+        "name": "Celestial Orchid",
+        "description": "An orchid that grants enhanced charisma during rituals.",
+        "value": 160,
+        "effects": [
+          "greater_boost_charisma"
+        ],
+        "image": "/images/ingredients/boost/boost_15.webp",
+        "type": "ingredient"
+      });
+      playerData.inventory.ingredients.push({
+        "_id": "6702b46b76863c206a48ccff",
+        "name": "Charm's Demise",
+        "description": "An ingredient that diminishes charisma, making one less appealing.",
+        "value": 40,
+        "effects": [
+          "lesser_damage_charisma"
+        ],
+        "image": "/images/ingredients/damage/damage_13.webp",
+        "type": "ingredient"
+      });
+
+      playerData.inventory.ingredients.push({
+        "_id": "6702b39d76863c206a48cccc",
+        "name": "Ironbark Berry",
+        "description": "A hard berry that enhances hit points by a small amount.",
+        "value": 25,
+        "effects": [
+          "lesser_increase_hit_points"
+        ],
+        "image": "/images/ingredients/increase/increase_3.webp",
+        "type": "ingredient"
+      });
+
+      playerData.inventory.ingredients.push({
+        "_id": "6702b39d76863c206a48cccd",
+        "name": "Moonleaf",
+        "description": "A mystical leaf that offers a slight increase in hit points.",
+        "value": 8,
+        "effects": [
+          "least_increase_hit_points"
+        ],
+        "image": "/images/ingredients/increase/increase_4.webp",
+        "type": "ingredient"
+      });
+
+
+      playerData.inventory.ingredients.push({
+        "_id": "6702b3b776863c206a48cccf",
+        "name": "Witherleaf",
+        "description": "A cursed leaf that permanently saps the life force of anyone who consumes it.",
+        "value": 260,
+        "effects": [
+          "greater_decrease_hit_points"
+        ],
+        "image": "/images/ingredients/decrease/decrease_1.webp",
+        "type": "ingredient"
+      });
+
+      playerData.inventory.ingredients.push({
+        "_id": "6702b3b776863c206a48cccf",
+        "name": "Witherleaf",
+        "description": "A cursed leaf that permanently saps the life force of anyone who consumes it.",
+        "value": 260,
+        "effects": [
+          "greater_decrease_hit_points"
+        ],
+        "image": "/images/ingredients/decrease/decrease_1.webp",
+        "type": "ingredient"
+      });
       await createOrUpdatePlayer(playerData, setPlayerData);
     }
 

@@ -25,9 +25,12 @@ const PlayerInventory = () => {
         const inventory = playerData.inventory;
 
 
-        const items = [];
+        const items: any = [];
 
         if (inventory) {
+
+            console.log(inventory);
+            
             if (inventory.armors && inventory.armors.length) {
                 items.push(...inventory.armors);
             }
@@ -58,6 +61,19 @@ const PlayerInventory = () => {
             if (inventory.artifacts && inventory.artifacts.length) {
                 items.push(...inventory.artifacts);
             }
+            if (inventory.ingredients && inventory.ingredients.length) {
+
+                inventory.ingredients.forEach((ingredient: any) => {
+                    const findIndex = items.findIndex((item: any) => item._id === (ingredient._id));
+                    if (findIndex !== -1) {
+                        items[findIndex].quantity++;
+                    } else {
+                        ingredient.quantity = 1;
+                        items.push(ingredient);
+                    }
+                })
+
+            }
         }
 
         const numEmptyCells = totalCells - items.length;
@@ -86,13 +102,19 @@ const PlayerInventory = () => {
         }
 
         // Desestructuramos los datos del ítem
-        const { name, image } = itemData;
+        const { name, image, quantity } = itemData;
 
         const itemImage = `${BASE_IMAGE_URL}${image}`;
+        const itemQty: string = "" + quantity;
 
         return (
             <View style={[styles.gridItem, { width: itemSize, height: itemSize }]}>
                 <Image source={{ uri: itemImage }} style={styles.itemImage} />
+
+                {(quantity !== undefined) && (quantity > 1) && (
+                    <KaotikaText style={styles.itemText}>{itemQty}</KaotikaText>
+                )}
+                
             </View>
         );
     };
@@ -146,6 +168,12 @@ const styles = StyleSheet.create({
         height: '80%',
         resizeMode: 'contain',
     },
+    itemText: {
+        color: 'white',
+        fontSize: 40,
+        position: 'absolute',
+        textAlign: 'right'
+    }
 });
 
 export default PlayerInventory;
