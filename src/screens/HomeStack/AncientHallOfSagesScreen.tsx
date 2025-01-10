@@ -473,7 +473,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
       {/*// -----  BUTTONS  ----- //*/}
       {/*// --------------------- //*/}
 
-      {(playerData?.role !== "ACOLYTE" || !playerData?.obituaryDiscovered) && (
+      {(playerData?.role === "ACOLYTE" && (!playerData?.obituaryDiscovered || (playerData?.obituaryDiscovered || playerData?.angeloCaptured)) ) && (
       <React.Fragment>
         {showCallMortimerButton && (
           <ButtonsView>
@@ -495,7 +495,7 @@ export default function AncientHallOfSagesScreen({ navigation }) {
           />
         )}
         
-        {showArtifactsButton && (
+        {showArtifactsButton && !playerData?.obituaryDiscovered && (
           <ImageButton
             title="Show the Artifacts"
             onPress={handleShowArtifacts}
