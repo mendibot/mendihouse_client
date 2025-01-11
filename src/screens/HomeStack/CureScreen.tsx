@@ -14,6 +14,7 @@ import AcolyteDetailsModal from "../../components/AcolyteDetailsModal";
 import { Player } from "../../interfaces/Player";
 import { Disease } from "../../interfaces/potions/Disease";
 import { populateDiseases } from "../../utils/player";
+import { lethalDiseases } from "../../constants/diseases";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -46,7 +47,7 @@ export default function CureScreen() {
         setLoadingMessage('Getting the list of acolytes');
         await fetchAcolytesList(setAcolytes);
         setLoadingMessage('Getting the list of ingredients');
-        await fetchDiseases(setDiseases);
+        setDiseases(lethalDiseases);
         setLoading(false);
       })();
   }, []);
@@ -129,11 +130,6 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
 // ------------------------- //
 // -----   FUNCTIONS   ----- //
 // ------------------------- //
-
-const fetchDiseases = async (setDiseases: Function) => {
-  const diseases = await getDiseases();
-  setDiseases(diseases);
-}
 
 const fetchAcolytesList = async (setAcolytes: Function) => {
   try {

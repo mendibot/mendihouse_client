@@ -13,7 +13,7 @@ import NavigateButton from "../../components/NavigateButton";
 import { Player } from "../../interfaces/Player";
 import { Disease } from "../../interfaces/potions/Disease";
 import { populateDiseases } from "../../utils/player";
-import { otherDiseases } from "../../constants/diseases";
+import { lethalDiseases } from "../../constants/diseases";
 import ConfirmationModal from "../../components/ConfirmationModal";
 import { SERVER_URL } from "@env";
 
@@ -41,7 +41,7 @@ export default function EthaziumCurseScreen() {
   const [modalShown, setModalShown] = useState<boolean>(false);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
   
-  const ethaziumCurse = otherDiseases.find((disease: Disease) => disease.name === 'Ethazium');
+  const ethaziumCurse = lethalDiseases.find((disease: Disease) => disease.name === 'Ethazium');
   const sickenAcolytes = acolytes?.filter(acolyte => suffersEthazium(acolyte));
   const healthyAcolytes = acolytes?.filter(acolyte => !suffersEthazium(acolyte));
   

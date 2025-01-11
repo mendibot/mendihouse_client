@@ -1,7 +1,7 @@
 import { Disease } from "../interfaces/potions/Disease"
 
 // Diseases that are not in the kaotika API.
-export const otherDiseases: Disease[] = [
+export const lethalDiseases: Disease[] = [
 
   {
     name: 'Ethazium',

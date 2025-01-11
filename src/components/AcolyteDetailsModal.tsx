@@ -38,10 +38,15 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
   const [ethaziumModalShown, setEthaziumModalShown] = useState<boolean>(false);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
 
-  const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
-  const suffersDisease = selectedPlayer.diseases.length > 0;
-  const suffersNormalDisease = selectedPlayer.diseases.filter(disease => disease.name !== 'Ethazium').length > 0;
+  const parseLethalDiseases = (anyDiseases: Disease[]) => {
+    // In the props only lethal diseases are passed. 
+    return anyDiseases.filter(disease => diseases.includes(disease));
+  }
 
+  const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
+  const suffersDisease = parseLethalDiseases(selectedPlayer.diseases).length > 0;
+  const suffersNormalDisease = parseLethalDiseases(selectedPlayer.diseases).filter(disease => disease.name !== 'Ethazium').length > 0;
+  
   const healEthaziumPress = () => {
     if (suffersEthazium) {
       setEthaziumModalShown(true);
@@ -54,7 +59,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
     if (suffersNormalDisease) {
       setCureModalShown(true)
     } else {
-      ToastAndroid.show("Acolyte does not suffer any disease.", ToastAndroid.LONG)
+      ToastAndroid.show("Acolyte does not suffer any lethal disease.", ToastAndroid.LONG)
     }
   }
 
@@ -168,20 +173,20 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
             </AttributesContainer>
 
             {!suffersDisease ?
-              <KaotikaText fontSize={30} color='lightgray'>Does not suffer any disease.</KaotikaText>
+              <KaotikaText fontSize={26} color='lightgray'>Does not suffer any lethal disease.</KaotikaText>
               :
               (
                 <>
                   <KaotikaText fontSize={30} color='lightgray'>
                     Suffers
-                    <KaotikaText color='goldenrod'> {selectedPlayer.diseases.length} </KaotikaText>
-                    diseases:
+                    <KaotikaText color='goldenrod'> {parseLethalDiseases(selectedPlayer.diseases).length} </KaotikaText>
+                    {parseLethalDiseases(selectedPlayer.diseases).length === 1 ? 'disease:' : 'diseases:'} 
                   </KaotikaText>
 
                   <DiseaseContainer
                     persistentScrollbar={true}
                     contentContainerStyle={styles.scrollViewContainer}>
-                    {renderDiseases(selectedPlayer.diseases)}
+                    {renderDiseases(parseLethalDiseases(selectedPlayer.diseases))}
                   </DiseaseContainer>
 
                   <ButtonContainer>
