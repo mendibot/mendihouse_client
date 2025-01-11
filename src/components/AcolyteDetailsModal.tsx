@@ -71,7 +71,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
       console.log(`Healing ${selectedPlayer.email}`)
 
-      const disease = diseases.find(disease => disease.name === diseaseName);
+      const disease = lethalDiseases.find(disease => disease.name === diseaseName);
 
       if (disease === undefined) { throw new Error("There has been an error. Try with another or restart the app.") }
 
