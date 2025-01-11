@@ -10,7 +10,6 @@ import { scale, verticalScale } from "../../utils/scaling";
 import { MAIN_BORDER_COLOR } from "../../constants/constants";
 import styled from "styled-components/native";
 import NavigateButton from "../../components/NavigateButton";
-import CureModal from "../../components/CureModal";
 import AcolyteDetailsModal from "../../components/AcolyteDetailsModal";
 import { Player } from "../../interfaces/Player";
 import { Disease } from "../../interfaces/potions/Disease";

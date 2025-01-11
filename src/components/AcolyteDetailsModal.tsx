@@ -7,7 +7,6 @@ import { MAIN_BORDER_COLOR, BLUE_BACKGROUND } from '../constants/constants.tsx';
 import { Player } from '../interfaces/Player.ts';
 import { Disease } from '../interfaces/potions/Disease.ts';
 import { scale, verticalScale } from '../utils/scaling';
-import CureModal from './CureModal.tsx';
 import { Modifiers } from '../interfaces/potions/Modifier.ts';
 import { capitalizeFirstLetter, roundNumber } from '../utils/utils';
 import ConfirmationModal from './ConfirmationModal.tsx';
@@ -58,7 +57,8 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
       ToastAndroid.show("Acolyte does not suffer any disease.", ToastAndroid.LONG)
     }
   }
-  const cureEthazium = async () => {
+
+  const cureDisease = async (diseaseName: string) => {
 
     try {
 
@@ -66,16 +66,16 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
       console.log(`Healing ${selectedPlayer.email}`)
 
-      const ethaziumnDisease = diseases.find(disease => disease.name === 'Ethazium');
+      const disease = diseases.find(disease => disease.name === diseaseName);
 
-      if (ethaziumnDisease === undefined) { throw new Error("There has been an error. Try with another or restart the app.") }
+      if (disease === undefined) { throw new Error("There has been an error. Try with another or restart the app.") }
 
       const reponse = await fetch(`${SERVER_URL}/api/players/healPlayer`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: selectedPlayer.email, disease: ethaziumnDisease }),
+        body: JSON.stringify({ email: selectedPlayer.email, disease: disease }),
       });
 
       // Parse response
@@ -94,7 +94,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
         setSelectedPlayer(selectedPlayer);
 
-        ToastAndroid.show(`${selectedPlayer.nickname} has been healed from ${ethaziumnDisease.name}`, ToastAndroid.LONG);
+        ToastAndroid.show(`${selectedPlayer.nickname} has been healed from ${disease.name}`, ToastAndroid.LONG);
       }
 
       if (reponseJson.status === "FAILED") {
@@ -108,30 +108,49 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
     } finally {
       setModalLoading(false);
       setEthaziumModalShown(false);
+      setCureModalShown(false);
+    }
+  }
+
+  const getEpicDiseaseName = (): string => {
+    const playerDiseaseNames = selectedPlayer?.diseases?.map(disease => disease.name);
+    const epicDiseaseNames = ['Putrid Plague', 'Medular Apocalypse', 'Epic Weakness'];
+    
+    let displayedName = "";
+  
+    for (let epicDiseaseName of epicDiseaseNames)  {
+      if (playerDiseaseNames.includes(epicDiseaseName)) {
+        displayedName = epicDiseaseName;
+        break;  
+      }
     }
 
+    return displayedName;
   }
 
   return (
 
     <>
       {cureModalShown && (
-        <CureModal
+        <ConfirmationModal
           setModalShown={setCureModalShown}
-          playerData={selectedPlayer}
-          setPlayerData={setSelectedPlayer}
-          diseases={diseases}
-        />
+          confirmFunction={() => { cureDisease(getEpicDiseaseName()) }}
+          rejectFunction={() => { setCureModalShown(false) }}
+          loading={modalLoading}
+        >
+          <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>{`Are you sure you want to heal from `}<KaotikaText color='orange' fontSize={30}>{getEpicDiseaseName()}</KaotikaText>?</KaotikaText>
+
+          </ConfirmationModal>
       )}
 
       {ethaziumModalShown && (
         <ConfirmationModal
           setModalShown={setEthaziumModalShown}
-          confirmFunction={() => { cureEthazium() }}
+          confirmFunction={() => { cureDisease('Ethazium') }}
           rejectFunction={() => { setEthaziumModalShown(false) }}
           loading={modalLoading}
         >
-          <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>Are you sure you want to heal from Ethazium curse?</KaotikaText>
+          <KaotikaText fontSize={30} style={{ paddingTop: 10 }}>Are you sure you want to heal from <KaotikaText fontSize={30} color='slateblue'>Ethazium</KaotikaText> curse?</KaotikaText>
         </ConfirmationModal>
       )}
 
