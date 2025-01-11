@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { FlatList, StyleSheet } from "react-native";
-import { getAcolyteList, getDiseases } from "../../api/api";
+import { FlatList, StyleSheet, View } from "react-native";
+import { getAcolyteList } from "../../api/api";
 import { useLoading } from "../../context/LoadingContext";
 import CustomSpinner from "../../components/CustomSpinner";
 import KaotikaBackground from "../../components/KaotikaBackground";
@@ -18,6 +18,9 @@ import { lethalDiseases } from "../../constants/diseases";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
+const evilSkullIcon = require('../../assets/icons/EvilSkullIcon.png');
+const regularSkullIcon = require('../../assets/icons/RegularSkullIcon.png');
+const tiredIcon = require('../../assets/icons/TiredIcon.png');
 
 export default function CureScreen() {
 
@@ -63,7 +66,6 @@ export default function CureScreen() {
         <AcolyteDetailsModal
           setSelectedPlayer={setSelectedPlayer}
           selectedPlayer={selectedPlayer}
-          diseases={diseases}
         />
       )}
 
@@ -81,7 +83,7 @@ export default function CureScreen() {
               data={acolytes}
               renderItem={({ item }) => <AcolyteItem acolyte={item} setSelectedPlayer={setSelectedPlayer}/>}
               keyExtractor={item => item.nickname} 
-              numColumns={1}
+              numColumns={2}
               persistentScrollbar={true}
             />
           :
@@ -106,24 +108,29 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
 
   return (
 
+    <View style={{width: '50%'}}>
       <ItemContainer
         onPress={() => setSelectedPlayer(acolyte)}
       >
+
+        <NameContainer>
           <Avatar 
             source={imageError ? defaultAcolyteImage : { uri: acolyte.avatar }}
             onError={() => setImageError(true)}
           />
+          <KaotikaText numberOfLines={1} fontSize={25}>{acolyte.nickname}</KaotikaText>
+        </NameContainer>
 
-          <KaotikaText fontSize={25}> 
-            {acolyte.nickname} 
+        <IconsContainer>
+          <IndicativeIcon source={tiredIcon} />
+          <IndicativeIcon source={regularSkullIcon}/>
+          <IndicativeIcon source={evilSkullIcon} />
+        </IconsContainer>
 
-            <KaotikaText fontSize={23} color="darkgray">
-            {' '}{acolyte.diseases?.length || 0}
-            </KaotikaText>
-            
-          </KaotikaText>
 
       </ItemContainer>
+    </View>
+
   );
 };
 
@@ -180,23 +187,48 @@ const Container = styled.View`
   margin-top: ${verticalScale(10)}px;
 `
 
+// padding: ${scale(7)}px;
+// gap: ${scale(20)}px;
+// align-items:center;
+// justify-content:center;
+// margin-top: ${verticalScale(10)}px;
+// margin-bottom: ${verticalScale(5)}px;
+
+
 const ItemContainer = styled.TouchableOpacity`
   flex-direction: row;
-  align-items:center;
-  justify-content:center;
-  padding: ${scale(7)}px;
+  flex-wrap: wrap;
   border: 1px solid ${MAIN_BORDER_COLOR};
   border-radius: 5px; 
-  width: 100%;
-  gap: ${scale(20)}px;
-  margin-top: ${verticalScale(10)}px;
-  margin-bottom: ${verticalScale(5)}px;
-   
+  margin: ${scale(10)}px;
 `
+  
+const NameContainer = styled.View`
+  width: 100%;
+  align-items:center;
+  justify-content:center;
+  gap: ${scale(5)}px;
+  padding: ${verticalScale(10)}px;
+`
+
 const Avatar = styled.Image`
-  width: ${verticalScale(55)}px; 
-  height: ${verticalScale(55)}px; 
+  width: ${verticalScale(50)}px; 
+  height: ${verticalScale(50)}px; 
   border-radius:999px; 
+`
+
+const IconsContainer = styled.View`
+  flex-direction: row;
+  width: 100%;
+  justify-content: space-evenly;
+  padding: ${verticalScale(5)}px;
+  background: rgba(0,0,0,.2);
+  border: 1px solid black;
+`
+
+const IndicativeIcon = styled.Image`
+  width: ${verticalScale(40)}px;
+  height: ${verticalScale(40)}px;
 `
 
 const styles = StyleSheet.create({
@@ -205,10 +237,9 @@ const styles = StyleSheet.create({
   },
   flatList: {
     flex:1,
-    paddingHorizontal: scale(20),
   },
   flatListContainer: {
-    flexDirection: 'column'
+    justifyContent: 'center',
   }
 
 });

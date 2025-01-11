@@ -12,11 +12,11 @@ import { capitalizeFirstLetter, roundNumber } from '../utils/utils';
 import ConfirmationModal from './ConfirmationModal.tsx';
 import { SERVER_URL } from '@env';
 import { populateDiseases } from '../utils/player'; 
+import { lethalDiseases } from '../constants/diseases.ts';
 
 interface AcolyteDetailsModalProps {
   setSelectedPlayer: Function,
   selectedPlayer: Player,
-  diseases: Disease[]
 }
 
 interface ButtonProps {
@@ -32,16 +32,16 @@ interface HealButtonProps {
   enabled: boolean
 }
 
-const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlayer, setSelectedPlayer, diseases }) => {
+const parseLethalDiseases = (anyDiseases: Disease[]) => {
+  // In the props only lethal diseases are passed. 
+  return anyDiseases.filter(disease => lethalDiseases.includes(disease));
+}
+
+const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlayer, setSelectedPlayer }) => {
 
   const [cureModalShown, setCureModalShown] = useState<boolean>(false);
   const [ethaziumModalShown, setEthaziumModalShown] = useState<boolean>(false);
   const [modalLoading, setModalLoading] = useState<boolean>(false);
-
-  const parseLethalDiseases = (anyDiseases: Disease[]) => {
-    // In the props only lethal diseases are passed. 
-    return anyDiseases.filter(disease => diseases.includes(disease));
-  }
 
   const suffersEthazium = selectedPlayer.diseases.some(disease => disease.name === 'Ethazium');
   const suffersDisease = parseLethalDiseases(selectedPlayer.diseases).length > 0;

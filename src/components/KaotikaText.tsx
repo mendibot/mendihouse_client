@@ -8,16 +8,17 @@ interface KaotikaTextProps {
   fontSize?: number,
   bold?: boolean,
   color?: string,
-  style?: StyleProp<TextStyle>
+  style?: StyleProp<TextStyle>,
+  numberOfLines?: number,
 }
 
-const KaotikaText: React.FC<KaotikaTextProps> = ({ children, fontSize = 25, bold = false, color = 'white', style }) => {
+const KaotikaText: React.FC<KaotikaTextProps> = ({ children, fontSize = 25, bold = false, color = 'white', style, numberOfLines }) => {
 
   // Determine the font family based on the 'bold' prop
   const fontFamily = bold ? 'kaotika-font-bold' : 'kaotika-font';
 
   return (
-    <Text style={[styles.textStyle, { fontFamily, fontSize: verticalScale(fontSize), color, textShadowColor: color }, style]}>
+    <Text numberOfLines={numberOfLines} style={[styles.textStyle, { fontFamily, fontSize: verticalScale(fontSize), color, textShadowColor: color }, style]}>
       {children}
     </Text>
   );
