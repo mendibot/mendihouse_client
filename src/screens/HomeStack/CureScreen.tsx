@@ -24,7 +24,7 @@ const tiredIcon = require('../../assets/icons/TiredIcon.png');
 
 export default function CureScreen() {
 
-  const { loading, setLoading, setLoadingMessage } = useLoading();
+  const { loading, setLoading, setLoadingMessage } = useLoading() as {loading: boolean, setLoading: Function, setLoadingMessage: Function};
   const [acolytes, setAcolytes] = useState<Player[]|undefined>(undefined);
   const [selectedPlayer, setSelectedPlayer] = useState<Player|undefined>(undefined);
   const [diseases, setDiseases] = useState<Disease[]|undefined>(undefined);
@@ -56,7 +56,7 @@ export default function CureScreen() {
   }, []);
 
   if (loading) {
-    return <CustomSpinner loading={loading} />
+    return <CustomSpinner />
   }
   
   return (

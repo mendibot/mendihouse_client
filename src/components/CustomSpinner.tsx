@@ -5,7 +5,7 @@ import KaotikaText from './KaotikaText';
 import { scale } from '../utils/scaling';
 
 const CustomSpinner = () => {
-  const { loading, loadingMessage } = useLoading();
+  const { loading, loadingMessage } = useLoading() as {loading: boolean, loadingMessage: string};
 
   if (!loading) {
     return null;
