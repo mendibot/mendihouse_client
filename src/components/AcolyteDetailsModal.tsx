@@ -259,9 +259,11 @@ const renderAttributes = (attributes: Modifiers) => {
         .map((word) => capitalizeFirstLetter(word))
         .join(' ');
 
+      const valueColor = (attribute === 'resistence' && Number(value)<=30) ? 'red' : 'orange';
+
       return (
         <KaotikaText fontSize={22} style={styles.attributeText} key={`${attribute}-text`} color='darkgray'>
-          {attributeName}: <KaotikaText fontSize={22} color='orange'>{value}</KaotikaText>
+          {attributeName}: <KaotikaText fontSize={22} color={valueColor}>{value}</KaotikaText>
         </KaotikaText>)
 
     }))
