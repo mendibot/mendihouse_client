@@ -91,6 +91,25 @@ export default function CureScreen() {
         }
       </Container>
       
+      <InfoContainer>
+
+        <InfoColumn>
+          <IndicativeIcon width={50} source={tiredIcon} shown={true} />
+          <KaotikaText fontSize={28}>Tired</KaotikaText>
+        </InfoColumn>
+
+        <InfoColumn>
+          <IndicativeIcon width={50} source={regularSkullIcon} shown={true} />
+          <KaotikaText fontSize={28}>Disease</KaotikaText>
+        </InfoColumn>
+
+        <InfoColumn>
+          <IndicativeIcon width={50} source={evilSkullIcon} shown={true} />
+          <KaotikaText fontSize={28}>Ethazium</KaotikaText>
+        </InfoColumn>
+
+      </InfoContainer>
+
     </KaotikaBackground>
   );
 
@@ -105,6 +124,14 @@ interface AcolyteItemProps {
 const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer }) => {
 
   const [imageError, setImageError] = useState(false);
+
+  const epicDiseasesNames = lethalDiseases
+                              .filter(disease => disease.name !== 'Ethazium')
+                              .map(disease => disease.name)
+
+  const isTired = typeof acolyte?.attributes?.resistence === 'number' && acolyte?.attributes?.resistence<=30;
+  const suffersEpicDisease = acolyte?.diseases?.some(acolyteDisease => epicDiseasesNames.includes(acolyteDisease.name)) ?? false;
+  const suffersEthazium = acolyte?.diseases?.some(acolyteDisease => acolyteDisease.name === 'Ethazium') ?? false;
 
   return (
 
@@ -122,11 +149,10 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
         </NameContainer>
 
         <IconsContainer>
-          <IndicativeIcon source={tiredIcon} />
-          <IndicativeIcon source={regularSkullIcon}/>
-          <IndicativeIcon source={evilSkullIcon} />
+          <IndicativeIcon width={40} source={tiredIcon} shown={isTired} />
+          <IndicativeIcon width={40} source={regularSkullIcon} shown={suffersEpicDisease} />
+          <IndicativeIcon width={40} source={evilSkullIcon} shown={suffersEthazium} />
         </IconsContainer>
-
 
       </ItemContainer>
     </View>
@@ -180,20 +206,12 @@ const parseLoyalAcolytes = (acolytesList: Player[]) => {
 
 const Container = styled.View`
   width: 85%;
-  height: 80%;
+  height: 65%;
   background: rgba(35, 36, 40, .9);
   border: 1px solid ${MAIN_BORDER_COLOR};
-  border-radius: 5px;
+  border-radius: 3px;
   margin-top: ${verticalScale(10)}px;
 `
-
-// padding: ${scale(7)}px;
-// gap: ${scale(20)}px;
-// align-items:center;
-// justify-content:center;
-// margin-top: ${verticalScale(10)}px;
-// margin-bottom: ${verticalScale(5)}px;
-
 
 const ItemContainer = styled.TouchableOpacity`
   flex-direction: row;
@@ -222,13 +240,32 @@ const IconsContainer = styled.View`
   width: 100%;
   justify-content: space-evenly;
   padding: ${verticalScale(5)}px;
-  background: rgba(0,0,0,.2);
-  border: 1px solid black;
+  background: rgba(205, 168, 130,.1);
+  border: 1px solid rgba(205, 168, 130,.5);
 `
 
-const IndicativeIcon = styled.Image`
-  width: ${verticalScale(40)}px;
-  height: ${verticalScale(40)}px;
+const IndicativeIcon = styled.Image<{width: number, shown?: boolean}>`
+  width: ${props => verticalScale(props.width)}px;
+  height: ${props => verticalScale(props.width)}px;
+  opacity: ${props => props.shown ? '1' : '0.3'};
+`
+
+const InfoContainer = styled.View`
+  margin-top: ${verticalScale(10)}px;
+  padding: ${verticalScale(8)}px;
+  height: 15%;
+  width: 85%;
+  flex-direction: row;
+  background: rgba(35, 36, 40, .9);
+  border: 1px solid ${MAIN_BORDER_COLOR};
+  border-radius: 3px;
+`
+
+const InfoColumn = styled.View`
+  width: 33%;
+  flex-direction: column;
+  justify-content: center;
+  align-items:center;
 `
 
 const styles = StyleSheet.create({
