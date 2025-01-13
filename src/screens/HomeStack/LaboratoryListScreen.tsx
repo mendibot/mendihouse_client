@@ -51,7 +51,8 @@ const AcolyteItem = ({ acolyte }) => {
 const fetchAcolytesList = async (setAcolytes) => {
 
     try {
-        let acolytesList = await getAcolyteList();
+        let acolytesList = await getAcolyteList(); 
+        acolytesList = acolytesList.filter(acolyte => !acolyte.isBetrayer);
         acolytesList = mapAcolytesData(acolytesList);
         setAcolytes(acolytesList);
     } catch (error) {
