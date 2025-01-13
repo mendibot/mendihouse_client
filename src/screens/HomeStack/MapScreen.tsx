@@ -23,10 +23,10 @@ const MapScreen = () => {
   
   return (
     <ImageBackground source={backgroundImage} style={styles.background}>
-      {role === 'ACOLYTE' && <AcolyteStack playerData={playerData} />}
-      {role === 'MORTIMER' && <MortimerStack playerData={playerData} />}
-      {role === 'VILLAIN' && <VillainStack playerData={playerData} />}
-      {role === 'ISTVAN' && <IstvanStack playerData={playerData} />}
+      {role === 'ACOLYTE' && <AcolyteStack />}
+      {role === 'MORTIMER' && <MortimerStack />}
+      {role === 'VILLAIN' && <VillainStack />}
+      {role === 'ISTVAN' && <IstvanStack />}
     </ImageBackground>
   );
 };
@@ -36,7 +36,7 @@ const MapScreen = () => {
 // ----  ACOLYTE STACK  ---- //
 // ------------------------- //
 
-const AcolyteStack = ({playerData}) => {
+const AcolyteStack = () => {
 
   const navigation = useNavigation();
 
@@ -50,7 +50,7 @@ const AcolyteStack = ({playerData}) => {
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower</KaotikaText>
       </Container>
-      <CommonLocations playerData={playerData} />
+      <CommonLocations />
     </>
   );
 }
@@ -59,22 +59,10 @@ const AcolyteStack = ({playerData}) => {
 // ----  VILLAIN STACK  ---- //
 // ------------------------- //
 
-const VillainStack = ({playerData}) => {
-
-  const navigation = useNavigation();
-
-  const handlePressSwamp = () => {
-    navigation.navigate('Old School');
-  }
-  
-  const handlePressOldSchool = () => {
-    navigation.navigate('Old School');
-  }
+const VillainStack = () => {
 
   return (
-    <>
-      <CommonLocations playerData={playerData} />
-    </>
+      <CommonLocations />
   );
 }
 
@@ -82,10 +70,10 @@ const VillainStack = ({playerData}) => {
 // ----  ISTVAN STACK  ---- //
 // ------------------------- //
 
-const IstvanStack = ({playerData}) => {
+const IstvanStack = () => {
 
   return (
-      <CommonLocations playerData={playerData} />
+      <CommonLocations />
   );
 }
 
@@ -93,7 +81,7 @@ const IstvanStack = ({playerData}) => {
 // ----  MORTIMER STACK  ---- //
 // -------------------------- //
 
-const MortimerStack = ({playerData}) => {
+const MortimerStack = () => {
 
   const navigation = useNavigation();
 
@@ -107,7 +95,7 @@ const MortimerStack = ({playerData}) => {
         <Image source={TowerIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Tower Acolytes</KaotikaText>
       </Container>
-      <CommonLocations playerData={playerData} />
+      <CommonLocations />
     </>
   );
 }
@@ -120,7 +108,7 @@ const MortimerStack = ({playerData}) => {
 const CommonLocations = () => {
   const { playerData } = usePlayerData() || {}; 
   const navigation = useNavigation();
-  const {mortimerNotification} = useMortimerNotificationContext();
+  const {mortimerNotification}:any = useMortimerNotificationContext();
 
   const handlePressSwamp = () => {
     navigation.navigate('Swamp');
@@ -143,7 +131,7 @@ const CommonLocations = () => {
 
   return (
     <>
-    {!playerData?.isBetrayer && (
+    {(!playerData?.isBetrayer || playerData.role !== "ACOLYTE") && (
       <Container style={styles.oldSchoolPosition} onPress={handlePressOldSchool} activeOpacity={0.7}>
         <View style={styles.iconContainer}>
           {mortimerNotification && playerData?.role === "MORTIMER" && <Image source={AlertIcon} style={styles.alertIcon} />}
@@ -165,7 +153,7 @@ const CommonLocations = () => {
         <Image source={HollowLostIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Hollow of Lost</KaotikaText>
       </Container>
-      {playerData.obituaryDiscovered && (
+      {playerData?.obituaryDiscovered && (
       <Container style={styles.obituaryPosition} onPress={handlePressObituary} activeOpacity={0.7}>
         <Image source={ObituaryIcon} style={styles.icon} />
         <KaotikaText style={styles.buttonText}>Obituary</KaotikaText>

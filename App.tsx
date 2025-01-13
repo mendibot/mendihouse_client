@@ -328,7 +328,7 @@ function HomeStack({ navigation, route }) {
         }}
       >
         {props =>
-          isBetrayer ? (
+            isBetrayer && (role === "ACOLYTE") ? (
             <HollowOfLostStack />
           ) : (
             <MapStack {...props} setIsInSwamp={setIsInSwamp} />

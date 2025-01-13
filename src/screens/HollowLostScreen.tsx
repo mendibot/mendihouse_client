@@ -23,7 +23,7 @@ const HollowOfLost = () => {
     <ImageBackground source={hollowBackground} style={styles.background}>
       <View style={styles.container}>
 
-        {playerData && !playerData?.isBetrayer && (
+        {playerData && (playerData.role !== "ACOLYTE" ||  !playerData?.isBetrayer) && (
           <NavigateButton label="Return to Map" screenName="Map" />
         )}
         {playerData?.role === 'ACOLYTE' && playerData?.isBetrayer && <AcolyteBetrayerStack />}
