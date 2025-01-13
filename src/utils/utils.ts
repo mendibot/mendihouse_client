@@ -5,9 +5,9 @@ export function capitalizeFirstLetter(string: string | undefined) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
  
-// Round number to two decimals
+// Round number to 0 decimals.
 export function roundNumber(num: number) {
-  return Math.round(num * 100) / 100;
+  return Math.round(num);
 }   
  
 // Gets the ingredients from the playerData inventory and returns an array with all of them
