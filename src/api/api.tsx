@@ -382,8 +382,8 @@ export const updatePlayerBetrayer = async (email: string) => {
       throw new Error('No email provided for update.');
     }
 
-    const encodedEmail = encodeURIComponent(email); // Encode email for URL safety like ñ or special character
-    const response = await fetch(`${SERVER_URL_OSKAR}/api/players/attributes/${encodedEmail}`, {
+    // const encodedEmail = encodeURIComponent(email); // Encode email for URL safety like ñ or special character
+    const response = await fetch(`https://kaotika-server.fly.dev/loyalty/email/${email}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
