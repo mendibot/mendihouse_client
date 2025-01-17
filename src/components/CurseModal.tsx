@@ -50,7 +50,7 @@ const CurseModal: React.FC<CurseModalProps> = ({setSelecedPlayer, playerData, di
        
       if (selectedDisease === undefined) {throw new Error("There has been an error. Try with another or restart the app.")}
        
-      const reponse = await fetch(`${SERVER_URL}/api/players/sickenPlayer`, {
+      const reponse = await fetch(`${SERVER_URL}/api/players/sicken`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

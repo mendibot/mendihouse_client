@@ -75,7 +75,7 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
       if (disease === undefined) { throw new Error("There has been an error. Try with another or restart the app.") }
 
-      const reponse = await fetch(`${SERVER_URL}/api/players/healPlayer`, {
+      const reponse = await fetch(`${SERVER_URL}/api/players/heal`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -90,6 +90,8 @@ const AcolyteDetailsModal: React.FC<AcolyteDetailsModalProps> = ({ selectedPlaye
 
         let { playerData: newPlayerData } = reponseJson as { playerData: Player };
         newPlayerData = await populateDiseases(newPlayerData);
+
+        console.log(newPlayerData);
 
         selectedPlayer = {
           ...selectedPlayer,

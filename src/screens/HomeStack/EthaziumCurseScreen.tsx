@@ -111,7 +111,7 @@ export default function EthaziumCurseScreen() {
 
         console.log(`Sickening ${playerEmail}`)
         
-        const reponse = await fetch(`${SERVER_URL}/api/players/sickenPlayer`, {
+        const reponse = await fetch(`${SERVER_URL}/api/players/sicken`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
