@@ -15,6 +15,7 @@ import { Player } from "../../interfaces/Player";
 import { Disease } from "../../interfaces/potions/Disease";
 import { populateDiseases } from "../../utils/player";
 import { lethalDiseases } from "../../constants/diseases";
+import { useSocket } from "../../context/SocketContext";
 
 // Default Acolyte image in case 'avatar' field of the Player is not a valid image.
 const defaultAcolyteImage = require('../../assets/img/Acolyte.png');
@@ -28,6 +29,7 @@ export default function CureScreen() {
   const [acolytes, setAcolytes] = useState<Player[]|undefined>(undefined);
   const [selectedPlayer, setSelectedPlayer] = useState<Player|undefined>(undefined);
   const [diseases, setDiseases] = useState<Disease[]|undefined>(undefined);
+  const { socket } = useSocket();
 
   // The 'acolytes' array is not updated when the selectedPlayer changes, so if one player is healed, the acolytes array wouldnt be updated naturally.
   // With this useEffect, when the selectedPlayer is changed, the acolytes array refreshes.
@@ -43,6 +45,13 @@ export default function CureScreen() {
 
   }, [selectedPlayer])
 
+  // When acoltyes list is refreshed update the selected player modal data.
+  useEffect(() => {
+    if (!acolytes) {return}
+    const newSelectedPlayer = acolytes.find(acolyte => acolyte.email === selectedPlayer?.email);
+    setSelectedPlayer(newSelectedPlayer);
+  }, [acolytes]);
+
   // Fetch the needed data: Acolytes and diseases.
   useEffect(() => {
       (async () => {
@@ -54,6 +63,21 @@ export default function CureScreen() {
         setLoading(false);
       })();
   }, []);
+
+  useEffect(() => {
+    if (socket) {
+      socket.on('refreshAcolytesList', async (data: object) => {
+        await fetchAcolytesList(setAcolytes);
+      })
+    }
+    return () => {
+      if (socket) {
+        socket.off("refreshAcolytesList");
+      }
+    }
+  }, [socket]);
+
+  
 
   if (loading) {
     return <CustomSpinner />
@@ -166,7 +190,7 @@ const AcolyteItem: React.FC<AcolyteItemProps> = ({ acolyte, setSelectedPlayer })
 
 const fetchAcolytesList = async (setAcolytes: Function) => {
   try {
-
+    console.log("EJECUTANDO fetchAcolytesList()");
     let acolytes: Player[] = await getAcolyteList();
     acolytes = await Promise.all(acolytes.map(async (acolyte) => {
       const populatedPlayer = await populateDiseases(acolyte); 
